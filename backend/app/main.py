@@ -4,11 +4,13 @@ import asyncio
 import os
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import get_settings
+from app.core.redis import get_redis
 from app.database import AsyncSessionLocal
 from app.bootstrap import bootstrap
 from app.websocket.manager import manager
@@ -57,6 +59,39 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def rate_limit_middleware(request: Request, call_next):
+    """Redis-backed rate limiter to protect against DoS and brute-force attacks."""
+    path = request.url.path
+    if path == "/health" or path.startswith("/api/uploads"):
+        return await call_next(request)
+
+    client_ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
+        request.client.host if request.client else "unknown"
+    )
+    is_login = path.endswith("/auth/login")
+    limit = 15 if is_login else 120
+    bucket = "login" if is_login else "api"
+    key = f"rl:{bucket}:{client_ip}"
+
+    try:
+        r = await get_redis()
+        count = await r.incr(key)
+        if count == 1:
+            await r.expire(key, 60)
+        if count > limit:
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Quá nhiều yêu cầu, vui lòng thử lại sau ít phút."},
+                headers={"Retry-After": "60"},
+            )
+    except Exception:
+        # Fail-open if Redis is temporarily unavailable
+        pass
+
+    return await call_next(request)
 
 # Routers
 app.include_router(admin_auth.router)

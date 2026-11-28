@@ -1,38 +1,82 @@
-# vExam — Hệ thống quản lý phòng thi trực tuyến nội bộ
+# vExam — Hệ thống Quản lý & Tổ chức Thi Trực tuyến (LAN / On-Premise)
 
-Hệ thống thi trắc nghiệm nội bộ (LAN) gồm:
-- **Backend**: FastAPI + PostgreSQL 16 + Redis 7 + Alembic + WebSocket
-- **Frontend Admin**: React 18 + TypeScript + Tailwind CSS (`/admin`)
-- **Frontend Exam**: React 18 + TypeScript + Tailwind CSS (`/`)
-- **Exam Kiosk**: Electron 32 (Windows kiosk mode)
-- **Reverse Proxy**: Caddy 2
+> **Bản quyền © 2026 Nguyễn Huy Thông.** Mọi quyền được bảo lưu.
 
-## Cài đặt & Khởi chạy nhanh
+**vExam** là hệ thống quản lý phòng thi, nạp đề, tổ chức thi và giám sát thí sinh theo thời gian thực, được thiết kế để triển khai nhanh chóng qua Docker trên mạng nội bộ (LAN) hoặc máy chủ riêng.
 
+---
+
+## 1. Kiến trúc hệ thống
+
+| Thành phần | Công nghệ | Vai trò |
+|------------|-----------|---------|
+| **Backend API** | FastAPI (Python 3.12), SQLAlchemy Async, Alembic | Xử lý nghiệp vụ, phân quyền JWT, chấm điểm, WebSocket |
+| **Database** | PostgreSQL 16 | Lưu trữ kỳ thi, ca thi, thí sinh, phiên thi, bài làm |
+| **Cache & Rate Limit** | Redis 7 | Pub/Sub WebSocket, chống DoS / Brute-force |
+| **Frontend Quản trị** | React 18, TypeScript, Vite, TailwindCSS | Giao diện cho Admin, Hội đồng thi, Giám thị |
+| **Frontend Thí sinh** | React 18, TypeScript, Vite, TailwindCSS | Giao diện làm bài thi, đếm ngược, tự động lưu bài |
+| **Reverse Proxy** | Caddy 2 | Định tuyến các portal, Security Headers, nén Gzip |
+
+---
+
+## 2. Các cổng truy cập (Portals) & Tài khoản mặc định
+
+| Vai trò | Đường dẫn | Tài khoản mặc định | Chức năng chính |
+|---------|-----------|-------------------|-----------------|
+| **Quản trị viên (Admin)** | `http://localhost/admin/` | `admin` / `admin123` | Toàn quyền: Kỳ thi, Thí sinh, Phòng thi, Nạp đề, Tổ chức thi, Giám sát, Cấp tài khoản, Giấy phép |
+| **Hội đồng thi** | `http://localhost/hoidong/` | `proctor1` / `proctor123` | Quản lý Kỳ thi, Phòng thi, Nạp đề, Tổ chức thi, Giám sát |
+| **Giám thị phòng** | `http://localhost/giamthi/` | `giamthi1` .. `giamthi10` (PIN) | Dashboard, Giám sát làm bài, Tạm dừng / Bù giờ / Cấm thi |
+| **Thí sinh** | `http://localhost/` | Đăng nhập bằng **CCCD** + **Chọn Ca thi** | Vào phòng chờ, làm bài trắc nghiệm/tự luận, nộp bài |
+
+---
+
+## 3. Tính năng nổi bật
+
+- **Quản lý Thí sinh (Import Excel thông minh)**:
+  - Hỗ trợ import danh sách thí sinh từ `.xlsx` (hỗ trợ chuẩn Unicode tiếng Việt, tự động tạo phòng thi, chế độ UPSERT cập nhật khi trùng CCCD).
+- **Nạp đề thi đa dạng (`/admin/questions`)**:
+  - **Trắc nghiệm & Tự luận (Lý thuyết)**: Hỗ trợ câu hỏi trắc nghiệm nhiều đáp án và câu hỏi tự luận có barem chấm điểm.
+  - **Hình ảnh trong câu hỏi**: Upload ảnh trực tiếp (`.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, tối đa 5MB).
+  - **Import từ Excel**: Hỗ trợ file `.xlsx` theo mẫu [`de_thi_mau.xlsx`](de_thi_mau.xlsx).
+  - **Import từ văn bản**: Dán trực tiếp từ Word/Notepad theo định dạng `Câu 1: ... A. ... Đáp án: B`.
+  - **Import chuẩn quốc tế**: Hỗ trợ **IMS QTI (`.xml` / `.zip`)**, **Aiken (`.txt`)**, và **GIFT (`.txt`)**.
+- **Tổ chức thi & Điều khiển ca thi (`/admin/organize`, `/admin/monitor`)**:
+  - Phân phiên thi theo từng phòng hoặc tất cả phòng.
+  - Duyệt thí sinh vào phòng (`Cho vào phòng`) → thí sinh vào màn hình chờ cho tới khi giám thị bấm **Bắt đầu ca thi**.
+  - Tự động kích hoạt Kỳ thi khi bắt đầu ca thi.
+  - **Tạm dừng / Tiếp tục ca thi**, **Bù giờ (+phút)** trực tiếp khi có sự cố, và **Khoá bài / Cấm thi** thí sinh vi phạm.
+- **Bảo mật & Chống tấn công DoS**:
+  - Mã hoá mật khẩu bằng `bcrypt` (12 rounds), xác thực JWT (`HS256`).
+  - **Rate Limiting bằng Redis**: Giới hạn 15 req/phút/IP cho API đăng nhập (chống brute-force) và 120 req/phút/IP cho API chung (chống DoS).
+  - **HTTP Security Headers** trên Caddy (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) và giới hạn kích thước request `25MB`.
+
+---
+
+## 4. Hướng dẫn cài đặt & Chạy hệ thống
+
+### Yêu cầu
+- Docker & Docker Compose
+
+### Các bước triển khai
 1. Tạo file `.env` từ mẫu:
-   ```bash
-   cp .env.example .env
+   ```powershell
+   copy .env.example .env
    ```
-   *(Chỉnh `POSTGRES_PASSWORD` và `JWT_SECRET` trước khi chạy production)*
+   *(Khuyến nghị đổi `JWT_SECRET` và mật khẩu database trong `.env` trước khi chạy thực tế.)*
 
-2. Khởi chạy toàn bộ hệ thống bằng Docker Compose:
-   ```bash
+2. Khởi chạy toàn bộ hệ thống:
+   ```powershell
    docker compose up -d --build
    ```
 
 3. Kiểm tra trạng thái các container:
-   ```bash
-   docker compose ps
+   ```powershell
+   docker ps
    ```
+   Tất cả service (`backend`, `frontend-admin`, `frontend-exam`, `postgres`, `redis`, `caddy`) ở trạng thái `Up (healthy)` là sẵn sàng sử dụng.
 
-4. Truy cập:
-   - **Admin Panel**: `http://localhost/admin` (mặc định: `admin` / `admin123`)
-   - **Phòng thi thí sinh**: `http://localhost`
-   - **API Health**: `http://localhost/api/health` (hoặc `/health` nội bộ)
+---
 
-## Tài khoản mặc định
+## 5. Bản quyền
 
-- **Super Admin**: `admin` / `admin123`
-- **Giám thị phòng**: `giamthi1` – `giamthi10` / `giamthi1123` – `giamthi10123`
-
-> ⚠️ Đổi mật khẩu mặc định ngay sau khi đăng nhập lần đầu.
+Phần mềm thuộc bản quyền của **Nguyễn Huy Thông** (xem chi tiết tại file [`LICENSE`](LICENSE)). Nghiêm cấm sao chép, phân phối hoặc sử dụng thương mại khi chưa có sự đồng ý bằng văn bản của tác giả.

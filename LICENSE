@@ -1,8 +1,24 @@
 PROPRIETARY LICENSE
 
-Copyright (c) 2026 vExam. All rights reserved.
+Copyright (c) 2026 Nguyễn Huy Thông. All rights reserved.
 
-This software and its source code are proprietary and confidential.
-Unauthorized copying, distribution, modification, reverse engineering,
-or commercial use without prior written permission from the copyright holder
-is strictly prohibited.
+This software ("vExam") and its associated source code, documentation, and
+assets are the exclusive proprietary property of Nguyễn Huy Thông.
+
+1. Restrictions:
+   Unauthorized copying, distribution, modification, sublicensing, reverse
+   engineering, decompilation, or commercial use of this software, in whole or
+   in part, without prior written permission from the copyright holder
+   (Nguyễn Huy Thông) is strictly prohibited.
+
+2. Permitted Use:
+   Authorized licensees may install and operate the software solely for
+   internal examination management purposes in accordance with the terms of
+   their issued license key.
+
+3. Disclaimer:
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING
+   FROM THE USE OF THE SOFTWARE.
