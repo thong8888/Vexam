@@ -1,0 +1,21 @@
+{
+  "name": "vexam-kiosk",
+  "version": "1.0.0",
+  "description": "vExam Kiosk Browser for Windows",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^32.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "vn.vexam.kiosk",
+    "productName": "vExam Kiosk",
+    "win": {
+      "target": "nsis"
+    }
+  }
+}

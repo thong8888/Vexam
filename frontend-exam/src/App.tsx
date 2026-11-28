@@ -1,0 +1,300 @@
+import { useState, useEffect, useRef } from 'react'
+import client from './api'
+import { useExamAuth } from './stores/auth'
+
+interface Question {
+  id: string
+  type?: 'mcq' | 'essay'
+  text: string
+  image_url?: string | null
+  options: { id: string; text: string }[]
+}
+
+export default function App() {
+  const { token, sessionId, setAuth, clearAuth } = useExamAuth()
+  const [cccd, setCccd] = useState('')
+  const [sittingId, setSittingId] = useState('')
+  const [sittings, setSittings] = useState<{ id: string; name: string; exam_name: string; status: string }[]>([])
+  const [error, setError] = useState('')
+  const [sessionData, setSessionData] = useState<any>(null)
+  const [answers, setAnswers] = useState<Record<string, string[]>>({})
+  const [submittedScore, setSubmittedScore] = useState<number | null>(null)
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(null)
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  const loadSession = async () => {
+    try {
+      const r = await client.get('/exam/session')
+      setSessionData(r.data)
+      if (r.data.duration_minutes && r.data.started_at) {
+        const endMs = new Date(r.data.started_at).getTime() + r.data.duration_minutes * 60000
+        setSecondsLeft(Math.max(0, Math.floor((endMs - Date.now()) / 1000)))
+      }
+    } catch {
+      clearAuth()
+    }
+  }
+
+  useEffect(() => {
+    if (!token) {
+      client.get('/exam/auth/sittings').then((r) => {
+        setSittings(r.data)
+        if (r.data.length > 0 && !sittingId) {
+          setSittingId(r.data[0].id)
+        }
+      }).catch(() => {})
+    }
+  }, [token])
+
+  useEffect(() => {
+    if (token) {
+      loadSession()
+      const hb = setInterval(() => {
+        client.post('/exam/heartbeat').catch(() => {})
+        loadSession()
+      }, 5000)
+      return () => clearInterval(hb)
+    }
+  }, [token])
+
+  useEffect(() => {
+    if (secondsLeft === null) return
+    timerRef.current = setInterval(() => {
+      setSecondsLeft((s) => (s !== null && s > 0 ? s - 1 : 0))
+    }, 1000)
+    return () => { if (timerRef.current) clearInterval(timerRef.current) }
+  }, [secondsLeft !== null])
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError('')
+    try {
+      const r = await client.post('/exam/auth/login', { cccd, sitting_id: sittingId })
+      setAuth(r.data.access_token, r.data.session_id)
+    } catch (err: any) {
+      const detail = err.response?.data?.detail
+      const msg = Array.isArray(detail)
+        ? detail.map((d: any) => d.msg || JSON.stringify(d)).join(', ')
+        : typeof detail === 'string'
+        ? detail
+        : 'Đăng nhập thất bại'
+      setError(msg)
+    }
+  }
+
+  const handleSelect = async (qId: string, optId: string) => {
+    const next = [optId]
+    setAnswers((a) => ({ ...a, [qId]: next }))
+    await client.post('/exam/answers', { question_id: qId, answer: next }).catch(() => {})
+  }
+
+  const handleEssayChange = (qId: string, text: string) => {
+    setAnswers((a) => ({ ...a, [qId]: [text] }))
+  }
+
+  const handleEssayBlur = async (qId: string, text: string) => {
+    await client.post('/exam/answers', { question_id: qId, answer: [text] }).catch(() => {})
+  }
+
+  const handleSubmit = async () => {
+    if (!confirm('Xác nhận nộp bài?')) return
+    const r = await client.post('/exam/submit')
+    setSubmittedScore(r.data.score)
+  }
+
+  if (!token) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-900">
+        <div className="bg-white p-8 rounded-xl shadow-xl w-96">
+          <h1 className="text-2xl font-bold text-center text-blue-900 mb-6">vExam – Đăng nhập thi</h1>
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium mb-1">Số CCCD</label>
+              <input value={cccd} onChange={(e) => setCccd(e.target.value)} required
+                className="w-full border rounded px-3 py-2" placeholder="Nhập số CCCD" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Chọn Ca thi</label>
+              <select
+                value={sittingId}
+                onChange={(e) => setSittingId(e.target.value)}
+                required
+                className="w-full border rounded px-3 py-2 text-sm bg-white"
+              >
+                <option value="">-- Chọn ca thi --</option>
+                {sittings.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.exam_name} — {s.name} ({s.status === 'running' ? 'Đang thi' : 'Chờ bắt đầu'})
+                  </option>
+                ))}
+              </select>
+            </div>
+            {error && <p className="text-red-500 text-sm">{error}</p>}
+            <button type="submit" className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 font-medium">
+              Vào phòng thi
+            </button>
+          </form>
+        </div>
+      </div>
+    )
+  }
+
+  if (sessionData?.status === 'expelled') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-red-50">
+        <div className="bg-white p-10 rounded-xl shadow text-center max-w-md border border-red-200">
+          <div className="text-5xl mb-4">🚫</div>
+          <h2 className="text-2xl font-bold text-red-700 mb-2">Bạn đã bị đình chỉ thi!</h2>
+          <p className="text-sm text-gray-600 mb-4">Bài thi của bạn đã bị khoá do vi phạm quy chế.</p>
+          <button onClick={clearAuth} className="mt-4 text-sm text-gray-500 hover:underline">Thoát</button>
+        </div>
+      </div>
+    )
+  }
+
+  if (submittedScore !== null || sessionData?.status === 'submitted') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-100">
+        <div className="bg-white p-10 rounded-xl shadow text-center max-w-md">
+          <div className="text-5xl mb-4">✅</div>
+          <h2 className="text-2xl font-bold mb-2">Đã nộp bài!</h2>
+          {submittedScore !== null && (
+            <p className="text-lg text-blue-700 font-semibold">Điểm số: {submittedScore}</p>
+          )}
+          <button onClick={clearAuth} className="mt-6 text-sm text-gray-500 hover:underline">Thoát</button>
+        </div>
+      </div>
+    )
+  }
+
+  if (!sessionData || sessionData.status === 'waiting') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-100">
+        <div className="bg-white p-10 rounded-xl shadow text-center max-w-md">
+          <div className="text-4xl mb-4">⏳</div>
+          <h2 className="text-xl font-bold mb-2">Đang chờ giám thị duyệt vào phòng thi...</h2>
+          <p className="text-sm text-gray-500 mb-4">Phiên: {sessionId?.slice(0, 8)}</p>
+          <button onClick={loadSession} className="bg-blue-600 text-white px-4 py-2 rounded text-sm">
+            Kiểm tra lại
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (sessionData.sitting_status === 'pending') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-100">
+        <div className="bg-white p-10 rounded-xl shadow text-center max-w-md">
+          <div className="text-4xl mb-4">🕒</div>
+          <h2 className="text-xl font-bold mb-2">Đã vào phòng thi: {sessionData.sitting_name}</h2>
+          <p className="text-sm text-gray-500 mb-4">
+            Đang chờ giám thị bấm <strong>Bắt đầu ca thi</strong>. Đề thi và đồng hồ đếm ngược ({sessionData.duration_minutes} phút) sẽ tự động hiện khi bắt đầu.
+          </p>
+          <button onClick={loadSession} className="bg-blue-600 text-white px-4 py-2 rounded text-sm">
+            Kiểm tra lại
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (sessionData.sitting_status === 'paused') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-amber-50">
+        <div className="bg-white p-10 rounded-xl shadow text-center max-w-md border border-amber-200">
+          <div className="text-4xl mb-4">⏸️</div>
+          <h2 className="text-xl font-bold text-amber-800 mb-2">Ca thi đang tạm dừng</h2>
+          <p className="text-sm text-gray-600 mb-4">
+            Giám thị đang tạm dừng bài thi để xử lý sự cố. Các câu trả lời của bạn đã được lưu. Vui lòng chờ giám thị tiếp tục.
+          </p>
+          <button onClick={loadSession} className="bg-amber-600 text-white px-4 py-2 rounded text-sm">
+            Kiểm tra lại
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (sessionData.sitting_status === 'ended') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-100">
+        <div className="bg-white p-10 rounded-xl shadow text-center max-w-md">
+          <div className="text-4xl mb-4">🏁</div>
+          <h2 className="text-xl font-bold mb-2">Ca thi đã kết thúc</h2>
+          <p className="text-sm text-gray-500 mb-4">Thời gian làm bài đã hết.</p>
+          <button onClick={clearAuth} className="text-sm text-gray-500 hover:underline">Thoát</button>
+        </div>
+      </div>
+    )
+  }
+
+  const questions: Question[] = sessionData.questions || []
+  const mins = secondsLeft !== null ? Math.floor(secondsLeft / 60) : '--'
+  const secs = secondsLeft !== null ? String(secondsLeft % 60).padStart(2, '0') : '--'
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <header className="bg-blue-900 text-white px-6 py-3 flex justify-between items-center shadow">
+        <div className="font-bold text-lg">{sessionData.sitting_name}</div>
+        <div className="flex items-center gap-4">
+          <span className="font-mono text-lg bg-blue-800 px-3 py-1 rounded">⏱ {mins}:{secs}</span>
+          <button onClick={handleSubmit} className="bg-green-500 hover:bg-green-600 px-4 py-1.5 rounded font-medium">
+            Nộp bài
+          </button>
+        </div>
+      </header>
+
+      <main className="flex-1 max-w-3xl w-full mx-auto p-6 space-y-6">
+        {questions.length === 0 ? (
+          <div className="bg-white p-8 rounded-lg shadow text-center text-gray-500">
+            Chưa có câu hỏi trong buổi thi này.
+          </div>
+        ) : (
+          questions.map((q, idx) => (
+            <div key={q.id} className="bg-white p-6 rounded-lg shadow">
+              <div className="font-semibold mb-3">Câu {idx + 1}: {q.text}</div>
+              {q.image_url && (
+                <div className="mb-4">
+                  <img src={q.image_url} alt={`Hình câu ${idx + 1}`} className="max-h-80 rounded border object-contain" />
+                </div>
+              )}
+              {q.type === 'essay' ? (
+                <textarea
+                  rows={5}
+                  value={(answers[q.id] || [''])[0]}
+                  onChange={(e) => handleEssayChange(q.id, e.target.value)}
+                  onBlur={(e) => handleEssayBlur(q.id, e.target.value)}
+                  className="w-full border rounded p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Nhập câu trả lời tự luận của bạn tại đây..."
+                />
+              ) : (
+                <div className="space-y-2">
+                  {q.options?.map((opt) => {
+                    const selected = (answers[q.id] || []).includes(opt.id)
+                    return (
+                      <label
+                        key={opt.id}
+                        className={`flex items-center gap-3 p-3 rounded border cursor-pointer ${
+                          selected ? 'bg-blue-50 border-blue-500' : 'hover:bg-gray-50'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name={q.id}
+                          checked={selected}
+                          onChange={() => handleSelect(q.id, opt.id)}
+                        />
+                        <span>{opt.text}</span>
+                      </label>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          ))
+        )}
+      </main>
+    </div>
+  )
+}

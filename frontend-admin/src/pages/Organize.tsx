@@ -1,0 +1,270 @@
+import { useEffect, useState, useRef } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import {
+  listSessions, admitCandidate,
+  assignCandidatesToSitting, startSitting, endSitting,
+} from '../api/monitor'
+import { listExams, listSittings } from '../api/exams'
+import { listCandidates } from '../api/candidates'
+import { listRooms } from '../api/rooms'
+
+const STATUS_COLORS: Record<string, string> = {
+  waiting: 'bg-yellow-100 text-yellow-700',
+  admitted: 'bg-blue-100 text-blue-700',
+  active: 'bg-green-100 text-green-700',
+  paused: 'bg-orange-100 text-orange-700',
+  submitted: 'bg-gray-100 text-gray-600',
+  expelled: 'bg-red-100 text-red-700',
+}
+
+export default function OrganizePage() {
+  const [searchParams] = useSearchParams()
+  const [exams, setExams] = useState<any[]>([])
+  const [sittings, setSittings] = useState<any[]>([])
+  const [selectedExamId, setSelectedExamId] = useState('')
+  const [sittingId, setSittingId] = useState(searchParams.get('sitting_id') || '')
+
+  const [sessions, setSessions] = useState<any[]>([])
+  const [candidatesMap, setCandidatesMap] = useState<Record<string, any>>({})
+  const [rooms, setRooms] = useState<any[]>([])
+  const [selectedRooms, setSelectedRooms] = useState<string[]>([])
+  const [assigning, setAssigning] = useState(false)
+  const [msg, setMsg] = useState('')
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  useEffect(() => {
+    listExams().then((r) => {
+      const activeExams = r.data.filter((ex: any) => ex.status !== 'closed')
+      setExams(activeExams)
+      if (activeExams.length > 0 && !selectedExamId) {
+        setSelectedExamId(activeExams[0].id)
+      }
+    }).catch(() => {})
+
+    listCandidates().then((r) => {
+      const map: Record<string, any> = {}
+      for (const c of r.data) map[c.id] = c
+      setCandidatesMap(map)
+    }).catch(() => {})
+
+    listRooms().then((r) => setRooms(r.data)).catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    if (!selectedExamId) return
+    listSittings(selectedExamId).then((r) => {
+      setSittings(r.data)
+      if (r.data.length > 0 && !sittingId) {
+        setSittingId(r.data[0].id)
+      }
+    }).catch(() => {})
+  }, [selectedExamId])
+
+  const doLoadSessions = (sid: string, rooms: string[]) => {
+    const roomParam = rooms.length === 1 ? rooms[0] : undefined
+    listSessions(sid || undefined, roomParam).then((r) => setSessions(r.data)).catch(() => {})
+  }
+
+  const loadSessions = () => doLoadSessions(sittingId, selectedRooms)
+
+  useEffect(() => {
+    doLoadSessions(sittingId, selectedRooms)
+    if (intervalRef.current) clearInterval(intervalRef.current)
+    intervalRef.current = setInterval(() => doLoadSessions(sittingId, selectedRooms), 10000)
+    return () => { if (intervalRef.current) clearInterval(intervalRef.current) }
+  }, [sittingId, selectedRooms])
+
+  const toggleRoom = (roomName: string) => {
+    setSelectedRooms((prev) =>
+      prev.includes(roomName) ? prev.filter((r) => r !== roomName) : [...prev, roomName]
+    )
+  }
+
+  const handleAssign = async () => {
+    if (!sittingId) return
+    setAssigning(true)
+    setMsg('')
+    try {
+      const res = await assignCandidatesToSitting(
+        sittingId,
+        selectedRooms.length > 0 ? selectedRooms : undefined,
+      )
+      const created = res.data?.created ?? 0
+      const skipped = res.data?.skipped ?? 0
+      setMsg(`Đã tạo ${created} phiên thi${selectedRooms.length > 0 ? ` (${selectedRooms.join(', ')})` : ' (tất cả phòng)'} — bỏ qua ${skipped}.`)
+      loadSessions()
+    } catch (err: any) {
+      setMsg(err.response?.data?.detail || 'Tạo phiên thi thất bại')
+    } finally {
+      setAssigning(false)
+    }
+  }
+
+  const handleSittingControl = async (action: 'start' | 'end') => {
+    if (!sittingId) return
+    setMsg('')
+    try {
+      if (action === 'start') await startSitting(sittingId)
+      else await endSitting(sittingId)
+      setMsg(action === 'start' ? 'Ca thi đã bắt đầu!' : 'Ca thi đã kết thúc!')
+      if (selectedExamId) listSittings(selectedExamId).then((r) => setSittings(r.data))
+      loadSessions()
+    } catch (err: any) {
+      setMsg(err.response?.data?.detail || 'Thao tác thất bại')
+    }
+  }
+
+  const handleAdmit = (id: string) => admitCandidate(id).then(loadSessions)
+  const currentSitting = sittings.find((s) => s.id === sittingId)
+  const visibleSessions = selectedRooms.length > 0
+    ? sessions.filter((s) => {
+        const cand = candidatesMap[s.candidate_id]
+        return cand?.room_name && selectedRooms.includes(cand.room_name)
+      })
+    : sessions
+
+  return (
+    <div className="p-8">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold">Tổ chức thi</h1>
+        <button onClick={loadSessions} className="text-sm text-blue-600 hover:underline">↻ Làm mới</button>
+      </div>
+
+      <div className="mb-6 bg-white p-4 rounded-lg shadow flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-2">
+          <label className="text-sm font-medium text-gray-700">Kỳ thi:</label>
+          <select
+            value={selectedExamId}
+            onChange={(e) => { setSelectedExamId(e.target.value); setSittingId('') }}
+            className="border rounded px-3 py-2 text-sm bg-white min-w-[200px]"
+          >
+            <option value="">-- Chọn kỳ thi --</option>
+            {exams.map((ex) => (
+              <option key={ex.id} value={ex.id}>{ex.name}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <label className="text-sm font-medium text-gray-700">Ca thi:</label>
+          <select
+            value={sittingId}
+            onChange={(e) => setSittingId(e.target.value)}
+            className="border rounded px-3 py-2 text-sm bg-white min-w-[200px]"
+          >
+            <option value="">-- Tất cả ca thi --</option>
+            {sittings.map((s) => (
+              <option key={s.id} value={s.id}>{s.name} ({s.status})</option>
+            ))}
+          </select>
+        </div>
+
+        {sittingId && (
+          <div className="w-full flex flex-wrap items-center gap-3 pt-2 border-t mt-1">
+            {rooms.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-medium text-gray-600">Chọn phòng (để trống = tất cả):</span>
+                {rooms.map((r) => (
+                  <label
+                    key={r.id}
+                    className={`cursor-pointer px-2.5 py-1 rounded border text-xs select-none ${
+                      selectedRooms.includes(r.name)
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      className="hidden"
+                      checked={selectedRooms.includes(r.name)}
+                      onChange={() => toggleRoom(r.name)}
+                    />
+                    {r.name}
+                  </label>
+                ))}
+              </div>
+            )}
+
+            <button
+              type="button"
+              disabled={assigning}
+              onClick={handleAssign}
+              className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 disabled:opacity-50"
+            >
+              {assigning ? 'Đang phân phòng...' : '📥 Tạo phiên thi theo phòng'}
+            </button>
+
+            {currentSitting?.status === 'pending' && (
+              <button
+                type="button"
+                onClick={() => handleSittingControl('start')}
+                className="bg-green-600 text-white px-4 py-2 rounded text-sm hover:bg-green-700"
+              >
+                ▶ Bắt đầu ca thi
+              </button>
+            )}
+            {currentSitting?.status === 'running' && (
+              <button
+                type="button"
+                onClick={() => handleSittingControl('end')}
+                className="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700"
+              >
+                ■ Kết thúc ca thi
+              </button>
+            )}
+          </div>
+        )}
+
+        {msg && <span className="text-sm text-indigo-700 font-medium">{msg}</span>}
+      </div>
+
+      <div className="bg-white rounded-lg shadow overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="bg-gray-50 border-b">
+            <tr>
+              <th className="text-left px-4 py-3">Phiên</th>
+              <th className="text-left px-4 py-3">Thí sinh</th>
+              <th className="text-left px-4 py-3">CCCD</th>
+              <th className="text-left px-4 py-3">Phòng</th>
+              <th className="text-left px-4 py-3">Ghế</th>
+              <th className="text-left px-4 py-3">Trạng thái</th>
+              <th className="px-4 py-3 text-right">Duyệt vào phòng</th>
+            </tr>
+          </thead>
+          <tbody>
+            {visibleSessions.map((s) => {
+              const cand = candidatesMap[s.candidate_id]
+              return (
+                <tr key={s.id} className="border-b hover:bg-gray-50">
+                  <td className="px-4 py-3 font-mono text-xs">{s.id.slice(0, 8)}</td>
+                  <td className="px-4 py-3 font-medium">{cand?.full_name || s.candidate_id?.slice(0, 8)}</td>
+                  <td className="px-4 py-3 font-mono text-xs">{cand?.cccd || '-'}</td>
+                  <td className="px-4 py-3">
+                    {cand?.room_name ? (
+                      <span className="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded text-xs font-medium">
+                        {cand.room_name}
+                      </span>
+                    ) : '-'}
+                  </td>
+                  <td className="px-4 py-3">{s.seat_label || '-'}</td>
+                  <td className="px-4 py-3">
+                    <span className={`px-2 py-1 rounded text-xs ${STATUS_COLORS[s.status] || ''}`}>{s.status}</span>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    {s.status === 'waiting' && (
+                      <button onClick={() => handleAdmit(s.id)}
+                        className="bg-blue-600 text-white px-2.5 py-1 rounded text-xs hover:bg-blue-700">Cho vào phòng</button>
+                    )}
+                  </td>
+                </tr>
+              )
+            })}
+            {visibleSessions.length === 0 && (
+              <tr><td colSpan={7} className="text-center py-8 text-gray-400">Chưa có phiên thi nào</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}

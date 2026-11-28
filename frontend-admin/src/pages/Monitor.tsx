@@ -1,0 +1,276 @@
+import { useEffect, useState, useRef } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { listSessions, expelCandidate, pauseSitting, resumeSitting, extendSitting } from '../api/monitor'
+import { listExams, listSittings } from '../api/exams'
+import { listCandidates } from '../api/candidates'
+import { listRooms } from '../api/rooms'
+
+const STATUS_COLORS: Record<string, string> = {
+  waiting: 'bg-yellow-100 text-yellow-700',
+  admitted: 'bg-blue-100 text-blue-700',
+  active: 'bg-green-100 text-green-700',
+  paused: 'bg-orange-100 text-orange-700',
+  submitted: 'bg-gray-100 text-gray-600',
+  expelled: 'bg-red-100 text-red-700',
+}
+
+export default function MonitorPage() {
+  const [searchParams] = useSearchParams()
+  const [exams, setExams] = useState<any[]>([])
+  const [sittings, setSittings] = useState<any[]>([])
+  const [selectedExamId, setSelectedExamId] = useState('')
+  const [sittingId, setSittingId] = useState(searchParams.get('sitting_id') || '')
+
+  const [sessions, setSessions] = useState<any[]>([])
+  const [candidatesMap, setCandidatesMap] = useState<Record<string, any>>({})
+  const [rooms, setRooms] = useState<any[]>([])
+  const [selectedRoom, setSelectedRoom] = useState('')
+  const [extendMinutes, setExtendMinutes] = useState(5)
+  const [controlMsg, setControlMsg] = useState('')
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  useEffect(() => {
+    listExams().then((r) => {
+      const activeExams = r.data.filter((ex: any) => ex.status !== 'closed')
+      setExams(activeExams)
+      if (activeExams.length > 0 && !selectedExamId) {
+        setSelectedExamId(activeExams[0].id)
+      }
+    }).catch(() => {})
+
+    listCandidates().then((r) => {
+      const map: Record<string, any> = {}
+      for (const c of r.data) map[c.id] = c
+      setCandidatesMap(map)
+    }).catch(() => {})
+
+    listRooms().then((r) => setRooms(r.data)).catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    if (!selectedExamId) return
+    listSittings(selectedExamId).then((r) => {
+      setSittings(r.data)
+      if (r.data.length > 0 && !sittingId) {
+        setSittingId(r.data[0].id)
+      }
+    }).catch(() => {})
+  }, [selectedExamId])
+
+  const loadSessions = () => {
+    listSessions(sittingId || undefined, selectedRoom || undefined).then((r) => setSessions(r.data)).catch(() => {})
+  }
+
+  useEffect(() => {
+    loadSessions()
+    if (intervalRef.current) clearInterval(intervalRef.current)
+    intervalRef.current = setInterval(loadSessions, 5000)
+    return () => { if (intervalRef.current) clearInterval(intervalRef.current) }
+  }, [sittingId, selectedRoom])
+
+  const handleExpel = (id: string, name: string) => {
+    if (!confirm(`Xác nhận đánh dấu vi phạm & khoá bài cấm thi đối với ${name}?`)) return
+    expelCandidate(id).then(loadSessions)
+  }
+
+  const refreshSittings = () => {
+    if (selectedExamId) listSittings(selectedExamId).then((r) => setSittings(r.data)).catch(() => {})
+  }
+
+  const handlePause = async () => {
+    if (!sittingId) return
+    setControlMsg('')
+    try {
+      await pauseSitting(sittingId)
+      setControlMsg('⏸ Đã tạm dừng ca thi!')
+      refreshSittings()
+    } catch (err: any) {
+      setControlMsg('❌ ' + (err.response?.data?.detail || 'Không thể tạm dừng'))
+    }
+  }
+
+  const handleResume = async () => {
+    if (!sittingId) return
+    setControlMsg('')
+    try {
+      await resumeSitting(sittingId)
+      setControlMsg('▶ Đã tiếp tục ca thi!')
+      refreshSittings()
+    } catch (err: any) {
+      setControlMsg('❌ ' + (err.response?.data?.detail || 'Không thể tiếp tục'))
+    }
+  }
+
+  const handleExtend = async () => {
+    if (!sittingId || extendMinutes < 1) return
+    setControlMsg('')
+    try {
+      const res = await extendSitting(sittingId, extendMinutes)
+      setControlMsg(`⏱ Đã bù thêm ${extendMinutes} phút (Tổng: ${res.data.duration_minutes} phút)`)
+      refreshSittings()
+    } catch (err: any) {
+      setControlMsg('❌ ' + (err.response?.data?.detail || 'Không thể bù giờ'))
+    }
+  }
+
+  const currentSitting = sittings.find((s) => s.id === sittingId)
+
+  return (
+    <div className="p-8">
+      <div className="flex justify-between items-center mb-6">
+        <div>
+          <h1 className="text-2xl font-bold">Giám sát Làm bài</h1>
+          <p className="text-xs text-gray-500 mt-1">Theo dõi thí sinh đang làm bài và xử lý vi phạm (khoá bài / cấm thi)</p>
+        </div>
+        <button onClick={loadSessions} className="text-sm text-blue-600 hover:underline">↻ Làm mới</button>
+      </div>
+
+      <div className="mb-6 bg-white p-4 rounded-lg shadow flex flex-wrap items-center gap-4">
+        <div className="flex items-center gap-2">
+          <label className="text-sm font-medium text-gray-700">Kỳ thi:</label>
+          <select
+            value={selectedExamId}
+            onChange={(e) => { setSelectedExamId(e.target.value); setSittingId('') }}
+            className="border rounded px-3 py-2 text-sm bg-white min-w-[200px]"
+          >
+            <option value="">-- Chọn kỳ thi --</option>
+            {exams.map((ex) => (
+              <option key={ex.id} value={ex.id}>{ex.name}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <label className="text-sm font-medium text-gray-700">Ca thi:</label>
+          <select
+            value={sittingId}
+            onChange={(e) => setSittingId(e.target.value)}
+            className="border rounded px-3 py-2 text-sm bg-white min-w-[200px]"
+          >
+            <option value="">-- Tất cả ca thi --</option>
+            {sittings.map((s) => (
+              <option key={s.id} value={s.id}>{s.name} ({s.status})</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <label className="text-sm font-medium text-gray-700">Phòng:</label>
+          <select
+            value={selectedRoom}
+            onChange={(e) => setSelectedRoom(e.target.value)}
+            className="border rounded px-3 py-2 text-sm bg-white min-w-[160px]"
+          >
+            <option value="">-- Tất cả phòng --</option>
+            {rooms.map((r) => (
+              <option key={r.id} value={r.name}>{r.name}</option>
+            ))}
+          </select>
+        </div>
+
+        {sittingId && (
+          <div className="w-full flex flex-wrap items-center gap-3 pt-3 border-t mt-1">
+            {currentSitting?.status === 'running' && (
+              <button
+                type="button"
+                onClick={handlePause}
+                className="bg-amber-500 text-white px-3.5 py-1.5 rounded text-sm hover:bg-amber-600 font-medium"
+              >
+                ⏸ Tạm dừng bài thi
+              </button>
+            )}
+            {currentSitting?.status === 'paused' && (
+              <button
+                type="button"
+                onClick={handleResume}
+                className="bg-green-600 text-white px-3.5 py-1.5 rounded text-sm hover:bg-green-700 font-medium"
+              >
+                ▶ Tiếp tục bài thi
+              </button>
+            )}
+            <div className="flex items-center gap-1.5">
+              <input
+                type="number"
+                min={1}
+                max={180}
+                value={extendMinutes}
+                onChange={(e) => setExtendMinutes(parseInt(e.target.value, 10) || 5)}
+                className="border rounded px-2 py-1.5 text-sm w-16 text-center"
+              />
+              <button
+                type="button"
+                onClick={handleExtend}
+                className="bg-indigo-600 text-white px-3.5 py-1.5 rounded text-sm hover:bg-indigo-700 font-medium"
+              >
+                ⏱ Bù giờ (+phút)
+              </button>
+            </div>
+            {controlMsg && <span className="text-sm font-medium text-blue-700">{controlMsg}</span>}
+          </div>
+        )}
+      </div>
+
+      <div className="bg-white rounded-lg shadow overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="bg-gray-50 border-b">
+            <tr>
+              <th className="text-left px-4 py-3">Phiên</th>
+              <th className="text-left px-4 py-3">Thí sinh</th>
+              <th className="text-left px-4 py-3">CCCD</th>
+              <th className="text-left px-4 py-3">Phòng</th>
+              <th className="text-left px-4 py-3">Ghế</th>
+              <th className="text-left px-4 py-3">Trạng thái</th>
+              <th className="text-left px-4 py-3">Điểm</th>
+              <th className="text-left px-4 py-3">Nộp bài</th>
+              <th className="px-4 py-3 text-right">Xử lý vi phạm</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sessions.map((s) => {
+              const cand = candidatesMap[s.candidate_id]
+              const displayName = cand?.full_name || s.candidate_id?.slice(0, 8)
+              return (
+                <tr key={s.id} className="border-b hover:bg-gray-50">
+                  <td className="px-4 py-3 font-mono text-xs">{s.id.slice(0, 8)}</td>
+                  <td className="px-4 py-3 font-medium">{displayName}</td>
+                  <td className="px-4 py-3 font-mono text-xs">{cand?.cccd || '-'}</td>
+                  <td className="px-4 py-3">
+                    {cand?.room_name ? (
+                      <span className="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded text-xs font-medium">
+                        {cand.room_name}
+                      </span>
+                    ) : '-'}
+                  </td>
+                  <td className="px-4 py-3">{s.seat_label || '-'}</td>
+                  <td className="px-4 py-3">
+                    <span className={`px-2 py-1 rounded text-xs ${STATUS_COLORS[s.status] || ''}`}>{s.status}</span>
+                  </td>
+                  <td className="px-4 py-3">{s.score ?? '-'}</td>
+                  <td className="px-4 py-3 text-xs text-gray-500">
+                    {s.submit_at ? new Date(s.submit_at).toLocaleTimeString('vi-VN') : '-'}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    {['admitted', 'active', 'paused'].includes(s.status) && (
+                      <button
+                        onClick={() => handleExpel(s.id, displayName)}
+                        className="bg-red-600 text-white px-2.5 py-1 rounded text-xs hover:bg-red-700 font-medium"
+                      >
+                        🚫 Khoá bài / Cấm thi
+                      </button>
+                    )}
+                    {s.status === 'expelled' && (
+                      <span className="text-xs text-red-600 font-semibold">Đã cấm thi</span>
+                    )}
+                  </td>
+                </tr>
+              )
+            })}
+            {sessions.length === 0 && (
+              <tr><td colSpan={9} className="text-center py-8 text-gray-400">Chưa có phiên thi nào</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}

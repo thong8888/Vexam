@@ -1,0 +1,71 @@
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { useAuthStore } from './stores/auth'
+import { PORTAL_KEYS, PORTALS, getPortalFromPath } from './utils/portal'
+import LoginPage from './pages/Login'
+import DashboardPage from './pages/Dashboard'
+import ExamsPage from './pages/Exams'
+import CandidatesPage from './pages/Candidates'
+import RoomsPage from './pages/Rooms'
+import QuestionsPage from './pages/Questions'
+import OrganizePage from './pages/Organize'
+import MonitorPage from './pages/Monitor'
+import AccountsPage from './pages/Accounts'
+import LicensePage from './pages/License'
+import Layout from './components/Layout'
+
+function RequireAuth({ children }: { children: JSX.Element }) {
+  const token = useAuthStore((s) => s.token)
+  const location = useLocation()
+  const portal = getPortalFromPath(location.pathname)
+  return token ? children : <Navigate to={`${portal.basePath}/login`} replace />
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        {PORTAL_KEYS.map((key) => {
+          const base = PORTALS[key].basePath
+          return [
+            <Route key={`${key}-login`} path={`${base}/login`} element={<LoginPage />} />,
+            <Route
+              key={`${key}-root`}
+              path={base}
+              element={
+                <RequireAuth>
+                  <Layout />
+                </RequireAuth>
+              }
+            >
+              <Route index element={<DashboardPage />} />
+              {(key === 'admin' || key === 'hoidong') && (
+                <Route path="exams" element={<ExamsPage />} />
+              )}
+              {key === 'admin' && (
+                <Route path="candidates" element={<CandidatesPage />} />
+              )}
+              {(key === 'admin' || key === 'hoidong') && (
+                <Route path="rooms" element={<RoomsPage />} />
+              )}
+              {(key === 'admin' || key === 'hoidong') && (
+                <Route path="questions" element={<QuestionsPage />} />
+              )}
+              {(key === 'admin' || key === 'hoidong') && (
+                <Route path="organize" element={<OrganizePage />} />
+              )}
+              <Route path="monitor" element={<MonitorPage />} />
+              {key === 'admin' && (
+                <Route path="accounts" element={<AccountsPage />} />
+              )}
+              {key === 'admin' && (
+                <Route path="license" element={<LicensePage />} />
+              )}
+              <Route path="*" element={<Navigate to={base} replace />} />
+            </Route>,
+          ]
+        })}
+        <Route path="*" element={<Navigate to="/admin" replace />} />
+      </Routes>
+    </BrowserRouter>
+  )
+}

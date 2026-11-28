@@ -1,0 +1,32 @@
+:80 {
+    # API & WebSocket
+    handle /api/* {
+        reverse_proxy backend:8000
+    }
+    handle /ws/* {
+        reverse_proxy backend:8000
+    }
+
+    # Admin, Hoi dong thi, Giam thi frontends (served by frontend-admin)
+    handle /admin* {
+        reverse_proxy frontend-admin:5173
+    }
+    handle /hoidong* {
+        rewrite * /admin{uri}
+        reverse_proxy frontend-admin:5173
+    }
+    handle /giamthi* {
+        rewrite * /admin{uri}
+        reverse_proxy frontend-admin:5173
+    }
+
+    # Candidate exam frontend (catch-all)
+    handle {
+        reverse_proxy frontend-exam:5174
+    }
+
+    encode gzip
+    log {
+        output stdout
+    }
+}

@@ -1,0 +1,27 @@
+import client from './client'
+
+export const listSessions = (sittingId?: string, roomName?: string) => {
+  const params: Record<string, string> = {}
+  if (sittingId) params.sitting_id = sittingId
+  if (roomName) params.room_name = roomName
+  return client.get('/admin/monitor/sessions', { params })
+}
+export const admitCandidate = (sessionId: string) =>
+  client.post(`/admin/monitor/sessions/${sessionId}/admit`)
+export const expelCandidate = (sessionId: string) =>
+  client.post(`/admin/monitor/sessions/${sessionId}/expel`)
+export const startSitting = (sittingId: string) =>
+  client.post(`/admin/monitor/sittings/${sittingId}/start`)
+export const pauseSitting = (sittingId: string) =>
+  client.post(`/admin/monitor/sittings/${sittingId}/pause`)
+export const resumeSitting = (sittingId: string) =>
+  client.post(`/admin/monitor/sittings/${sittingId}/resume`)
+export const extendSitting = (sittingId: string, minutes: number) =>
+  client.post(`/admin/monitor/sittings/${sittingId}/extend`, { minutes })
+export const endSitting = (sittingId: string) =>
+  client.post(`/admin/monitor/sittings/${sittingId}/end`)
+export const assignCandidatesToSitting = (sittingId: string, roomNames?: string[]) =>
+  client.post(
+    `/admin/monitor/sittings/${sittingId}/assign-candidates`,
+    roomNames && roomNames.length > 0 ? { room_names: roomNames } : {},
+  )

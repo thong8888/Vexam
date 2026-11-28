@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-slate-100 text-slate-900 select-none;
+  font-family: system-ui, -apple-system, sans-serif;
+}

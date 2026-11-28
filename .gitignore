@@ -1,0 +1,53 @@
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+*.local
+
+# Docker volumes
+caddy_data/
+caddy_config/
+pgdata/
+
+# Uploads (keep .gitkeep)
+backend/uploads/candidates/*
+backend/uploads/questions/*
+!backend/uploads/candidates/.gitkeep
+!backend/uploads/questions/.gitkeep
+
+# Electron build output
+exam-kiosk/dist/
+exam-kiosk/out/
+exam-kiosk/node_modules/
+
+# License generation script (contains private key)
+scripts/generate_license.py
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/

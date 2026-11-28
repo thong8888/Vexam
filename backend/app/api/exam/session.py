@@ -1,0 +1,153 @@
+from __future__ import annotations
+
+import uuid
+from datetime import datetime, timezone
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.api.deps import get_db, get_current_candidate
+from app.models import ExamSession, ExamSitting, ExamAnswer
+from app.models.enums import SessionStatus
+from app.schemas import SaveAnswerRequest
+
+router = APIRouter(prefix="/api/exam", tags=["exam"])
+
+
+@router.get("/session")
+async def get_session_info(
+    current: Annotated[dict, Depends(get_current_candidate)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+):
+    session_id = uuid.UUID(current["sub"])
+    sess_res = await db.execute(select(ExamSession).where(ExamSession.id == session_id))
+    sess = sess_res.scalar_one_or_none()
+    if sess and sess.status == SessionStatus.expelled:
+        raise HTTPException(status_code=403, detail="Bạn đã bị đình chỉ thi")
+    result = await db.execute(select(ExamSession).where(ExamSession.id == session_id))
+    session = result.scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    sitting_result = await db.execute(select(ExamSitting).where(ExamSitting.id == session.sitting_id))
+    sitting = sitting_result.scalar_one_or_none()
+    if not sitting:
+        raise HTTPException(status_code=404, detail="Sitting not found")
+
+    # Return exam package only when sitting is running and candidate is admitted/active
+    can_view_questions = (
+        session.status.value in ("admitted", "active")
+        and sitting.status.value == "running"
+    )
+    return {
+        "session_id": str(session.id),
+        "status": session.status.value,
+        "sitting_id": str(sitting.id),
+        "sitting_name": sitting.name,
+        "sitting_status": sitting.status.value,
+        "duration_minutes": sitting.duration_minutes,
+        "started_at": sitting.started_at.isoformat() if sitting.started_at else None,
+        "questions": sitting.questions if can_view_questions else [],
+    }
+
+
+@router.post("/heartbeat", status_code=204, response_model=None)
+async def heartbeat(
+    current: Annotated[dict, Depends(get_current_candidate)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+):
+    session_id = uuid.UUID(current["sub"])
+    sess_res = await db.execute(select(ExamSession).where(ExamSession.id == session_id))
+    sess = sess_res.scalar_one_or_none()
+    if sess and sess.status == SessionStatus.expelled:
+        raise HTTPException(status_code=403, detail="Bạn đã bị đình chỉ thi")
+    result = await db.execute(select(ExamSession).where(ExamSession.id == session_id))
+    session = result.scalar_one_or_none()
+    if session:
+        session.last_heartbeat = datetime.now(timezone.utc)
+        if session.status == SessionStatus.admitted:
+            session.status = SessionStatus.active
+        await db.commit()
+
+
+@router.post("/submit", response_model=dict)
+async def submit_exam(
+    current: Annotated[dict, Depends(get_current_candidate)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+):
+    session_id = uuid.UUID(current["sub"])
+    sess_res = await db.execute(select(ExamSession).where(ExamSession.id == session_id))
+    sess = sess_res.scalar_one_or_none()
+    if sess and sess.status == SessionStatus.expelled:
+        raise HTTPException(status_code=403, detail="Bạn đã bị đình chỉ thi")
+    result = await db.execute(select(ExamSession).where(ExamSession.id == session_id))
+    session = result.scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    if session.status == SessionStatus.expelled:
+        raise HTTPException(status_code=403, detail="Bạn đã bị đình chỉ thi")
+    if session.status == SessionStatus.submitted:
+        return {"message": "Đã nộp bài rồi", "score": session.score}
+
+    # Score answers
+    answers_result = await db.execute(select(ExamAnswer).where(ExamAnswer.session_id == session_id))
+    answers = answers_result.scalars().all()
+
+    sitting_result = await db.execute(select(ExamSitting).where(ExamSitting.id == session.sitting_id))
+    sitting = sitting_result.scalar_one_or_none()
+
+    score = 0
+    if sitting and sitting.questions:
+        q_map = {q["id"]: q for q in sitting.questions if isinstance(q, dict)}
+        for ans in answers:
+            q = q_map.get(ans.question_id)
+            if not q or not ans.answer:
+                continue
+            if q.get("type", "mcq") == "essay":
+                # Essay questions are graded manually later
+                continue
+            correct_answers = set(q.get("correct_answers", []))
+            given = set(ans.answer) if isinstance(ans.answer, list) else {ans.answer}
+            is_correct = given == correct_answers
+            ans.is_correct = is_correct
+            if is_correct:
+                score += q.get("points", 1)
+
+    session.score = score
+    session.status = SessionStatus.submitted
+    session.submit_at = datetime.now(timezone.utc)
+    await db.commit()
+    return {"message": "Nộp bài thành công", "score": score}
+
+
+@router.post("/answers", status_code=204, response_model=None)
+async def save_answer(
+    body: SaveAnswerRequest,
+    current: Annotated[dict, Depends(get_current_candidate)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+):
+    session_id = uuid.UUID(current["sub"])
+    sess_res = await db.execute(select(ExamSession).where(ExamSession.id == session_id))
+    sess = sess_res.scalar_one_or_none()
+    if sess and sess.status == SessionStatus.expelled:
+        raise HTTPException(status_code=403, detail="Bạn đã bị đình chỉ thi")
+    result = await db.execute(
+        select(ExamAnswer).where(
+            ExamAnswer.session_id == session_id,
+            ExamAnswer.question_id == body.question_id,
+        )
+    )
+    answer = result.scalar_one_or_none()
+    if answer:
+        answer.answer = body.answer
+    else:
+        answer = ExamAnswer(
+            id=uuid.uuid4(),
+            session_id=session_id,
+            question_id=body.question_id,
+            answer=body.answer,
+        )
+        db.add(answer)
+    await db.commit()
