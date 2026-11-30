@@ -52,13 +52,22 @@ async def _ensure_admin(db: AsyncSession) -> None:
 
 
 async def _ensure_proctor(db: AsyncSession) -> None:
-    result = await db.execute(select(Admin).where(Admin.username == "proctor1"))
+    result = await db.execute(select(Admin).where(Admin.username == "hoidong1"))
     if result.scalar_one_or_none() is not None:
         return
+
+    # Rename the previous default council account if it is still in the database.
+    legacy = await db.execute(select(Admin).where(Admin.username == "proctor1"))
+    proctor = legacy.scalar_one_or_none()
+    if proctor is not None:
+        proctor.username = "hoidong1"
+        proctor.hashed_password = hash_password("hoidong123")
+        return
+
     proctor = Admin(
         id=uuid.uuid4(),
-        username="proctor1",
-        hashed_password=hash_password("proctor123"),
+        username="hoidong1",
+        hashed_password=hash_password("hoidong123"),
         full_name="Chủ tịch hội đồng thi",
         role=UserRole.proctor,
         is_active=True,

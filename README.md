@@ -24,7 +24,7 @@
 | Vai trò | Đường dẫn | Tài khoản mặc định | Chức năng chính |
 |---------|-----------|-------------------|-----------------|
 | **Quản trị viên (Admin)** | `http://localhost/admin/` | `admin` / `admin123` | Toàn quyền: Kỳ thi, Thí sinh, Phòng thi, Nạp đề, Tổ chức thi, Giám sát, Cấp tài khoản, Giấy phép |
-| **Hội đồng thi** | `http://localhost/hoidong/` | `proctor1` / `proctor123` | Quản lý Kỳ thi, Phòng thi, Nạp đề, Tổ chức thi, Giám sát |
+| **Hội đồng thi** | `http://localhost/hoidong/` | `hoidong1` / `hoidong123` | Quản lý Kỳ thi, Phòng thi, Nạp đề, Tổ chức thi, Giám sát |
 | **Giám thị phòng** | `http://localhost/giamthi/` | `giamthi1` .. `giamthi10` (PIN) | Dashboard, Giám sát làm bài, Tạm dừng / Bù giờ / Cấm thi |
 | **Thí sinh** | `http://localhost/` | Đăng nhập bằng **CCCD** + **Chọn Ca thi** | Vào phòng chờ, làm bài trắc nghiệm/tự luận, nộp bài |
 
