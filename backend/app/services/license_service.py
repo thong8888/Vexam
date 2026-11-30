@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,7 +14,7 @@ from app.models import LicenseState
 VEXAM_PUBLIC_KEY_HEX = "18e39ed390dc5122ef26abdb18e3fffb91b2ed01e2a9ea5fc60da40181a4395d"
 
 KEY_PREFIX = "VEXAM-"
-TRIAL_DAYS = 90
+TRIAL_DAYS = 30
 
 
 def _get_public_key():
@@ -71,3 +71,28 @@ async def verify_and_save_license(raw_key: str, db: AsyncSession) -> LicenseStat
     await db.commit()
     await db.refresh(state)
     return state
+
+
+async def is_license_active(db: AsyncSession) -> bool:
+    """Return True if a valid license or an unexpired 30-day trial is active."""
+    now = datetime.now(timezone.utc)
+    result = await db.execute(select(LicenseState).where(LicenseState.id == 1))
+    state = result.scalar_one_or_none()
+    if not state:
+        state = LicenseState(
+            id=1,
+            is_valid=False,
+            is_trial=True,
+            trial_expires_at=now + timedelta(days=TRIAL_DAYS),
+        )
+        db.add(state)
+        await db.commit()
+        return True
+
+    if state.is_valid:
+        return state.expires_at is None or state.expires_at > now
+
+    if state.is_trial and state.trial_expires_at is not None:
+        return state.trial_expires_at > now
+
+    return False
