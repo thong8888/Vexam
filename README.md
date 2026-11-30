@@ -57,7 +57,22 @@
 ### Yêu cầu
 - Docker & Docker Compose
 
-### Các bước triển khai
+### Cài đặt tự động trên server (Khuyến nghị)
+Sau khi `git clone` về server, chỉ cần chạy 1 lệnh tương ứng với hệ điều hành để tự động cài Docker (Linux), tạo `.env`, build, migrate và khởi chạy toàn bộ hệ thống:
+
+- **Linux / macOS:**
+  ```bash
+  git clone https://github.com/thong8888/Vexam.git && cd Vexam
+  chmod +x setup.sh && ./setup.sh
+  ```
+- **Windows Server:**
+  ```powershell
+  git clone https://github.com/thong8888/Vexam.git
+  cd Vexam
+  .\setup.bat
+  ```
+
+### Các bước triển khai thủ công
 1. Tạo file `.env` từ mẫu:
    ```powershell
    copy .env.example .env
