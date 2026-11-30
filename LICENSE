@@ -1,24 +1,188 @@
-PROPRIETARY LICENSE
+================================================================================
+         GIẤY PHÉP SỬ DỤNG PHẦN MỀM ĐỘC QUYỀN
+         PROPRIETARY SOFTWARE LICENSE AGREEMENT
+================================================================================
 
-Copyright (c) 2026 Nguyễn Huy Thông. All rights reserved.
+Phần mềm: vExam — Hệ thống Quản lý Thi trực tuyến
+Phiên bản: 1.0
+Năm phát hành: 2026
+Tác giả & Chủ sở hữu duy nhất: Nguyễn Huy Thông
 
-This software ("vExam") and its associated source code, documentation, and
-assets are the exclusive proprietary property of Nguyễn Huy Thông.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ĐIỀU 1 — TUYÊN BỐ SỞ HỮU TRÍ TUỆ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-1. Restrictions:
-   Unauthorized copying, distribution, modification, sublicensing, reverse
-   engineering, decompilation, or commercial use of this software, in whole or
-   in part, without prior written permission from the copyright holder
-   (Nguyễn Huy Thông) is strictly prohibited.
+Toàn bộ mã nguồn, tài liệu, thiết kế giao diện, cơ sở dữ liệu, thuật toán,
+tên sản phẩm, logo, nhãn hiệu và mọi thành phần liên quan đến phần mềm vExam
+(sau đây gọi là "Phần mềm") là TÀI SẢN ĐỘC QUYỀN của:
 
-2. Permitted Use:
-   Authorized licensees may install and operate the software solely for
-   internal examination management purposes in accordance with the terms of
-   their issued license key.
+    Nguyễn Huy Thông
+    Việt Nam
 
-3. Disclaimer:
-   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-   COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING
-   FROM THE USE OF THE SOFTWARE.
+Phần mềm được bảo hộ bởi Luật Sở hữu trí tuệ Việt Nam (Luật số 50/2005/QH11
+được sửa đổi bởi Luật số 36/2009/QH12, Luật số 07/2022/QH15), Bộ luật Dân sự
+Việt Nam 2015, và các Điều ước quốc tế mà Việt Nam là thành viên, bao gồm
+Công ước Berne về bảo hộ các tác phẩm văn học và nghệ thuật.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ĐIỀU 2 — CẤP PHÉP SỬ DỤNG
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Tác giả cấp cho người dùng hợp lệ (người có giấy phép sử dụng hợp lệ, sau
+đây gọi là "Người dùng được cấp phép") một giấy phép sử dụng:
+
+  • Phạm vi: Giới hạn trong mục đích nội bộ của tổ chức/cá nhân được cấp phép
+  • Thời hạn: Theo hợp đồng riêng hoặc khóa giấy phép (license key) tương ứng
+  • Không độc quyền: Tác giả có quyền cấp phép cho nhiều bên khác nhau
+  • Không thể chuyển nhượng: Quyền sử dụng không được chuyển giao cho bên thứ ba
+
+Việc tiếp cận, tải về, cài đặt hoặc sử dụng Phần mềm đồng nghĩa với việc bạn
+đã đọc, hiểu và chấp thuận toàn bộ các điều khoản trong Giấy phép này.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ĐIỀU 3 — CÁC HÀNH VI BỊ NGHIÊM CẤM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Người dùng KHÔNG được phép thực hiện bất kỳ hành vi nào dưới đây nếu không
+có văn bản chấp thuận rõ ràng từ Nguyễn Huy Thông:
+
+  3.1  SAO CHÉP
+       Sao chép toàn bộ hoặc một phần mã nguồn, tài liệu, thiết kế, hình ảnh,
+       cơ sở dữ liệu dưới bất kỳ hình thức nào (kể cả bản sao dự phòng ngoài
+       giới hạn được cấp phép).
+
+  3.2  PHÂN PHỐI & PHÁT TÁN
+       Phân phối, bán, cho thuê, cho mượn, tặng, công bố, hoặc cung cấp cho
+       bất kỳ bên thứ ba nào dưới bất kỳ hình thức hoặc phương tiện nào.
+
+  3.3  SỬA ĐỔI & TÁI SỬ DỤNG
+       Chỉnh sửa, dịch, chuyển thể, mở rộng, tích hợp vào sản phẩm khác, hoặc
+       tạo ra tác phẩm phái sinh từ Phần mềm.
+
+  3.4  KỸ NGHỆ NGƯỢC (REVERSE ENGINEERING)
+       Phân tích ngược, dịch ngược (decompile), tháo gỡ (disassemble), giải mã
+       (decode), hoặc bằng bất kỳ cách nào cố gắng tái tạo mã nguồn từ dạng
+       đã biên dịch.
+
+  3.5  XÓA THÔNG TIN SỞ HỮU
+       Xóa, che giấu, hoặc sửa đổi bất kỳ thông báo bản quyền, giấy phép,
+       tên tác giả, hoặc nhãn hiệu nào trong Phần mềm.
+
+  3.6  SỬ DỤNG TRÁI PHÉP
+       Sử dụng Phần mềm để thực hiện bất kỳ hoạt động trái pháp luật nào,
+       bao gồm nhưng không giới hạn ở: gian lận thi cử, xâm phạm quyền riêng
+       tư, tấn công hệ thống.
+
+  3.7  CUNG CẤP DỊCH VỤ THƯƠNG MẠI
+       Sử dụng Phần mềm để cung cấp dịch vụ cho bên thứ ba (SaaS, hosting
+       thương mại, v.v.) mà không có hợp đồng riêng bằng văn bản.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ĐIỀU 4 — ĐIỀU KIỆN SỬ DỤNG HỢP LỆ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Người dùng được phép:
+
+  4.1  Cài đặt và vận hành Phần mềm trên hệ thống nội bộ của tổ chức được cấp
+       phép theo đúng mục đích quản lý kỳ thi.
+
+  4.2  Tạo bản sao lưu dự phòng (backup) dữ liệu hệ thống để phục hồi khi sự
+       cố, với điều kiện bản sao này không được sử dụng để triển khai song song.
+
+  4.3  Cấu hình và tùy chỉnh các tham số vận hành (biến môi trường, thông số
+       mạng, v.v.) theo hướng dẫn trong tài liệu chính thức.
+
+  4.4  Báo cáo lỗi, góp ý tính năng cho tác giả thông qua kênh liên hệ chính
+       thức.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ĐIỀU 5 — QUYỀN CỦA TÁC GIẢ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Nguyễn Huy Thông bảo lưu tất cả các quyền không được cấp rõ ràng trong Giấy
+phép này, bao gồm nhưng không giới hạn ở:
+
+  • Quyền cấp phép sử dụng cho bên thứ ba
+  • Quyền thu hồi giấy phép khi người dùng vi phạm các điều khoản này
+  • Quyền cập nhật, nâng cấp, ngừng phát triển Phần mềm bất kỳ lúc nào
+  • Quyền thay đổi điều khoản giấy phép cho các phiên bản tiếp theo
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ĐIỀU 6 — TỪ CHỐI BẢO HÀNH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PHẦN MỀM ĐƯỢC CUNG CẤP "NHƯ NGUYÊN TRẠNG" (AS IS) VÀ "NHƯ CÓ SẴN" (AS
+AVAILABLE), KHÔNG KÈM THEO BẤT KỲ BẢO HÀNH NÀO, DÙ RÕ RÀNG HAY NGỤ Ý, BAO
+GỒM NHƯNG KHÔNG GIỚI HẠN Ở:
+
+  • Bảo hành về khả năng bán được (merchantability)
+  • Bảo hành về tính phù hợp cho mục đích cụ thể (fitness for a particular
+    purpose)
+  • Bảo hành về tính không vi phạm quyền sở hữu trí tuệ của bên thứ ba
+  • Bảo hành về tính chính xác, đầy đủ, kịp thời của thông tin
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ĐIỀU 7 — GIỚI HẠN TRÁCH NHIỆM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TRONG PHẠM VI TỐI ĐA MÀ PHÁP LUẬT CHO PHÉP, NGUYỄN HUY THÔNG KHÔNG CHỊU
+TRÁCH NHIỆM VỀ BẤT KỲ THIỆT HẠI NÀO (BAO GỒM NHƯNG KHÔNG GIỚI HẠN Ở: MẤT
+DỮ LIỆU, MẤT LỢI NHUẬN, GIÁN ĐOẠN HOẠT ĐỘNG, THIỆT HẠI GIÁN TIẾP HOẶC
+HẬU QUẢ) PHÁT SINH TỪ VIỆC SỬ DỤNG HOẶC KHÔNG THỂ SỬ DỤNG PHẦN MỀM, KỂ
+CẢ KHI ĐÃ ĐƯỢC THÔNG BÁO VỀ KHẢ NĂNG XẢY RA THIỆT HẠI ĐÓ.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ĐIỀU 8 — VI PHẠM VÀ CHẾ TÀI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+8.1  Mọi hành vi vi phạm các điều khoản của Giấy phép này đều cấu thành hành
+     vi xâm phạm quyền tác giả và có thể bị xử lý theo:
+
+     • Luật Sở hữu trí tuệ Việt Nam: phạt hành chính từ 15.000.000đ đến
+       250.000.000đ hoặc truy cứu trách nhiệm hình sự (Điều 225, Bộ luật
+       Hình sự 2015 sửa đổi 2017)
+     • Yêu cầu bồi thường toàn bộ thiệt hại thực tế phát sinh
+     • Yêu cầu chấm dứt ngay lập tức hành vi vi phạm
+
+8.2  Việc không thực thi quyền trong một trường hợp cụ thể không đồng nghĩa
+     với việc từ bỏ quyền trong các trường hợp khác.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ĐIỀU 9 — LUẬT ÁP DỤNG VÀ GIẢI QUYẾT TRANH CHẤP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+9.1  Giấy phép này được điều chỉnh và giải thích theo pháp luật nước Cộng hòa
+     Xã hội Chủ nghĩa Việt Nam.
+
+9.2  Mọi tranh chấp phát sinh từ hoặc liên quan đến Giấy phép này sẽ được
+     giải quyết thông qua thương lượng thiện chí trong vòng 30 ngày. Nếu
+     không đạt được thỏa thuận, tranh chấp sẽ được đưa ra Tòa án nhân dân
+     có thẩm quyền tại Việt Nam.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ĐIỀU 10 — ĐIỀU KHOẢN TÁCH RỜI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Nếu bất kỳ điều khoản nào trong Giấy phép này bị coi là vô hiệu hoặc không
+thể thực thi, các điều khoản còn lại vẫn tiếp tục có hiệu lực đầy đủ.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+THÔNG TIN LIÊN HỆ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Mọi yêu cầu cấp phép, hợp tác, hoặc báo cáo vi phạm, vui lòng liên hệ:
+
+    Tác giả   : Nguyễn Huy Thông
+    GitHub    : https://github.com/thong8888
+    Repository: https://github.com/thong8888/Vexam
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Copyright © 2026 Nguyễn Huy Thông. Bảo lưu mọi quyền.
+All rights reserved.
+
+KHÔNG CÓ BẤT KỲ PHẦN NÀO CỦA PHẦN MỀM NÀY ĐƯỢC PHÉP SAO CHÉP, PHÂN PHỐI,
+HOẶC TRUYỀN TẢI DƯỚI BẤT KỲ HÌNH THỨC NÀO MÀ KHÔNG CÓ SỰ CHO PHÉP BẰNG
+VĂN BẢN CỦA NGUYỄN HUY THÔNG.
+
+================================================================================
