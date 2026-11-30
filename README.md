@@ -55,10 +55,49 @@
 ## 4. Hướng dẫn cài đặt & Chạy hệ thống
 
 ### Yêu cầu
-- Docker & Docker Compose
+- Máy có kết nối Internet ở lần cài đầu (để tải Docker và các image).
+- Docker & Docker Compose. Nếu máy chưa có, làm theo mục bên dưới trước khi chạy script.
 
-### Cài đặt tự động trên server (Khuyến nghị)
-Sau khi `git clone` về server, chỉ cần chạy 1 lệnh tương ứng với hệ điều hành để tự động cài Docker (Linux), tạo `.env`, build, migrate và khởi chạy toàn bộ hệ thống:
+### Máy chưa cài Docker
+
+vExam chạy bên trong Docker. Máy chưa cài Docker thì chưa chạy được hệ thống. Làm đúng theo hệ điều hành của máy, đợi Docker sẵn sàng, rồi mới chạy `setup.bat` hoặc `setup.sh`.
+
+#### Windows
+
+1. Dùng Windows 10 hoặc Windows 11 bản 64-bit. Trong BIOS/UEFI, bật **Virtualization** (Intel VT-x hoặc AMD-V) nếu mục này đang tắt.
+2. Tải **Docker Desktop** tại [https://www.docker.com/products/docker-desktop/](https://www.docker.com/products/docker-desktop/).
+3. Chạy file cài đặt. Khi được hỏi, chọn dùng **WSL 2**. Khởi động lại máy nếu Windows yêu cầu.
+4. Mở **Docker Desktop** và đợi đến khi trạng thái là **Engine running** (biểu tượng cá voi không còn xoay).
+5. Mở thư mục vExam, chuột phải `setup.bat` → **Run as administrator**.
+6. Lần đầu thường mất 5–15 phút để tải và dựng hệ thống. Khi cửa sổ báo cài đặt hoàn tất, mở trình duyệt:
+   - Thí sinh: `http://localhost/`
+   - Quản trị: `http://localhost/admin/`
+   - Hội đồng thi: `http://localhost/hoidong/`
+   - Giám thị: `http://localhost/giamthi/`
+
+Nếu `setup.bat` báo *Docker chưa được cài đặt hoặc chưa khởi động*: mở Docker Desktop, đợi Engine running, rồi chạy lại `setup.bat`. Không cần cài PostgreSQL, Redis hay Python riêng.
+
+#### Linux
+
+Trên Ubuntu/Debian và CentOS/RHEL, `setup.sh` tự cài Docker và Docker Compose nếu máy chưa có. Cần quyền `sudo` và Internet:
+
+```bash
+chmod +x setup.sh && sudo ./setup.sh
+```
+
+Sau khi script thêm user vào nhóm `docker`, hãy đăng xuất rồi đăng nhập lại trước khi chạy lệnh `docker` không cần `sudo`.
+
+Nếu hệ điều hành không được script nhận ra, cài Docker theo [https://docs.docker.com/engine/install/](https://docs.docker.com/engine/install/) rồi chạy lại `./setup.sh`.
+
+#### macOS
+
+1. Tải **Docker Desktop for Mac** tại [https://www.docker.com/products/docker-desktop/](https://www.docker.com/products/docker-desktop/) (bản Apple Silicon hoặc Intel đúng với máy).
+2. Kéo Docker vào thư mục Applications, mở ứng dụng và đợi **Engine running**.
+3. Trong thư mục vExam, chạy `chmod +x setup.sh && ./setup.sh`.
+
+### Cài đặt tự động (Khuyến nghị)
+
+Khi Docker đã sẵn sàng, script tạo `.env`, build, migrate và khởi chạy toàn bộ hệ thống. Trên Linux, script còn tự cài Docker nếu chưa có. Trên Windows, Docker Desktop phải được cài và đang chạy trước.
 
 - **Linux / macOS:**
   ```bash
