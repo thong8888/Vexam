@@ -58,7 +58,7 @@ export default function App() {
   }, [token])
 
   useEffect(() => {
-    if (!token || sessionData?.status !== 'active' || sessionData?.sitting_status !== 'running' || sessionData?.submitted_at) return
+    if (!token || submittedScore !== null || sessionData?.status !== 'active' || sessionData?.sitting_status !== 'running' || sessionData?.submitted_at) return
     const onVisChange = () => {
       if (document.hidden) {
         client.post('/exam/tab-switch').catch(() => {})
@@ -67,7 +67,7 @@ export default function App() {
     }
     document.addEventListener('visibilitychange', onVisChange)
     return () => document.removeEventListener('visibilitychange', onVisChange)
-  }, [token, sessionData?.status, sessionData?.sitting_status, sessionData?.submitted_at])
+  }, [token, submittedScore, sessionData?.status, sessionData?.sitting_status, sessionData?.submitted_at])
 
   useEffect(() => {
     if (secondsLeft === null) return
@@ -94,9 +94,11 @@ export default function App() {
     }
   }
 
-  const handleSelect = async (qId: string, optId: string) => {
+  const handleSelect = async (qId: string, optId: string, allowMultiple = false) => {
     const prev = answers[qId] || []
-    const next = prev.includes(optId) ? prev.filter((id) => id !== optId) : [...prev, optId]
+    const next = allowMultiple
+      ? (prev.includes(optId) ? prev.filter((id) => id !== optId) : [...prev, optId])
+      : [optId]
     setAnswers((a) => ({ ...a, [qId]: next }))
     await client.post('/exam/answers', { question_id: qId, answer: next }).catch(() => {})
   }
@@ -166,13 +168,14 @@ export default function App() {
   }
 
   if (submittedScore !== null || sessionData?.status === 'submitted') {
+    const finalScore = submittedScore ?? sessionData?.score
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-100">
         <div className="bg-white p-10 rounded-xl shadow text-center max-w-md">
           <div className="text-5xl mb-4">✅</div>
           <h2 className="text-2xl font-bold mb-2">Đã nộp bài!</h2>
-          {submittedScore !== null && (
-            <p className="text-lg text-blue-700 font-semibold">Điểm số: {submittedScore}</p>
+          {finalScore !== null && finalScore !== undefined && (
+            <p className="text-lg text-blue-700 font-semibold">Điểm số: {finalScore}</p>
           )}
           <button onClick={clearAuth} className="mt-6 text-sm text-gray-500 hover:underline">Thoát</button>
         </div>
@@ -293,10 +296,10 @@ export default function App() {
                         }`}
                       >
                         <input
-                          type="checkbox"
+                          type={q.allow_multiple ? 'checkbox' : 'radio'}
                           name={q.id}
                           checked={selected}
-                          onChange={() => handleSelect(q.id, opt.id)}
+                          onChange={() => handleSelect(q.id, opt.id, Boolean(q.allow_multiple))}
                         />
                         <span>{opt.text}</span>
                       </label>

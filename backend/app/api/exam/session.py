@@ -41,15 +41,23 @@ async def get_session_info(
         session.status.value in ("admitted", "active")
         and sitting.status.value == "running"
     )
+    safe_questions = []
+    if can_view_questions:
+        for q in (sitting.questions or []):
+            q_copy = {k: v for k, v in q.items() if k != "correct_answers"}
+            q_copy["allow_multiple"] = len(q.get("correct_answers") or []) > 1
+            safe_questions.append(q_copy)
+
     return {
         "session_id": str(session.id),
         "status": session.status.value,
+        "score": session.score,
         "sitting_id": str(sitting.id),
         "sitting_name": sitting.name,
         "sitting_status": sitting.status.value,
         "duration_minutes": sitting.duration_minutes,
         "started_at": sitting.started_at.isoformat() if sitting.started_at else None,
-        "questions": sitting.questions if can_view_questions else [],
+        "questions": safe_questions,
     }
 
 
