@@ -94,29 +94,25 @@ if exist ".env.example" (
     echo [OK]   File .env đã được tạo.
 )
 
-:: ── Hỏi thông tin cấu hình ────────────────────────────────────────────────────
+:: ── Sinh secret thật & hỏi Domain/IP ─────────────────────────────────────────
 echo.
-echo Vui lòng nhập thông tin cấu hình (Enter để giữ giá trị mặc định):
-echo.
-
-set /p DB_PASS="  DB Password [vexam_secure_2026]: "
-if "!DB_PASS!"=="" set DB_PASS=vexam_secure_2026
-
-set /p DOMAIN_VAL="  Domain/IP server [localhost]:      "
+set /p DOMAIN_VAL="  Domain/IP server [localhost]: "
 if "!DOMAIN_VAL!"=="" set DOMAIN_VAL=localhost
 
-:: Tạo SECRET_KEY ngẫu nhiên dùng PowerShell
-for /f "delims=" %%i in ('powershell -Command "[System.Guid]::NewGuid().ToString('N') + [System.Guid]::NewGuid().ToString('N')"') do set SECRET_KEY=%%i
+for /f "delims=" %%i in ('powershell -Command "[System.Guid]::NewGuid().ToString('N')"') do set DB_PASS=%%i
+for /f "delims=" %%i in ('powershell -Command "[System.Guid]::NewGuid().ToString('N') + [System.Guid]::NewGuid().ToString('N')"') do set JWT_SECRET=%%i
 
-:: Ghi đè giá trị vào .env bằng PowerShell (tránh vấn đề encoding của cmd)
 powershell -Command ^
-    "$content = Get-Content '.env' -Raw -Encoding UTF8;" ^
-    "$content = $content -replace 'CHANGE_ME_DB_PASSWORD', '!DB_PASS!';" ^
-    "$content = $content -replace 'CHANGE_ME_VERY_LONG_RANDOM_SECRET_KEY_AT_LEAST_64_CHARS', '!SECRET_KEY!';" ^
-    "$content = $content -replace 'DOMAIN=localhost', 'DOMAIN=!DOMAIN_VAL!';" ^
-    "Set-Content '.env' -Value $content -Encoding UTF8 -NoNewline"
+    "$lines = Get-Content '.env' -Encoding UTF8;" ^
+    "$pgu = ($lines | Where-Object { $_ -match '^POSTGRES_USER=' } | Select-Object -First 1) -replace '^POSTGRES_USER=',''; if (-not $pgu) { $pgu = 'vexam' };" ^
+    "$pgd = ($lines | Where-Object { $_ -match '^POSTGRES_DB=' } | Select-Object -First 1) -replace '^POSTGRES_DB=',''; if (-not $pgd) { $pgd = 'vexam_db' };" ^
+    "$map = @{ 'POSTGRES_PASSWORD' = '!DB_PASS!'; 'DATABASE_URL' = ('postgresql+asyncpg://' + $pgu + ':!DB_PASS!@postgres:5432/' + $pgd); 'JWT_SECRET' = '!JWT_SECRET!'; 'DOMAIN' = '!DOMAIN_VAL!'; 'CORS_ORIGINS' = 'http://localhost,http://!DOMAIN_VAL!' };" ^
+    "$out = @(); $seen = @{};" ^
+    "foreach ($l in $lines) { if ($l -match '^([A-Z0-9_]+)=') { $k = $matches[1]; if ($map.ContainsKey($k)) { $out += ($k + '=' + $map[$k]); $seen[$k] = $true; continue } }; $out += $l };" ^
+    "foreach ($k in $map.Keys) { if (-not $seen.ContainsKey($k)) { $out += ($k + '=' + $map[$k]) } };" ^
+    "Set-Content '.env' -Value $out -Encoding UTF8"
 
-echo [OK]   Cấu hình .env hoàn tất.
+echo [OK]   Cấu hình .env hoàn tất (đã tự sinh POSTGRES_PASSWORD & JWT_SECRET).
 
 :start_compose
 :: ── BƯỚC 4: Khởi động hệ thống ────────────────────────────────────────────────

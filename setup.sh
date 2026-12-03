@@ -127,29 +127,31 @@ ENVEOF
         success "Đã tạo file .env mặc định."
     fi
 
-    # ── Hỏi nhập giá trị bắt buộc ─────────────────────────────────────────────
+    # ── Sinh secret thật & ghi theo từng khóa (không phụ thuộc placeholder) ──
+    rand() { openssl rand -hex "$1" 2>/dev/null || head -c "$1" /dev/urandom | od -An -tx1 | tr -d ' \n'; }
+    set_env() {
+        if grep -q "^$1=" .env; then
+            sed -i.bak "s|^$1=.*|$1=$2|" .env && rm -f .env.bak
+        else
+            echo "$1=$2" >> .env
+        fi
+    }
+
+    PGU=$(grep '^POSTGRES_USER=' .env | cut -d= -f2 || echo "vexam")
+    PGD=$(grep '^POSTGRES_DB=' .env | cut -d= -f2 || echo "vexam_db")
+    DB_PASS=$(rand 16)
+    set_env POSTGRES_PASSWORD "$DB_PASS"
+    set_env DATABASE_URL "postgresql+asyncpg://${PGU}:${DB_PASS}@postgres:5432/${PGD}"
+    set_env JWT_SECRET "$(rand 32)"
+
     echo ""
-    echo -e "${BOLD}Vui lòng nhập thông tin cấu hình (Enter để giữ giá trị mặc định):${NC}"
-
-    read -rp "  DB Password [vexam_secure_2026]: " DB_PASS
-    DB_PASS=${DB_PASS:-vexam_secure_2026}
-
-    read -rp "  Domain/IP server [localhost]:      " DOMAIN
+    read -rp "  Domain/IP server [localhost]: " DOMAIN
     DOMAIN=${DOMAIN:-localhost}
+    set_env DOMAIN "$DOMAIN"
+    set_env CORS_ORIGINS "http://localhost,http://${DOMAIN}"
+    chmod 600 .env
 
-    # Tạo SECRET_KEY ngẫu nhiên nếu openssl có sẵn
-    if has_cmd openssl; then
-        SECRET=$(openssl rand -hex 32)
-    else
-        SECRET="vexam_$(date +%s)_$(cat /proc/sys/kernel/random/uuid 2>/dev/null || echo 'random')"
-    fi
-
-    # Ghi đè các giá trị vào .env
-    sed -i "s|CHANGE_ME_DB_PASSWORD|${DB_PASS}|g" .env
-    sed -i "s|CHANGE_ME_VERY_LONG_RANDOM_SECRET_KEY_AT_LEAST_64_CHARS|${SECRET}|g" .env
-    sed -i "s|DOMAIN=localhost|DOMAIN=${DOMAIN}|g" .env
-
-    success "Cấu hình .env hoàn tất."
+    success "Cấu hình .env hoàn tất (đã tự sinh POSTGRES_PASSWORD & JWT_SECRET)."
 fi
 
 # ── BƯỚC 4: Khởi động hệ thống ────────────────────────────────────────────────
