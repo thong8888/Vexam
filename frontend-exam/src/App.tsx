@@ -7,6 +7,7 @@ interface Question {
   type?: 'mcq' | 'essay'
   text: string
   image_url?: string | null
+  allow_multiple?: boolean
   options: { id: string; text: string }[]
 }
 
