@@ -16,23 +16,40 @@ from app.schemas import SessionOut
 router = APIRouter(prefix="/api/admin/monitor", tags=["admin-monitor"])
 
 
-@router.get("/sessions", response_model=list[SessionOut])
+@router.get("/sessions")
 async def list_sessions(
     _: Annotated[dict, Depends(get_current_admin)],
     db: Annotated[AsyncSession, Depends(get_db)],
     sitting_id: uuid.UUID | None = None,
     room_name: str | None = None,
 ):
-    q = select(ExamSession).order_by(ExamSession.created_at)
+    q = (
+        select(ExamSession, Candidate)
+        .join(Candidate, ExamSession.candidate_id == Candidate.id)
+        .order_by(ExamSession.created_at)
+    )
     if sitting_id:
         q = q.where(ExamSession.sitting_id == sitting_id)
     if room_name:
-        # Join with Candidate to filter by room_name
-        q = q.join(Candidate, ExamSession.candidate_id == Candidate.id).where(
-            Candidate.room_name == room_name
-        )
+        q = q.where(Candidate.room_name == room_name)
     result = await db.execute(q)
-    return result.scalars().all()
+    items = []
+    for sess, cand in result.all():
+        items.append({
+            "id": str(sess.id),
+            "sitting_id": str(sess.sitting_id),
+            "candidate_id": str(sess.candidate_id),
+            "room_id": str(sess.room_id) if sess.room_id else None,
+            "status": sess.status.value if hasattr(sess.status, "value") else sess.status,
+            "score": sess.score,
+            "started_at": sess.started_at,
+            "submitted_at": sess.submitted_at,
+            "candidate_name": cand.full_name,
+            "cccd": cand.cccd,
+            "room_name": cand.room_name,
+            "seat_number": cand.seat_number,
+        })
+    return items
 
 
 @router.post("/sessions/{session_id}/admit", response_model=SessionOut)
