@@ -131,6 +131,31 @@ Khi Docker đã sẵn sàng, script tạo `.env`, build, migrate và khởi ch�
 
 ---
 
-## 5. Bản quyền
+## 5. Vận hành, Sao lưu & Xử lý sự cố
+
+### Sao lưu và khôi phục
+- **Sao lưu thủ công:** `./scripts/backup.sh` (tự dừng nếu ổ đĩa còn dưới 2 GB, lưu ra `backups/` hoặc `BACKUP_DIR=/mnt/usb ./scripts/backup.sh`).
+- **Khôi phục:** `./scripts/restore.sh backups/db_YYYYMMDD_HHMMSS.sql.gz` (từ chối chạy nếu đang có thí sinh làm bài, trừ khi thêm `--force`).
+- **Cập nhật an toàn:** `./scripts/update.sh` (tự sao lưu trước khi `git pull`, build và chạy migration; từ chối nếu đang thi).
+
+### Lệnh quản trị CLI
+```bash
+# Đặt lại mật khẩu tài khoản quản trị/giám thị
+docker exec -it vexam-backend-1 python3 -m app.reset_password <username> <new_password>
+
+# Tra cứu thông tin & bài thi của thí sinh theo CCCD
+docker exec -it vexam-backend-1 python3 -m app.check_candidate <CCCD>
+```
+
+### Xử lý sự cố nhanh
+| Triệu chứng | Nguyên nhân thường gặp | Cách xử lý |
+|---|---|---|
+| Không truy cập được cổng 80/443 | Dịch vụ web khác (IIS/Nginx/Apache) chiếm cổng | Tắt dịch vụ chiếm cổng rồi chạy `docker compose up -d` |
+| Container `unhealthy` | DB chưa kịp khởi động hoặc thiếu biến `.env` | Xem log: `docker compose logs -f backend` |
+| Hết hạn dùng thử 30 ngày (HTTP 402) | Chưa kích hoạt License Key | Đăng nhập `/admin/` → mục **Giấy phép** → nhập key `VEXAM-...` |
+
+---
+
+## 6. Bản quyền
 
 Phần mềm thuộc bản quyền của **Nguyễn Huy Thông** (xem chi tiết tại file [`LICENSE`](LICENSE)). Nghiêm cấm sao chép, phân phối hoặc sử dụng thương mại khi chưa có sự đồng ý bằng văn bản của tác giả.
