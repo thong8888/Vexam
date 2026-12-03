@@ -180,6 +180,7 @@ export default function QuestionsPage() {
   const [searchParams] = useSearchParams()
   const [exams, setExams]       = useState<any[]>([])
   const [sittings, setSittings] = useState<any[]>([])
+  const [showEnded, setShowEnded] = useState(false)
   const [examId, setExamId]     = useState(searchParams.get('exam_id') || '')
   const [sittingId, setSittingId] = useState(searchParams.get('sitting_id') || '')
   const [questions, setQuestions] = useState<Question[]>([])
@@ -194,21 +195,25 @@ export default function QuestionsPage() {
 
   useEffect(() => {
     listExams().then((r) => {
-      const active = (r.data || []).filter((e: any) => !['ended', 'closed', 'completed'].includes(e.status))
-      setExams(active)
-      if (!examId && active.length > 0) setExamId(active[0].id)
+      const all = r.data || []
+      const filtered = showEnded ? all : all.filter((e: any) => !['ended', 'closed', 'completed'].includes(e.status))
+      setExams(filtered)
+      if (filtered.length > 0 && !filtered.some((e: any) => e.id === examId)) {
+        setExamId(filtered[0].id)
+      }
     })
-  }, [])
+  }, [showEnded])
 
   useEffect(() => {
     if (!examId) return
     listSittings(examId).then((r) => {
-      const active = (r.data || []).filter((s: any) => !['ended', 'closed', 'completed'].includes(s.status))
-      setSittings(active)
-      if (active.length > 0) setSittingId(active[0].id)
+      const all = r.data || []
+      const filtered = showEnded ? all : all.filter((s: any) => !['ended', 'closed', 'completed'].includes(s.status))
+      setSittings(filtered)
+      if (filtered.length > 0) setSittingId(filtered[0].id)
       else setSittingId('')
     })
-  }, [examId])
+  }, [examId, showEnded])
 
   useEffect(() => {
     if (!examId || !sittingId) return
@@ -371,6 +376,15 @@ export default function QuestionsPage() {
             {sittings.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.status})</option>)}
           </select>
         </div>
+        <label className="flex items-center gap-1.5 text-sm text-gray-600 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={showEnded}
+            onChange={(e) => setShowEnded(e.target.checked)}
+            className="rounded border-gray-300"
+          />
+          Hiện kỳ/ca đã thi
+        </label>
         {questions.length > 0 && (
           <div className="ml-auto text-sm text-gray-600">
             <span className="font-semibold text-blue-700">{questions.length}</span> câu ·{' '}
