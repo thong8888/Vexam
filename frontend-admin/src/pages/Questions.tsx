@@ -194,17 +194,19 @@ export default function QuestionsPage() {
 
   useEffect(() => {
     listExams().then((r) => {
-      const all = r.data
-      setExams(all)
-      if (!examId && all.length > 0) setExamId(all[0].id)
+      const active = (r.data || []).filter((e: any) => !['ended', 'closed', 'completed'].includes(e.status))
+      setExams(active)
+      if (!examId && active.length > 0) setExamId(active[0].id)
     })
   }, [])
 
   useEffect(() => {
     if (!examId) return
     listSittings(examId).then((r) => {
-      setSittings(r.data)
-      if (!sittingId && r.data.length > 0) setSittingId(r.data[0].id)
+      const active = (r.data || []).filter((s: any) => !['ended', 'closed', 'completed'].includes(s.status))
+      setSittings(active)
+      if (active.length > 0) setSittingId(active[0].id)
+      else setSittingId('')
     })
   }, [examId])
 
