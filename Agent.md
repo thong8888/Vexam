@@ -320,3 +320,4 @@ Một mục chỉ được đánh dấu xong khi:
 |---|---|---|---|
 | 2026-12-03 | 3.2, 3.3, 3.5, 3.6, 3.7, 3.9, 3.1 | Thêm `backup.sh`/`restore.sh`/`update.sh`, CLI `reset_password`/`check_candidate`, miễn rate-limit `/ws`, API xuất Excel 2 sheet, cảnh báo rời tab `visibilitychange`, cập nhật `README.md` | Antigravity |
 | 2026-12-03 | 3.8, 3.9 | Thêm log rotation `docker-compose.yml` (`10m x 5`), endpoint `GET /api/health` (DB + Redis), Checklist trước kỳ thi & bảng phần cứng trong `README.md` | Antigravity |
+| 2026-12-03 | 3.5, 3.16 | Thêm kịch bản test tải 500 máy (`scripts/load_test.js`) và GitHub Actions CI (`.github/workflows/ci.yml`) | Antigravity |
