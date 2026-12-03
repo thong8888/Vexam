@@ -103,12 +103,13 @@ function parseExcelBuffer(buffer: ArrayBuffer): { questions: Question[]; errors:
 
   const headers = rows[headerRowIdx].map(String)
 
-  // Map column indices
+  // Map column indices (exact single-letter match first for A/B/C/D)
+  const normHeaders = headers.map((h) => h.trim().toLowerCase())
   const colQ    = findColIdx(headers, 'noidung', 'cauhoi', 'cauhỏi', 'noiduong', 'question', 'noidun')
-  const colA    = findColIdx(headers, 'luachona', 'luachon a', 'dapa', 'dapana', 'optiona', ' a')
-  const colB    = findColIdx(headers, 'luachonb', 'luachon b', 'dapb', 'dapanh', 'optionb', ' b')
-  const colC    = findColIdx(headers, 'luachonc', 'luachon c', 'dapc', 'optionc', ' c')
-  const colD    = findColIdx(headers, 'luachond', 'luachon d', 'dapd', 'optiond', ' d')
+  const colA    = normHeaders.indexOf('a') >= 0 ? normHeaders.indexOf('a') : findColIdx(headers, 'luachona', 'luachon a', 'dapa', 'dapana', 'optiona')
+  const colB    = normHeaders.indexOf('b') >= 0 ? normHeaders.indexOf('b') : findColIdx(headers, 'luachonb', 'luachon b', 'dapb', 'dapanb', 'optionb')
+  const colC    = normHeaders.indexOf('c') >= 0 ? normHeaders.indexOf('c') : findColIdx(headers, 'luachonc', 'luachon c', 'dapc', 'dapanc', 'optionc')
+  const colD    = normHeaders.indexOf('d') >= 0 ? normHeaders.indexOf('d') : findColIdx(headers, 'luachond', 'luachon d', 'dapd', 'dapand', 'optiond')
   const colAns  = findColIdx(headers, 'dapandung', 'dapan', 'answer', 'ketqua', 'cautraloi')
   const colPts  = findColIdx(headers, 'diem', 'point', 'score', 'marks')
 
