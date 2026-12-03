@@ -18,16 +18,20 @@ router = APIRouter(prefix="/api/admin/monitor", tags=["admin-monitor"])
 
 @router.get("/sessions")
 async def list_sessions(
-    _: Annotated[dict, Depends(get_current_admin)],
+    actor: Annotated[dict, Depends(get_current_admin)],
     db: Annotated[AsyncSession, Depends(get_db)],
     sitting_id: uuid.UUID | None = None,
     room_name: str | None = None,
 ):
     q = (
-        select(ExamSession, Candidate)
+        select(ExamSession, Candidate, ExamSitting, Exam)
         .join(Candidate, ExamSession.candidate_id == Candidate.id)
-        .order_by(ExamSession.created_at)
+        .join(ExamSitting, ExamSession.sitting_id == ExamSitting.id)
+        .join(Exam, ExamSitting.exam_id == Exam.id)
+        .order_by(ExamSession.created_at.desc())
     )
+    if actor.get("role") == "room_proctor":
+        q = q.where(ExamSitting.status.notin_([SittingStatus.ended]))
     if sitting_id:
         q = q.where(ExamSession.sitting_id == sitting_id)
     if room_name:
@@ -37,7 +41,7 @@ async def list_sessions(
 
     r = await get_redis()
     items = []
-    for sess, cand in result.all():
+    for sess, cand, sitting, exam in result.all():
         data = SessionOut.model_validate(sess).model_dump()
         ts_raw = await r.get(f"tab_switch:{sess.id}")
         data.update({
@@ -46,6 +50,10 @@ async def list_sessions(
             "room_name": cand.room_name,
             "seat_number": getattr(cand, "seat_number", None),
             "tab_switches": int(ts_raw) if ts_raw else 0,
+            "exam_name": exam.name,
+            "sitting_name": sitting.name,
+            "sitting_status": sitting.status.value if hasattr(sitting.status, "value") else sitting.status,
+            "created_at": sess.created_at.isoformat() if sess.created_at else None,
         })
         items.append(data)
     return items

@@ -294,6 +294,7 @@ export default function MonitorPage() {
               <th className="text-left px-4 py-3">Phiên</th>
               <th className="text-left px-4 py-3">Thí sinh</th>
               <th className="text-left px-4 py-3">CCCD</th>
+              <th className="text-left px-4 py-3">Kỳ thi / Ca thi</th>
               <th className="text-left px-4 py-3">Phòng</th>
               <th className="text-left px-4 py-3">Ghế</th>
               <th className="text-left px-4 py-3">Trạng thái</th>
@@ -326,6 +327,13 @@ export default function MonitorPage() {
                   <td className="px-4 py-3 font-mono text-xs">{s.id.slice(0, 8)}</td>
                   <td className="px-4 py-3 font-medium">{displayName}</td>
                   <td className="px-4 py-3 font-mono text-xs">{displayCccd}</td>
+                  <td className="px-4 py-3 text-xs">
+                    <div className="font-medium text-gray-800">{s.exam_name || '-'}</div>
+                    <div className="text-gray-500">
+                      {s.sitting_name || '-'} · {s.sitting_status === 'ended' ? 'Đã kết thúc' : s.sitting_status === 'running' ? 'Đang thi' : (s.sitting_status || '')}
+                      {s.created_at ? ` · ${new Date(s.created_at).toLocaleDateString('vi-VN')}` : ''}
+                    </div>
+                  </td>
                   <td className="px-4 py-3">
                     {displayRoom ? (
                       <span className="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded text-xs font-medium">
