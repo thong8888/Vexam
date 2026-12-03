@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { listSessions, expelCandidate, startSitting, pauseSitting, resumeSitting, extendSitting } from '../api/monitor'
+import { listSessions, admitCandidate, expelCandidate, startSitting, pauseSitting, resumeSitting, extendSitting } from '../api/monitor'
 import client from '../api/client'
 import { listExams, listSittings } from '../api/exams'
 import { listCandidates } from '../api/candidates'
@@ -29,6 +29,7 @@ export default function MonitorPage() {
   const [extendMinutes, setExtendMinutes] = useState(5)
   const [controlMsg, setControlMsg] = useState('')
   const [auditLogs, setAuditLogs] = useState<string[]>([])
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   useEffect(() => {
@@ -112,6 +113,19 @@ export default function MonitorPage() {
     } catch (err: any) {
       setControlMsg('❌ ' + (err.response?.data?.detail || 'Không thể tiếp tục'))
     }
+  }
+
+  const handleBulkAdmit = async () => {
+    await Promise.all(selectedIds.map((id) => admitCandidate(id).catch(() => {})))
+    setSelectedIds([])
+    loadSessions()
+  }
+
+  const handleBulkExpel = async () => {
+    if (!confirm(`Xác nhận khóa bài / cấm thi ${selectedIds.length} thí sinh đã chọn?`)) return
+    await Promise.all(selectedIds.map((id) => expelCandidate(id).catch(() => {})))
+    setSelectedIds([])
+    loadSessions()
   }
 
   const handleExtend = async () => {
@@ -239,10 +253,44 @@ export default function MonitorPage() {
         </div>
       )}
 
+      {selectedIds.length > 0 && (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4 flex flex-wrap items-center gap-3">
+          <span className="text-sm font-medium text-blue-900">Đã chọn {selectedIds.length} thí sinh:</span>
+          <button
+            type="button"
+            onClick={handleBulkAdmit}
+            className="bg-emerald-600 text-white px-3 py-1.5 rounded text-xs font-semibold hover:bg-emerald-700"
+          >
+            ✓ Duyệt vào phòng
+          </button>
+          <button
+            type="button"
+            onClick={handleBulkExpel}
+            className="bg-red-600 text-white px-3 py-1.5 rounded text-xs font-semibold hover:bg-red-700"
+          >
+            🚫 Khóa bài / Cấm thi
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelectedIds([])}
+            className="text-xs text-gray-600 hover:underline ml-auto"
+          >
+            Bỏ chọn
+          </button>
+        </div>
+      )}
+
       <div className="bg-white rounded-lg shadow overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 border-b">
             <tr>
+              <th className="px-3 py-3 w-8">
+                <input
+                  type="checkbox"
+                  checked={sessions.length > 0 && selectedIds.length === sessions.length}
+                  onChange={(e) => setSelectedIds(e.target.checked ? sessions.map((s) => s.id) : [])}
+                />
+              </th>
               <th className="text-left px-4 py-3">Phiên</th>
               <th className="text-left px-4 py-3">Thí sinh</th>
               <th className="text-left px-4 py-3">CCCD</th>
@@ -264,6 +312,17 @@ export default function MonitorPage() {
               const displaySeat = s.seat_label || s.seat_number || cand?.seat_number || '-'
               return (
                 <tr key={s.id} className="border-b hover:bg-gray-50">
+                  <td className="px-3 py-3">
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.includes(s.id)}
+                      onChange={(e) =>
+                        setSelectedIds((prev) =>
+                          e.target.checked ? [...prev, s.id] : prev.filter((id) => id !== s.id)
+                        )
+                      }
+                    />
+                  </td>
                   <td className="px-4 py-3 font-mono text-xs">{s.id.slice(0, 8)}</td>
                   <td className="px-4 py-3 font-medium">{displayName}</td>
                   <td className="px-4 py-3 font-mono text-xs">{displayCccd}</td>
@@ -291,7 +350,15 @@ export default function MonitorPage() {
                   <td className="px-4 py-3 text-xs text-gray-500">
                     {s.submit_at ? new Date(s.submit_at).toLocaleTimeString('vi-VN') : '-'}
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-4 py-3 text-right space-x-2">
+                    {s.status === 'waiting' && (
+                      <button
+                        onClick={() => admitCandidate(s.id).then(loadSessions)}
+                        className="bg-emerald-600 text-white px-2.5 py-1 rounded text-xs hover:bg-emerald-700 font-medium"
+                      >
+                        ✓ Duyệt
+                      </button>
+                    )}
                     {['admitted', 'active', 'paused'].includes(s.status) && (
                       <button
                         onClick={() => handleExpel(s.id, displayName)}
