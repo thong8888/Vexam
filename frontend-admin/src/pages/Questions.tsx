@@ -6,7 +6,7 @@ import { listExams, listSittings, getQuestions, saveQuestions, uploadQuestionIma
 interface Option { id: string; text: string }
 interface Question {
   id: string
-  type: 'mcq' | 'essay'
+  type?: 'mcq' | 'essay'
   text: string
   image_url?: string | null
   options: Option[]
