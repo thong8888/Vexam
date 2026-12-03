@@ -35,20 +35,14 @@ async def list_sessions(
     result = await db.execute(q)
     items = []
     for sess, cand in result.all():
-        items.append({
-            "id": str(sess.id),
-            "sitting_id": str(sess.sitting_id),
-            "candidate_id": str(sess.candidate_id),
-            "room_id": str(sess.room_id) if sess.room_id else None,
-            "status": sess.status.value if hasattr(sess.status, "value") else sess.status,
-            "score": sess.score,
-            "started_at": sess.started_at,
-            "submitted_at": sess.submitted_at,
+        data = SessionOut.model_validate(sess).model_dump()
+        data.update({
             "candidate_name": cand.full_name,
             "cccd": cand.cccd,
             "room_name": cand.room_name,
-            "seat_number": cand.seat_number,
+            "seat_number": getattr(cand, "seat_number", None),
         })
+        items.append(data)
     return items
 
 
