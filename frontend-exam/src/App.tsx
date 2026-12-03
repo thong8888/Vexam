@@ -58,7 +58,7 @@ export default function App() {
   }, [token])
 
   useEffect(() => {
-    if (!token) return
+    if (!token || sessionData?.status !== 'active') return
     const onVisChange = () => {
       if (document.hidden) {
         client.post('/exam/tab-switch').catch(() => {})
@@ -67,7 +67,7 @@ export default function App() {
     }
     document.addEventListener('visibilitychange', onVisChange)
     return () => document.removeEventListener('visibilitychange', onVisChange)
-  }, [token])
+  }, [token, sessionData?.status])
 
   useEffect(() => {
     if (secondsLeft === null) return
