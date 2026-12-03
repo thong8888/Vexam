@@ -155,7 +155,7 @@ echo.
 echo [INFO] Bước 6: Chạy database migration...
 timeout /t 5 /nobreak >nul
 
-docker exec vexam-backend-1 python3 -m alembic upgrade head
+%COMPOSE% exec -T backend python3 -m alembic upgrade head
 if %errorlevel% equ 0 (
     echo [OK]   Migration hoàn tất.
 ) else (
@@ -164,8 +164,8 @@ if %errorlevel% equ 0 (
 
 echo.
 echo [INFO] Seed dữ liệu mặc định...
-docker exec vexam-backend-1 python3 -c "import asyncio,sys; sys.path.insert(0,'/app'); exec(open('/dev/stdin').read())" 2>nul || (
-    docker exec vexam-backend-1 python3 -c ^
+%COMPOSE% exec -T backend python3 -c "import asyncio,sys; sys.path.insert(0,'/app'); exec(open('/dev/stdin').read())" 2>nul || (
+    %COMPOSE% exec -T backend python3 -c ^
         "import asyncio,sys; sys.path.insert(0,'/app');^
 from app.database import AsyncSessionLocal;^
 from app.models import User;^
