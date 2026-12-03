@@ -419,10 +419,11 @@ export default function QuestionsPage() {
         </div>
       )}
 
-      {/* Status message */}
+      {/* Floating toast so save/error feedback is visible at any scroll position */}
       {msg && (
-        <div className={`mb-4 px-4 py-3 rounded text-sm font-medium ${msg.startsWith('✅') ? 'bg-green-50 text-green-800 border border-green-200' : 'bg-red-50 text-red-800 border border-red-200'}`}>
-          {msg}
+        <div className={`fixed top-5 right-5 z-50 shadow-lg px-5 py-3.5 rounded-lg text-sm font-semibold flex items-center gap-3 ${msg.startsWith('✅') ? 'bg-green-600 text-white' : 'bg-red-600 text-white'}`}>
+          <span>{msg}</span>
+          <button onClick={() => setMsg('')} className="text-white/80 hover:text-white text-xs ml-2">✕</button>
         </div>
       )}
 
