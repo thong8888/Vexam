@@ -95,7 +95,8 @@ export default function App() {
   }
 
   const handleSelect = async (qId: string, optId: string) => {
-    const next = [optId]
+    const prev = answers[qId] || []
+    const next = prev.includes(optId) ? prev.filter((id) => id !== optId) : [...prev, optId]
     setAnswers((a) => ({ ...a, [qId]: next }))
     await client.post('/exam/answers', { question_id: qId, answer: next }).catch(() => {})
   }
@@ -292,7 +293,7 @@ export default function App() {
                         }`}
                       >
                         <input
-                          type="radio"
+                          type="checkbox"
                           name={q.id}
                           checked={selected}
                           onChange={() => handleSelect(q.id, opt.id)}
