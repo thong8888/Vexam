@@ -69,35 +69,6 @@ async def rate_limit_middleware(request: Request, call_next):
     if path == "/health" or path.startswith("/api/uploads") or path.startswith("/ws"):
         return await call_next(request)
 
-
-@app.middleware("http")
-async def license_middleware(request: Request, call_next):
-    """Block exam & admin operations once the 30-day trial or license expires."""
-    path = request.url.path
-    allow_prefixes = (
-        "/health",
-        "/api/health",
-        "/docs",
-        "/openapi.json",
-        "/api/admin/auth",
-        "/api/admin/license",
-    )
-    if path.startswith(allow_prefixes):
-        return await call_next(request)
-
-    async with AsyncSessionLocal() as db:
-        active = await is_license_active(db)
-
-    if not active:
-        return JSONResponse(
-            status_code=402,
-            content={
-                "detail": "Hệ thống đã hết hạn dùng thử 30 ngày hoặc giấy phép hết hạn. Vui lòng nhập License Key để tiếp tục."
-            },
-        )
-
-    return await call_next(request)
-
     client_ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
         request.client.host if request.client else "unknown"
     )
