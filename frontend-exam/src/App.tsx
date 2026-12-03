@@ -58,7 +58,7 @@ export default function App() {
   }, [token])
 
   useEffect(() => {
-    if (!token || sessionData?.status !== 'active' || sessionData?.sitting_status !== 'running') return
+    if (!token || sessionData?.status !== 'active' || sessionData?.sitting_status !== 'running' || sessionData?.submitted_at) return
     const onVisChange = () => {
       if (document.hidden) {
         client.post('/exam/tab-switch').catch(() => {})
@@ -67,7 +67,7 @@ export default function App() {
     }
     document.addEventListener('visibilitychange', onVisChange)
     return () => document.removeEventListener('visibilitychange', onVisChange)
-  }, [token, sessionData?.status, sessionData?.sitting_status])
+  }, [token, sessionData?.status, sessionData?.sitting_status, sessionData?.submitted_at])
 
   useEffect(() => {
     if (secondsLeft === null) return
