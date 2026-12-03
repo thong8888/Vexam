@@ -154,6 +154,20 @@ docker exec -it vexam-backend-1 python3 -m app.check_candidate <CCCD>
 | Container `unhealthy` | DB chưa kịp khởi động hoặc thiếu biến `.env` | Xem log: `docker compose logs -f backend` |
 | Hết hạn dùng thử 30 ngày (HTTP 402) | Chưa kích hoạt License Key | Đăng nhập `/admin/` → mục **Giấy phép** → nhập key `VEXAM-...` |
 
+### Checklist trước kỳ thi
+- [ ] Đổi mật khẩu mặc định tài khoản `admin` (dùng giao diện hoặc `python3 -m app.reset_password`).
+- [ ] Kiểm tra đồng bộ giờ máy chủ (NTP) và cấu hình IP tĩnh trong LAN.
+- [ ] Kiểm tra `GET /api/health` trả về `{"status": "ok", "db": true, "redis": true}`.
+- [ ] Chạy thử `./scripts/backup.sh` và kiểm tra dung lượng đĩa trống (> 2 GB).
+- [ ] Thi thử 1 ca mẫu trên máy thật trước giờ G.
+
+### Yêu cầu phần cứng tham khảo
+| Quy mô phòng thi | CPU | RAM | Ổ đĩa trống |
+|---|---|---|---|
+| Dưới 100 máy | 2 vCPU | 4 GB | 20 GB SSD |
+| 100 – 300 máy | 4 vCPU | 8 GB | 40 GB SSD |
+| 300 – 500 máy | 8 vCPU | 16 GB | 80 GB NVMe |
+
 ---
 
 ## 6. Bản quyền
