@@ -29,4 +29,4 @@ jobs:
           node-version: "20"
       - name: Install & Build ${{ matrix.app }}
         working-directory: ${{ matrix.app }}
-        run: npm ci && npm run build
+        run: npm install && npm run build
