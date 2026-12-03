@@ -171,3 +171,30 @@ app.mount("/api/uploads", StaticFiles(directory="/app/uploads"), name="uploads")
 @app.get("/health")
 async def health():
     return {"status": "ok", "app": "vExam"}
+
+
+@app.get("/api/health")
+async def api_health():
+    """Deep health check verifying PostgreSQL and Redis connectivity."""
+    from sqlalchemy import text
+
+    db_ok = False
+    redis_ok = False
+    try:
+        async with AsyncSessionLocal() as db:
+            await db.execute(text("SELECT 1"))
+            db_ok = True
+    except Exception:
+        pass
+
+    try:
+        r = await get_redis()
+        redis_ok = bool(await r.ping())
+    except Exception:
+        pass
+
+    status_code = 200 if (db_ok and redis_ok) else 503
+    return JSONResponse(
+        status_code=status_code,
+        content={"status": "ok" if status_code == 200 else "degraded", "db": db_ok, "redis": redis_ok},
+    )
