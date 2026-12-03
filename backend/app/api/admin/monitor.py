@@ -33,14 +33,19 @@ async def list_sessions(
     if room_name:
         q = q.where(Candidate.room_name == room_name)
     result = await db.execute(q)
+    from app.core.redis import get_redis
+
+    r = await get_redis()
     items = []
     for sess, cand in result.all():
         data = SessionOut.model_validate(sess).model_dump()
+        ts_raw = await r.get(f"tab_switch:{sess.id}")
         data.update({
             "candidate_name": cand.full_name,
             "cccd": cand.cccd,
             "room_name": cand.room_name,
             "seat_number": getattr(cand, "seat_number", None),
+            "tab_switches": int(ts_raw) if ts_raw else 0,
         })
         items.append(data)
     return items

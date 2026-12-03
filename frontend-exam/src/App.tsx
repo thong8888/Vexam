@@ -61,6 +61,7 @@ export default function App() {
     if (!token) return
     const onVisChange = () => {
       if (document.hidden) {
+        client.post('/exam/tab-switch').catch(() => {})
         alert('Cảnh báo: Bạn vừa rời khỏi tab làm bài thi. Hành vi này đã được ghi nhận.')
       }
     }

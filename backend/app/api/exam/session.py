@@ -72,6 +72,16 @@ async def heartbeat(
         await db.commit()
 
 
+@router.post("/tab-switch", status_code=204, response_model=None)
+async def report_tab_switch(current: Annotated[dict, Depends(get_current_candidate)]):
+    """Increment candidate tab-switch counter in Redis for proctor monitoring."""
+    from app.core.redis import get_redis
+
+    session_id = current["sub"]
+    r = await get_redis()
+    await r.incr(f"tab_switch:{session_id}")
+
+
 @router.post("/submit", response_model=dict)
 async def submit_exam(
     current: Annotated[dict, Depends(get_current_candidate)],

@@ -220,6 +220,7 @@ export default function MonitorPage() {
               <th className="text-left px-4 py-3">Phòng</th>
               <th className="text-left px-4 py-3">Ghế</th>
               <th className="text-left px-4 py-3">Trạng thái</th>
+              <th className="text-left px-4 py-3">Rời tab</th>
               <th className="text-left px-4 py-3">Điểm</th>
               <th className="text-left px-4 py-3">Nộp bài</th>
               <th className="px-4 py-3 text-right">Xử lý vi phạm</th>
@@ -247,6 +248,15 @@ export default function MonitorPage() {
                   <td className="px-4 py-3">{displaySeat}</td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 rounded text-xs ${STATUS_COLORS[s.status] || ''}`}>{s.status}</span>
+                  </td>
+                  <td className="px-4 py-3">
+                    {s.tab_switches > 0 ? (
+                      <span className="px-2 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-700">
+                        ⚠ {s.tab_switches} lần
+                      </span>
+                    ) : (
+                      <span className="text-gray-400 text-xs">0</span>
+                    )}
                   </td>
                   <td className="px-4 py-3">{s.score ?? '-'}</td>
                   <td className="px-4 py-3 text-xs text-gray-500">
