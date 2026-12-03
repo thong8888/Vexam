@@ -168,8 +168,7 @@ info "Bước 5: Chờ backend sẵn sàng..."
 
 MAX_WAIT=120
 WAITED=0
-until curl -sf "http://localhost/api/health" > /dev/null 2>&1 || \
-      docker exec vexam-backend-1 python3 -c "import sys; sys.exit(0)" > /dev/null 2>&1; do
+until curl -sf "http://localhost/api/health" > /dev/null 2>&1; do
     if [[ $WAITED -ge $MAX_WAIT ]]; then
         warn "Backend chưa phản hồi sau ${MAX_WAIT}s. Tiếp tục, có thể hệ thống cần thêm thời gian."
         break
@@ -187,11 +186,11 @@ info "Bước 6: Chạy database migration và seed dữ liệu mặc định...
 
 sleep 5  # thêm buffer để postgres ổn định hoàn toàn
 
-docker exec vexam-backend-1 python3 -m alembic upgrade head && \
+$COMPOSE exec -T backend python3 -m alembic upgrade head && \
     success "Migration hoàn tất." || \
     warn "Migration gặp lỗi, hệ thống có thể đã được migrate trước đó."
 
-docker exec vexam-backend-1 python3 -c "
+$COMPOSE exec -T backend python3 -c "
 import asyncio, sys
 sys.path.insert(0, '/app')
 try:
