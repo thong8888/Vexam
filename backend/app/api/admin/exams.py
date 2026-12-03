@@ -9,12 +9,13 @@ import zipfile
 from typing import Annotated
 
 from fastapi import APIRouter, Body, Depends, File, HTTPException, UploadFile
+from fastapi.responses import StreamingResponse
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import flag_modified
 
 from app.api.deps import get_db, require_role
-from app.models import Exam, ExamSitting
+from app.models import Candidate, Exam, ExamSession, ExamSitting
 from app.models.enums import ExamStatus
 from app.schemas import ExamCreate, ExamUpdate, ExamOut, SittingCreate, SittingUpdate, SittingOut
 
@@ -448,3 +449,63 @@ async def delete_sitting(
         raise HTTPException(status_code=404, detail="Sitting not found")
     await db.delete(sitting)
     await db.commit()
+
+
+@router.get("/{exam_id}/export-results")
+async def export_exam_results(
+    exam_id: uuid.UUID,
+    _: Annotated[dict, Depends(PROCTOR_UP)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+):
+    """Export exam results to a 2-sheet Excel workbook (Kết quả + Chi tiết đáp án)."""
+    import openpyxl
+
+    exam_res = await db.execute(select(Exam).where(Exam.id == exam_id))
+    exam = exam_res.scalar_one_or_none()
+    if not exam:
+        raise HTTPException(status_code=404, detail="Exam not found")
+
+    rows_res = await db.execute(
+        select(ExamSession, Candidate, ExamSitting)
+        .join(Candidate, ExamSession.candidate_id == Candidate.id)
+        .join(ExamSitting, ExamSession.sitting_id == ExamSitting.id)
+        .where(ExamSitting.exam_id == exam_id)
+        .order_by(Candidate.sbd.asc(), Candidate.cccd.asc())
+    )
+    rows = rows_res.all()
+
+    wb = openpyxl.Workbook()
+    ws_summary = wb.active
+    ws_summary.title = "Kết quả"
+    ws_summary.append(["SBD", "CCCD", "Họ tên", "Ca thi", "Trạng thái", "Điểm", "Thời gian nộp"])
+
+    ws_detail = wb.create_sheet("Chi tiết đáp án")
+    ws_detail.append(["CCCD", "Họ tên", "Ca thi", "Câu số", "Đáp án chọn", "Đáp án đúng"])
+
+    for sess, cand, sitting in rows:
+        ws_summary.append([
+            cand.sbd or "",
+            cand.cccd,
+            cand.full_name,
+            sitting.name,
+            str(sess.status.value if hasattr(sess.status, "value") else sess.status),
+            sess.score if sess.score is not None else "",
+            sess.submitted_at.isoformat() if sess.submitted_at else "",
+        ])
+        answers = sess.answers or {}
+        questions = sitting.questions_json or []
+        for idx, q in enumerate(questions, start=1):
+            qid = str(q.get("id", idx))
+            chosen = answers.get(qid, "")
+            correct = q.get("correct_answer", q.get("answer", ""))
+            ws_detail.append([cand.cccd, cand.full_name, sitting.name, idx, str(chosen), str(correct)])
+
+    buf = io.BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+    filename = f"ket_qua_{exam_id}.xlsx"
+    return StreamingResponse(
+        buf,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
