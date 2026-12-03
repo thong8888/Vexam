@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { listSessions, expelCandidate, pauseSitting, resumeSitting, extendSitting } from '../api/monitor'
+import { listSessions, expelCandidate, startSitting, pauseSitting, resumeSitting, extendSitting } from '../api/monitor'
+import client from '../api/client'
 import { listExams, listSittings } from '../api/exams'
 import { listCandidates } from '../api/candidates'
 import { listRooms } from '../api/rooms'
@@ -27,6 +28,7 @@ export default function MonitorPage() {
   const [selectedRoom, setSelectedRoom] = useState('')
   const [extendMinutes, setExtendMinutes] = useState(5)
   const [controlMsg, setControlMsg] = useState('')
+  const [auditLogs, setAuditLogs] = useState<string[]>([])
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   useEffect(() => {
@@ -75,6 +77,17 @@ export default function MonitorPage() {
 
   const refreshSittings = () => {
     if (selectedExamId) listSittings(selectedExamId).then((r) => setSittings(r.data)).catch(() => {})
+  }
+
+  const handleStart = async () => {
+    if (!sittingId) return
+    try {
+      await startSitting(sittingId)
+      setControlMsg('▶ Đã bắt đầu ca thi (đã thông báo Hội đồng thi)')
+      loadSessions()
+    } catch (e: any) {
+      setControlMsg(e?.response?.data?.detail || 'Không thể bắt đầu ca thi')
+    }
   }
 
   const handlePause = async () => {
@@ -206,9 +219,25 @@ export default function MonitorPage() {
               </button>
             </div>
             {controlMsg && <span className="text-sm font-medium text-blue-700">{controlMsg}</span>}
+            <button
+              type="button"
+              onClick={handleStart}
+              className="bg-green-600 text-white px-3.5 py-1.5 rounded text-sm hover:bg-green-700 font-medium"
+            >
+              ▶ Bắt đầu ca thi
+            </button>
           </div>
         )}
       </div>
+
+      {auditLogs.length > 0 && (
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-xs text-amber-900">
+          <div className="font-semibold mb-1">🔔 Thông báo thao tác phòng thi gần đây:</div>
+          <ul className="space-y-0.5 max-h-24 overflow-y-auto">
+            {auditLogs.slice(0, 5).map((log, i) => <li key={i}>{log}</li>)}
+          </ul>
+        </div>
+      )}
 
       <div className="bg-white rounded-lg shadow overflow-x-auto">
         <table className="w-full text-sm">

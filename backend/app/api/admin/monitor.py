@@ -83,10 +83,34 @@ async def expel_candidate(
     return session
 
 
+async def _log_proctor_action(actor: dict, action: str, sitting_name: str) -> None:
+    """Record proctor/admin sitting actions in Redis for council/admin notifications."""
+    from app.core.redis import get_redis
+
+    r = await get_redis()
+    ts = datetime.now(timezone.utc).strftime("%H:%M:%S")
+    username = actor.get("username", "unknown")
+    role = actor.get("role", "")
+    msg = f"[{ts} UTC] {username} ({role}) {action} ca thi '{sitting_name}'"
+    await r.lpush("audit_logs", msg)
+    await r.ltrim("audit_logs", 0, 49)
+
+
+@router.get("/audit-logs", response_model=list[str])
+async def get_audit_logs(
+    _: Annotated[dict, Depends(require_role("super_admin", "admin", "proctor"))],
+):
+    from app.core.redis import get_redis
+
+    r = await get_redis()
+    logs = await r.lrange("audit_logs", 0, 19)
+    return [x.decode() if isinstance(x, bytes) else x for x in logs]
+
+
 @router.post("/sittings/{sitting_id}/start", response_model=dict)
 async def start_sitting(
     sitting_id: uuid.UUID,
-    _: Annotated[dict, Depends(require_role("super_admin", "admin", "proctor"))],
+    actor: Annotated[dict, Depends(require_role("super_admin", "admin", "proctor", "room_proctor"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
     result = await db.execute(select(ExamSitting).where(ExamSitting.id == sitting_id))
@@ -104,13 +128,14 @@ async def start_sitting(
         from app.models.enums import ExamStatus
         exam.status = ExamStatus.active
     await db.commit()
+    await _log_proctor_action(actor, "đã BẮT ĐẦU", sitting.name)
     return {"status": "running"}
 
 
 @router.post("/sittings/{sitting_id}/pause", response_model=dict)
 async def pause_sitting(
     sitting_id: uuid.UUID,
-    _: Annotated[dict, Depends(require_role("super_admin", "admin", "proctor", "room_proctor"))],
+    actor: Annotated[dict, Depends(require_role("super_admin", "admin", "proctor", "room_proctor"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
     result = await db.execute(select(ExamSitting).where(ExamSitting.id == sitting_id))
@@ -121,13 +146,14 @@ async def pause_sitting(
         raise HTTPException(status_code=400, detail="Ca thi không ở trạng thái đang diễn ra")
     sitting.status = SittingStatus.paused
     await db.commit()
+    await _log_proctor_action(actor, "đã TẠM DỪNG", sitting.name)
     return {"status": "paused"}
 
 
 @router.post("/sittings/{sitting_id}/resume", response_model=dict)
 async def resume_sitting(
     sitting_id: uuid.UUID,
-    _: Annotated[dict, Depends(require_role("super_admin", "admin", "proctor", "room_proctor"))],
+    actor: Annotated[dict, Depends(require_role("super_admin", "admin", "proctor", "room_proctor"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
     result = await db.execute(select(ExamSitting).where(ExamSitting.id == sitting_id))
@@ -138,6 +164,7 @@ async def resume_sitting(
         raise HTTPException(status_code=400, detail="Ca thi không ở trạng thái tạm dừng")
     sitting.status = SittingStatus.running
     await db.commit()
+    await _log_proctor_action(actor, "đã TIẾP TỤC", sitting.name)
     return {"status": "running"}
 
 
