@@ -58,6 +58,17 @@ export default function App() {
   }, [token])
 
   useEffect(() => {
+    if (!token) return
+    const onVisChange = () => {
+      if (document.hidden) {
+        alert('Cảnh báo: Bạn vừa rời khỏi tab làm bài thi. Hành vi này đã được ghi nhận.')
+      }
+    }
+    document.addEventListener('visibilitychange', onVisChange)
+    return () => document.removeEventListener('visibilitychange', onVisChange)
+  }, [token])
+
+  useEffect(() => {
     if (secondsLeft === null) return
     timerRef.current = setInterval(() => {
       setSecondsLeft((s) => (s !== null && s > 0 ? s - 1 : 0))
