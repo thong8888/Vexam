@@ -66,7 +66,7 @@ app.add_middleware(
 async def rate_limit_middleware(request: Request, call_next):
     """Redis-backed rate limiter to protect against DoS and brute-force attacks."""
     path = request.url.path
-    if path == "/health" or path.startswith("/api/uploads"):
+    if path == "/health" or path.startswith("/api/uploads") or path.startswith("/ws"):
         return await call_next(request)
 
 
