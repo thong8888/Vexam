@@ -247,31 +247,56 @@ export default function App() {
   }
 
   const questions: Question[] = sessionData.questions || []
+  const answeredCount = questions.filter((q) => (answers[q.id] || []).some((v) => v.trim() !== '')).length
   const mins = secondsLeft !== null ? Math.floor(secondsLeft / 60) : '--'
   const secs = secondsLeft !== null ? String(secondsLeft % 60).padStart(2, '0') : '--'
+  const isLowTime = secondsLeft !== null && secondsLeft < 300
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="bg-blue-900 text-white px-6 py-3 flex justify-between items-center shadow">
-        <div className="font-bold text-lg">{sessionData.sitting_name}</div>
-        <div className="flex items-center gap-4">
-          <span className="font-mono text-lg bg-blue-800 px-3 py-1 rounded">⏱ {mins}:{secs}</span>
-          <button onClick={handleSubmit} className="bg-green-500 hover:bg-green-600 px-4 py-1.5 rounded font-medium">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+      <header className="sticky top-0 z-30 bg-slate-900 text-white px-6 py-3.5 flex flex-wrap justify-between items-center gap-3 shadow-md">
+        <div>
+          <div className="font-bold text-lg leading-tight">{sessionData.sitting_name}</div>
+          <div className="text-xs text-slate-300">Đã trả lời {answeredCount} / {questions.length} câu</div>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className={`font-mono text-lg px-3.5 py-1.5 rounded-lg font-semibold ${isLowTime ? 'bg-red-600 animate-pulse' : 'bg-slate-800'}`}>
+            ⏱ {mins}:{secs}
+          </span>
+          <button
+            onClick={handleSubmit}
+            className="bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] transition px-5 py-2 rounded-lg font-semibold shadow-sm min-h-[40px]"
+          >
             Nộp bài
           </button>
         </div>
       </header>
 
-      <main className="flex-1 max-w-3xl w-full mx-auto p-6 space-y-6">
-        {questions.length === 0 ? (
-          <div className="bg-white p-8 rounded-lg shadow text-center text-gray-500">
-            Chưa có câu hỏi trong buổi thi này.
-          </div>
-        ) : (
-          questions.map((q, idx) => (
-            <div key={q.id} className="bg-white p-6 rounded-lg shadow">
-              <div className="font-semibold mb-3">Câu {idx + 1}: {q.text}</div>
-              {q.image_url && (
+      <div className="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+        <main className="lg:col-span-3 space-y-5">
+          {questions.length === 0 ? (
+            <div className="bg-white p-10 rounded-2xl border border-slate-200 shadow-sm text-center text-slate-500">
+              Chưa có câu hỏi trong buổi thi này.
+            </div>
+          ) : (
+            questions.map((q, idx) => (
+              <div key={q.id} id={`q-${idx}`} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div className="flex items-start justify-between gap-3 mb-3">
+                  <div className="font-semibold text-base text-slate-900 leading-relaxed">
+                    <span className="text-blue-700 mr-1.5">Câu {idx + 1}:</span>
+                    {q.text}
+                  </div>
+                  <span className={`shrink-0 text-xs font-medium px-2.5 py-1 rounded-full ${
+                    q.type === 'essay'
+                      ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                      : q.allow_multiple
+                      ? 'bg-purple-50 text-purple-700 border border-purple-200'
+                      : 'bg-blue-50 text-blue-700 border border-blue-200'
+                  }`}>
+                    {q.type === 'essay' ? 'Tự luận' : q.allow_multiple ? 'Chọn nhiều' : 'Chọn 1'}
+                  </span>
+                </div>
+                {q.image_url && (
                 <div className="mb-4">
                   <img src={q.image_url} alt={`Hình câu ${idx + 1}`} className="max-h-80 rounded border object-contain" />
                 </div>
@@ -311,7 +336,37 @@ export default function App() {
             </div>
           ))
         )}
-      </main>
+        </main>
+
+        {questions.length > 0 && (
+          <aside className="lg:sticky lg:top-20 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 className="font-semibold text-sm text-slate-800 mb-3">Danh sách câu hỏi</h3>
+            <div className="grid grid-cols-5 gap-2">
+              {questions.map((q, idx) => {
+                const done = (answers[q.id] || []).some((v) => v.trim() !== '')
+                return (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onClick={() => document.getElementById(`q-${idx}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                    className={`h-9 rounded-lg text-xs font-semibold transition border ${
+                      done
+                        ? 'bg-blue-600 text-white border-blue-600'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {idx + 1}
+                  </button>
+                )
+              })}
+            </div>
+            <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex justify-between">
+              <span>Đã làm: <strong className="text-blue-700">{answeredCount}</strong></span>
+              <span>Còn lại: <strong>{questions.length - answeredCount}</strong></span>
+            </div>
+          </aside>
+        )}
+      </div>
     </div>
   )
 }
