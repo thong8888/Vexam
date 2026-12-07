@@ -21,12 +21,25 @@ export default function App() {
   const [answers, setAnswers] = useState<Record<string, string[]>>({})
   const [submittedScore, setSubmittedScore] = useState<number | null>(null)
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null)
+  const [demoMode, setDemoMode] = useState(false)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  useEffect(() => {
+    fetch('/api/health')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.demo_mode) setDemoMode(true)
+      })
+      .catch(() => {})
+  }, [])
 
   const loadSession = async () => {
     try {
       const r = await client.get('/exam/session')
       setSessionData(r.data)
+      if (r.data.answers) {
+        setAnswers(r.data.answers)
+      }
       if (r.data.duration_minutes && r.data.started_at) {
         const endMs = new Date(r.data.started_at).getTime() + r.data.duration_minutes * 60000
         setSecondsLeft(Math.max(0, Math.floor((endMs - Date.now()) / 1000)))
@@ -367,6 +380,11 @@ export default function App() {
           </aside>
         )}
       </div>
+      {demoMode && (
+        <div className="fixed bottom-3 right-3 z-50 rounded-full bg-amber-500 px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-lg">
+          Chế độ Demo
+        </div>
+      )}
     </div>
   )
 }

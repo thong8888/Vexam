@@ -1,13 +1,26 @@
 import { useEffect, useState } from 'react'
-import { listRooms, createRoom, deleteRoom } from '../api/rooms'
+import client from '../api/client'
+import { listRooms, createRoom, updateRoom, deleteRoom } from '../api/rooms'
 
 export default function RoomsPage() {
   const [rooms, setRooms] = useState<any[]>([])
+  const [proctors, setProctors] = useState<any[]>([])
   const [name, setName] = useState('')
   const [capacity, setCapacity] = useState(30)
 
   const load = () => listRooms().then((r) => setRooms(r.data))
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    load()
+    client
+      .get('/admin/accounts')
+      .then((r) => setProctors((r.data || []).filter((a: any) => a.role === 'room_proctor' || a.role === 'proctor')))
+      .catch(() => {})
+  }, [])
+
+  const handleAssignProctor = async (roomId: string, proctorId: string) => {
+    await updateRoom(roomId, { proctor_id: proctorId || null })
+    load()
+  }
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -33,6 +46,7 @@ export default function RoomsPage() {
             <tr>
               <th className="text-left px-4 py-3">Phòng</th>
               <th className="text-left px-4 py-3">Sức chứa</th>
+              <th className="text-left px-4 py-3">Phân công giám thị</th>
               <th className="px-4 py-3"></th>
             </tr>
           </thead>
@@ -41,6 +55,20 @@ export default function RoomsPage() {
               <tr key={r.id} className="border-b hover:bg-gray-50">
                 <td className="px-4 py-3 font-medium">{r.name}</td>
                 <td className="px-4 py-3">{r.capacity}</td>
+                <td className="px-4 py-3">
+                  <select
+                    value={r.proctor_id || ''}
+                    onChange={(e) => handleAssignProctor(r.id, e.target.value)}
+                    className="border rounded px-2 py-1 text-xs bg-white"
+                  >
+                    <option value="">-- Chưa phân công --</option>
+                    {proctors.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.full_name} ({p.username})
+                      </option>
+                    ))}
+                  </select>
+                </td>
                 <td className="px-4 py-3 text-right">
                   <button onClick={() => { if (confirm('Xoá?')) deleteRoom(r.id).then(load) }}
                     className="text-red-500 hover:text-red-700 text-xs">Xoá</button>

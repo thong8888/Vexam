@@ -48,6 +48,12 @@ async def get_session_info(
             q_copy["allow_multiple"] = len(q.get("correct_answers") or []) > 1
             safe_questions.append(q_copy)
 
+    saved_answers: dict[str, list[str]] = {}
+    if can_view_questions:
+        ans_res = await db.execute(select(ExamAnswer).where(ExamAnswer.session_id == session.id))
+        for ans in ans_res.scalars().all():
+            saved_answers[str(ans.question_id)] = list(ans.answer_data or [])
+
     return {
         "session_id": str(session.id),
         "status": session.status.value,
@@ -58,6 +64,7 @@ async def get_session_info(
         "duration_minutes": sitting.duration_minutes,
         "started_at": sitting.started_at.isoformat() if sitting.started_at else None,
         "questions": safe_questions,
+        "answers": saved_answers,
     }
 
 

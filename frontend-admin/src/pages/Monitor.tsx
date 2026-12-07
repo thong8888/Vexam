@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { listSessions, admitCandidate, expelCandidate, startSitting, pauseSitting, resumeSitting, extendSitting } from '../api/monitor'
+import { listSessions, admitCandidate, expelCandidate, startSitting, pauseSitting, resumeSitting, extendSitting, endSitting } from '../api/monitor'
 import client from '../api/client'
 import { listExams, listSittings } from '../api/exams'
 import { listCandidates } from '../api/candidates'
@@ -72,8 +72,9 @@ export default function MonitorPage() {
   }, [sittingId, selectedRoom])
 
   const handleExpel = (id: string, name: string) => {
-    if (!confirm(`Xác nhận đánh dấu vi phạm & khoá bài cấm thi đối với ${name}?`)) return
-    expelCandidate(id).then(loadSessions)
+    const reason = window.prompt(`Nhập lý do cấm thi đối với ${name} (bắt buộc):`)
+    if (!reason || !reason.trim()) return
+    expelCandidate(id, reason.trim()).then(loadSessions)
   }
 
   const refreshSittings = () => {
@@ -122,10 +123,25 @@ export default function MonitorPage() {
   }
 
   const handleBulkExpel = async () => {
-    if (!confirm(`Xác nhận khóa bài / cấm thi ${selectedIds.length} thí sinh đã chọn?`)) return
-    await Promise.all(selectedIds.map((id) => expelCandidate(id).catch(() => {})))
+    const reason = window.prompt(`Nhập lý do cấm thi cho ${selectedIds.length} thí sinh đã chọn (bắt buộc):`)
+    if (!reason || !reason.trim()) return
+    await Promise.all(selectedIds.map((id) => expelCandidate(id, reason.trim()).catch(() => {})))
     setSelectedIds([])
     loadSessions()
+  }
+
+  const handleEndSitting = async () => {
+    if (!sittingId) return
+    if (!confirm('Xác nhận kết thúc ca thi này? Thí sinh sẽ không thể tiếp tục làm bài.')) return
+    setControlMsg('')
+    try {
+      await endSitting(sittingId)
+      setControlMsg('⏹ Đã kết thúc ca thi!')
+      refreshSittings()
+      loadSessions()
+    } catch (err: any) {
+      setControlMsg('❌ ' + (err.response?.data?.detail || 'Không thể kết thúc ca thi'))
+    }
   }
 
   const handleExtend = async () => {
@@ -239,6 +255,13 @@ export default function MonitorPage() {
               className="bg-green-600 text-white px-3.5 py-1.5 rounded text-sm hover:bg-green-700 font-medium"
             >
               ▶ Bắt đầu ca thi
+            </button>
+            <button
+              type="button"
+              onClick={handleEndSitting}
+              className="bg-red-600 text-white px-3.5 py-1.5 rounded text-sm hover:bg-red-700 font-medium"
+            >
+              ⏹ Kết thúc ca thi
             </button>
           </div>
         )}

@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     # CORS
     cors_origins: str = "http://localhost"
 
+    # Demo mode
+    demo_mode: bool = False
+
     @property
     def cors_origins_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

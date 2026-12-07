@@ -167,5 +167,10 @@ async def api_health():
     status_code = 200 if (db_ok and redis_ok) else 503
     return JSONResponse(
         status_code=status_code,
-        content={"status": "ok" if status_code == 200 else "degraded", "db": db_ok, "redis": redis_ok},
+        content={
+            "status": "ok" if status_code == 200 else "degraded",
+            "db": db_ok,
+            "redis": redis_ok,
+            "demo_mode": get_settings().demo_mode,
+        },
     )

@@ -8,8 +8,8 @@ export const listSessions = (sittingId?: string, roomName?: string) => {
 }
 export const admitCandidate = (sessionId: string) =>
   client.post(`/admin/monitor/sessions/${sessionId}/admit`)
-export const expelCandidate = (sessionId: string) =>
-  client.post(`/admin/monitor/sessions/${sessionId}/expel`)
+export const expelCandidate = (sessionId: string, reason: string) =>
+  client.post(`/admin/monitor/sessions/${sessionId}/expel`, { reason })
 export const startSitting = (sittingId: string) =>
   client.post(`/admin/monitor/sittings/${sittingId}/start`)
 export const pauseSitting = (sittingId: string) =>

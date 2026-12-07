@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from './stores/auth'
 import { PORTAL_KEYS, PORTALS, getPortalFromPath } from './utils/portal'
@@ -21,8 +22,25 @@ function RequireAuth({ children }: { children: JSX.Element }) {
 }
 
 export default function App() {
+  const [demoMode, setDemoMode] = useState(false)
+
+  useEffect(() => {
+    fetch('/api/health')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.demo_mode) setDemoMode(true)
+      })
+      .catch(() => {})
+  }, [])
+
   return (
-    <BrowserRouter>
+    <>
+      {demoMode && (
+        <div className="fixed bottom-3 right-3 z-50 rounded-full bg-amber-500 px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-lg">
+          Chế độ Demo
+        </div>
+      )}
+      <BrowserRouter>
       <Routes>
         {PORTAL_KEYS.map((key) => {
           const base = PORTALS[key].basePath
@@ -67,5 +85,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
     </BrowserRouter>
+    </>
   )
 }

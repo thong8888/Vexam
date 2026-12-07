@@ -78,16 +78,21 @@ async def admit_candidate(
 @router.post("/sessions/{session_id}/expel", response_model=SessionOut)
 async def expel_candidate(
     session_id: uuid.UUID,
-    _: Annotated[dict, Depends(get_current_admin)],
+    actor: Annotated[dict, Depends(get_current_admin)],
     db: Annotated[AsyncSession, Depends(get_db)],
+    payload: dict | None = None,
 ):
     result = await db.execute(select(ExamSession).where(ExamSession.id == session_id))
     session = result.scalar_one_or_none()
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
+    reason = ((payload or {}).get("reason") or "").strip()
+    if not reason:
+        raise HTTPException(status_code=400, detail="Vui lòng nhập lý do cấm thi")
     session.status = SessionStatus.expelled
     await db.commit()
     await db.refresh(session)
+    await _log_proctor_action(actor, f"cấm thi phiên {str(session.id)[:8]} (Lý do: {reason})", "-")
     return session
 
 
