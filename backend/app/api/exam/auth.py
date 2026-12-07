@@ -63,8 +63,9 @@ async def candidate_login(
     if session.status == SessionStatus.expelled:
         raise HTTPException(status_code=403, detail="Bạn đã bị đình chỉ thi")
 
-    # Update session
-    session.status = SessionStatus.waiting
+    # Chỉ chuyển sang waiting nếu chưa được duyệt hoặc đang làm bài
+    if session.status not in (SessionStatus.admitted, SessionStatus.active, SessionStatus.paused):
+        session.status = SessionStatus.waiting
     session.login_at = datetime.now(timezone.utc)
     await db.commit()
 

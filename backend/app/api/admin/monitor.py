@@ -44,6 +44,7 @@ async def list_sessions(
     for sess, cand, sitting, exam in result.all():
         data = SessionOut.model_validate(sess).model_dump()
         ts_raw = await r.get(f"tab_switch:{sess.id}")
+        meta = await r.hgetall(f"session_meta:{sess.id}")
         data.update({
             "candidate_name": cand.full_name,
             "cccd": cand.cccd,
@@ -54,6 +55,9 @@ async def list_sessions(
             "sitting_name": sitting.name,
             "sitting_status": sitting.status.value if hasattr(sitting.status, "value") else sitting.status,
             "created_at": sess.created_at.isoformat() if sess.created_at else None,
+            "expel_reason": meta.get("expel_reason"),
+            "penalty_points": float(meta["penalty_points"]) if meta.get("penalty_points") else 0,
+            "penalty_reason": meta.get("penalty_reason"),
         })
         items.append(data)
     return items
@@ -92,8 +96,44 @@ async def expel_candidate(
     session.status = SessionStatus.expelled
     await db.commit()
     await db.refresh(session)
+    from app.core.redis import get_redis
+
+    r = await get_redis()
+    await r.hset(f"session_meta:{session.id}", "expel_reason", reason)
     await _log_proctor_action(actor, f"cấm thi phiên {str(session.id)[:8]} (Lý do: {reason})", "-")
     return session
+
+
+@router.post("/sessions/{session_id}/deduct")
+async def deduct_candidate_points(
+    session_id: uuid.UUID,
+    actor: Annotated[dict, Depends(get_current_admin)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    payload: dict | None = None,
+):
+    result = await db.execute(select(ExamSession).where(ExamSession.id == session_id))
+    session = result.scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    points = float((payload or {}).get("points") or 0)
+    reason = ((payload or {}).get("reason") or "").strip()
+    if points <= 0 or not reason:
+        raise HTTPException(status_code=400, detail="Vui lòng nhập số điểm trừ (> 0) và lý do")
+
+    if session.score is not None:
+        session.score = max(0.0, float(session.score) - points)
+        await db.commit()
+
+    from app.core.redis import get_redis
+
+    r = await get_redis()
+    prev = float(await r.hget(f"session_meta:{session.id}", "penalty_points") or 0)
+    await r.hset(
+        f"session_meta:{session.id}",
+        mapping={"penalty_points": str(prev + points), "penalty_reason": reason},
+    )
+    await _log_proctor_action(actor, f"trừ {points}đ phiên {str(session.id)[:8]} (Lý do: {reason})", "-")
+    return {"status": "ok", "penalty_points": prev + points, "penalty_reason": reason}
 
 
 async def _log_proctor_action(actor: dict, action: str, sitting_name: str) -> None:

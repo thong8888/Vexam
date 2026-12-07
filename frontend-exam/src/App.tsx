@@ -44,8 +44,10 @@ export default function App() {
         const endMs = new Date(r.data.started_at).getTime() + r.data.duration_minutes * 60000
         setSecondsLeft(Math.max(0, Math.floor((endMs - Date.now()) / 1000)))
       }
-    } catch {
-      clearAuth()
+    } catch (err: any) {
+      if (err?.response?.status === 401) {
+        clearAuth()
+      }
     }
   }
 

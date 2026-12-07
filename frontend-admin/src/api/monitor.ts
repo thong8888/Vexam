@@ -10,6 +10,8 @@ export const admitCandidate = (sessionId: string) =>
   client.post(`/admin/monitor/sessions/${sessionId}/admit`)
 export const expelCandidate = (sessionId: string, reason: string) =>
   client.post(`/admin/monitor/sessions/${sessionId}/expel`, { reason })
+export const deductCandidate = (sessionId: string, points: number, reason: string) =>
+  client.post(`/admin/monitor/sessions/${sessionId}/deduct`, { points, reason })
 export const startSitting = (sittingId: string) =>
   client.post(`/admin/monitor/sittings/${sittingId}/start`)
 export const pauseSitting = (sittingId: string) =>

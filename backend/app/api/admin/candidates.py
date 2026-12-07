@@ -30,9 +30,9 @@ def _normalize(s: str) -> str:
 
 
 def _strip_accents(s: str) -> str:
-    """Remove all diacritics for fuzzy matching."""
+    """Remove all diacritics (including đ/Đ) for fuzzy matching."""
     nfd = unicodedata.normalize("NFD", s)
-    return "".join(c for c in nfd if unicodedata.category(c) != "Mn")
+    return "".join(c for c in nfd if unicodedata.category(c) != "Mn").replace("đ", "d").replace("Đ", "D")
 
 
 def _match_header(header_raw: str) -> str | None:

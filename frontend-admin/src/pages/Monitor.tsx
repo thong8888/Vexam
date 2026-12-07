@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { listSessions, admitCandidate, expelCandidate, startSitting, pauseSitting, resumeSitting, extendSitting, endSitting } from '../api/monitor'
+import { listSessions, admitCandidate, expelCandidate, deductCandidate, startSitting, pauseSitting, resumeSitting, extendSitting, endSitting } from '../api/monitor'
 import client from '../api/client'
 import { listExams, listSittings } from '../api/exams'
 import { listCandidates } from '../api/candidates'
@@ -75,6 +75,17 @@ export default function MonitorPage() {
     const reason = window.prompt(`Nhập lý do cấm thi đối với ${name} (bắt buộc):`)
     if (!reason || !reason.trim()) return
     expelCandidate(id, reason.trim()).then(loadSessions)
+  }
+
+  const handleDeduct = async (id: string, name: string) => {
+    const ptsRaw = window.prompt(`Nhập số điểm muốn trừ đối với ${name} (ví dụ: 1 hoặc 0.5):`)
+    if (!ptsRaw) return
+    const pts = parseFloat(ptsRaw)
+    if (isNaN(pts) || pts <= 0) return alert('Số điểm trừ phải lớn hơn 0')
+    const reason = window.prompt(`Nhập lý do trừ ${pts} điểm (bắt buộc):`)
+    if (!reason || !reason.trim()) return
+    await deductCandidate(id, pts, reason.trim())
+    loadSessions()
   }
 
   const refreshSittings = () => {
@@ -231,38 +242,46 @@ export default function MonitorPage() {
                 ▶ Tiếp tục bài thi
               </button>
             )}
-            <div className="flex items-center gap-1.5">
-              <input
-                type="number"
-                min={1}
-                max={180}
-                value={extendMinutes}
-                onChange={(e) => setExtendMinutes(parseInt(e.target.value, 10) || 5)}
-                className="border rounded px-2 py-1.5 text-sm w-16 text-center"
-              />
-              <button
-                type="button"
-                onClick={handleExtend}
-                className="bg-indigo-600 text-white px-3.5 py-1.5 rounded text-sm hover:bg-indigo-700 font-medium"
-              >
-                ⏱ Bù giờ (+phút)
-              </button>
-            </div>
+            {currentSitting?.status === 'ended' ? (
+              <span className="px-3 py-1.5 rounded bg-gray-200 text-gray-700 text-sm font-medium">
+                ⏹ Ca thi đã kết thúc
+              </span>
+            ) : (
+              <>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="number"
+                    min={1}
+                    max={180}
+                    value={extendMinutes}
+                    onChange={(e) => setExtendMinutes(parseInt(e.target.value, 10) || 5)}
+                    className="border rounded px-2 py-1.5 text-sm w-16 text-center"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleExtend}
+                    className="bg-indigo-600 text-white px-3.5 py-1.5 rounded text-sm hover:bg-indigo-700 font-medium"
+                  >
+                    ⏱ Bù giờ (+phút)
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleStart}
+                  className="bg-green-600 text-white px-3.5 py-1.5 rounded text-sm hover:bg-green-700 font-medium"
+                >
+                  ▶ Bắt đầu ca thi
+                </button>
+                <button
+                  type="button"
+                  onClick={handleEndSitting}
+                  className="bg-red-600 text-white px-3.5 py-1.5 rounded text-sm hover:bg-red-700 font-medium"
+                >
+                  ⏹ Kết thúc ca thi
+                </button>
+              </>
+            )}
             {controlMsg && <span className="text-sm font-medium text-blue-700">{controlMsg}</span>}
-            <button
-              type="button"
-              onClick={handleStart}
-              className="bg-green-600 text-white px-3.5 py-1.5 rounded text-sm hover:bg-green-700 font-medium"
-            >
-              ▶ Bắt đầu ca thi
-            </button>
-            <button
-              type="button"
-              onClick={handleEndSitting}
-              className="bg-red-600 text-white px-3.5 py-1.5 rounded text-sm hover:bg-red-700 font-medium"
-            >
-              ⏹ Kết thúc ca thi
-            </button>
           </div>
         )}
       </div>
@@ -382,7 +401,7 @@ export default function MonitorPage() {
                     {s.submit_at ? new Date(s.submit_at).toLocaleTimeString('vi-VN') : '-'}
                   </td>
                   <td className="px-4 py-3 text-right space-x-2">
-                    {s.status === 'waiting' && (
+                    {s.sitting_status !== 'ended' && s.status === 'waiting' && (
                       <button
                         onClick={() => admitCandidate(s.id).then(loadSessions)}
                         className="bg-emerald-600 text-white px-2.5 py-1 rounded text-xs hover:bg-emerald-700 font-medium"
@@ -390,16 +409,31 @@ export default function MonitorPage() {
                         ✓ Duyệt
                       </button>
                     )}
-                    {['admitted', 'active', 'paused'].includes(s.status) && (
-                      <button
-                        onClick={() => handleExpel(s.id, displayName)}
-                        className="bg-red-600 text-white px-2.5 py-1 rounded text-xs hover:bg-red-700 font-medium"
-                      >
-                        🚫 Khoá bài / Cấm thi
-                      </button>
+                    {s.sitting_status !== 'ended' && ['admitted', 'active', 'paused'].includes(s.status) && (
+                      <>
+                        <button
+                          onClick={() => handleDeduct(s.id, displayName)}
+                          className="bg-amber-500 text-white px-2.5 py-1 rounded text-xs hover:bg-amber-600 font-medium"
+                        >
+                          − Trừ điểm
+                        </button>
+                        <button
+                          onClick={() => handleExpel(s.id, displayName)}
+                          className="bg-red-600 text-white px-2.5 py-1 rounded text-xs hover:bg-red-700 font-medium"
+                        >
+                          🚫 Khoá bài / Cấm thi
+                        </button>
+                      </>
+                    )}
+                    {s.penalty_points > 0 && (
+                      <span className="inline-block text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-medium">
+                        −{s.penalty_points}đ ({s.penalty_reason || 'Vi phạm nhẹ'})
+                      </span>
                     )}
                     {s.status === 'expelled' && (
-                      <span className="text-xs text-red-600 font-semibold">Đã cấm thi</span>
+                      <div className="text-xs text-red-600 font-semibold">
+                        Đã cấm thi{s.expel_reason ? `: ${s.expel_reason}` : ''}
+                      </div>
                     )}
                   </td>
                 </tr>
