@@ -31,6 +31,13 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    if settings.jwt_secret in (
+        "",
+        "change_me",
+        "change_me_to_a_random_64_char_string_in_production",
+    ) and not settings.demo_mode:
+        raise RuntimeError("JWT_SECRET yếu/mặc định! Vui lòng đặt JWT_SECRET ngẫu nhiên trong .env.")
+
     # Seed database
     async with AsyncSessionLocal() as db:
         await bootstrap(db)
@@ -69,8 +76,11 @@ async def rate_limit_middleware(request: Request, call_next):
     if path == "/health" or path.startswith("/api/uploads") or path.startswith("/ws") or path in ("/api/exam/answers", "/api/exam/heartbeat"):
         return await call_next(request)
 
-    client_ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
-        request.client.host if request.client else "unknown"
+    xff = request.headers.get("x-forwarded-for", "")
+    client_ip = (
+        xff.split(",")[-1].strip()
+        if xff
+        else (request.client.host if request.client else "unknown")
     )
     is_login = path.endswith("/auth/login")
     limit = 15 if is_login else 120
