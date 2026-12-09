@@ -289,6 +289,9 @@ def _parse_gift(text: str) -> list[dict]:
 
 
 def _parse_qti_xml(xml_bytes: bytes) -> list[dict]:
+    upper = xml_bytes[:4096].upper()
+    if b"<!DOCTYPE" in upper or b"<!ENTITY" in upper:
+        raise HTTPException(status_code=400, detail="XML chứa DOCTYPE/ENTITY không được phép")
     questions = []
     root = ET.fromstring(xml_bytes)
 
@@ -404,11 +407,15 @@ async def import_question_package(
     """Import questions from QTI (.xml/.zip), Aiken (.txt), or GIFT (.txt)."""
     name = (file.filename or "").lower()
     content = await file.read()
+    if len(content) > 20 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="File tải lên vượt quá giới hạn 20MB")
     questions: list[dict] = []
 
     if name.endswith(".zip"):
         try:
             with zipfile.ZipFile(io.BytesIO(content)) as zf:
+                if sum(info.file_size for info in zf.infolist()) > 50 * 1024 * 1024:
+                    raise HTTPException(status_code=400, detail="Dung lượng giải nén ZIP vượt quá 50MB")
                 for member in zf.namelist():
                     if member.lower().endswith(".xml") and not member.lower().endswith("imsmanifest.xml"):
                         try:

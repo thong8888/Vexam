@@ -160,12 +160,33 @@ async def get_audit_logs(
     return [x.decode() if isinstance(x, bytes) else x for x in logs]
 
 
+async def _ensure_sitting_scope(actor: dict, sitting_id: uuid.UUID, db: AsyncSession) -> None:
+    if actor.get("role") != "room_proctor":
+        return
+    from app.models import ExamRoom
+
+    proctor_id = uuid.UUID(actor["sub"])
+    room_res = await db.execute(select(ExamRoom.name).where(ExamRoom.proctor_id == proctor_id))
+    room_names = [r for r in room_res.scalars().all() if r]
+    if not room_names:
+        raise HTTPException(status_code=403, detail="Bạn chưa được phân công phụ trách phòng thi nào")
+    sess_res = await db.execute(
+        select(ExamSession.id)
+        .join(Candidate, ExamSession.candidate_id == Candidate.id)
+        .where(ExamSession.sitting_id == sitting_id, Candidate.room_name.in_(room_names))
+        .limit(1)
+    )
+    if sess_res.scalar_one_or_none() is None:
+        raise HTTPException(status_code=403, detail="Ca thi này không có thí sinh thuộc phòng bạn phụ trách")
+
+
 @router.post("/sittings/{sitting_id}/start", response_model=dict)
 async def start_sitting(
     sitting_id: uuid.UUID,
     actor: Annotated[dict, Depends(require_role("super_admin", "admin", "proctor", "room_proctor"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
+    await _ensure_sitting_scope(actor, sitting_id, db)
     result = await db.execute(select(ExamSitting).where(ExamSitting.id == sitting_id))
     sitting = result.scalar_one_or_none()
     if not sitting:
