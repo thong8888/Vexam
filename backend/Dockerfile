@@ -10,14 +10,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Install Python deps first (layer cache)
 COPY pyproject.toml ./
-RUN pip install --upgrade pip && pip install ".[dev]"
+RUN pip install --upgrade pip && pip install .
 
 # Copy app code
 COPY app ./app
 COPY alembic.ini ./
 COPY alembic ./alembic
 COPY entrypoint.sh ./
-RUN chmod +x /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh \
+    && mkdir -p /app/uploads \
+    && useradd -m -u 1000 app \
+    && chown -R app:app /app
+
+USER app
 
 HEALTHCHECK --interval=10s --timeout=5s --start-period=40s --retries=5 \
     CMD curl -sf http://localhost:8000/health || exit 1

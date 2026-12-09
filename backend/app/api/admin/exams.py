@@ -189,6 +189,14 @@ async def upload_question_image(
     content = await file.read()
     if len(content) > 5 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="Ảnh không được vượt quá 5MB")
+    is_valid_image = (
+        content.startswith(b"\x89PNG\r\n\x1a\n")
+        or content.startswith(b"\xff\xd8\xff")
+        or content.startswith((b"GIF87a", b"GIF89a"))
+        or (len(content) >= 12 and content[:4] == b"RIFF" and content[8:12] == b"WEBP")
+    )
+    if not is_valid_image:
+        raise HTTPException(status_code=400, detail="Nội dung file không phải ảnh hợp lệ")
     os.makedirs("/app/uploads/questions", exist_ok=True)
     filename = f"{uuid.uuid4().hex}{ext}"
     filepath = os.path.join("/app/uploads/questions", filename)
