@@ -224,9 +224,14 @@ export default function App() {
           <div className="text-4xl mb-4">⏳</div>
           <h2 className="text-xl font-bold mb-2">Đang chờ giám thị duyệt vào phòng thi...</h2>
           <p className="text-sm text-gray-500 mb-4">Phiên: {sessionId?.slice(0, 8)}</p>
-          <button onClick={loadSession} className="bg-blue-600 text-white px-4 py-2 rounded text-sm">
-            Kiểm tra lại
-          </button>
+          <div className="flex items-center justify-center gap-3">
+            <button onClick={loadSession} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">
+              Kiểm tra lại
+            </button>
+            <button onClick={clearAuth} className="border border-slate-300 text-slate-600 px-4 py-2 rounded-lg text-sm hover:bg-slate-50">
+              Đăng xuất
+            </button>
+          </div>
         </div>
       </div>
     )
@@ -241,9 +246,14 @@ export default function App() {
           <p className="text-sm text-gray-500 mb-4">
             Đang chờ giám thị bấm <strong>Bắt đầu ca thi</strong>. Đề thi và đồng hồ đếm ngược ({sessionData.duration_minutes} phút) sẽ tự động hiện khi bắt đầu.
           </p>
-          <button onClick={loadSession} className="bg-blue-600 text-white px-4 py-2 rounded text-sm">
-            Kiểm tra lại
-          </button>
+          <div className="flex items-center justify-center gap-3">
+            <button onClick={loadSession} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">
+              Kiểm tra lại
+            </button>
+            <button onClick={clearAuth} className="border border-slate-300 text-slate-600 px-4 py-2 rounded-lg text-sm hover:bg-slate-50">
+              Đăng xuất
+            </button>
+          </div>
         </div>
       </div>
     )
