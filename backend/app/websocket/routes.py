@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-from app.core.security import decode_access_token
+from app.core.security import decode_token
 from app.websocket.manager import manager
 
 router = APIRouter()
@@ -11,7 +11,7 @@ def _verify_ws_token(websocket: WebSocket, expected_type: str, expected_sub: str
     token = websocket.query_params.get("token")
     if not token:
         return False
-    payload = decode_access_token(token)
+    payload = decode_token(token)
     if not payload or payload.get("type") != expected_type:
         return False
     if expected_sub is not None and payload.get("sub") != expected_sub:
