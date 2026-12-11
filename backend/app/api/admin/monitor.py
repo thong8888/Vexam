@@ -81,6 +81,8 @@ async def admit_candidate(
     session = result.scalar_one_or_none()
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
+    if session.status in (SessionStatus.submitted, SessionStatus.expelled):
+        raise HTTPException(status_code=400, detail="Không thể duyệt thí sinh đã nộp bài hoặc bị cấm thi")
     session.status = SessionStatus.admitted
     await db.commit()
     await db.refresh(session)
