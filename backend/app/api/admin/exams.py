@@ -98,9 +98,27 @@ async def delete_exam(
 @router.get("/{exam_id}/sittings", response_model=list[SittingOut])
 async def list_sittings(
     exam_id: uuid.UUID,
-    _: Annotated[dict, Depends(require_role("super_admin", "admin", "proctor", "room_proctor"))],
+    actor: Annotated[dict, Depends(require_role("super_admin", "admin", "proctor", "room_proctor"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
+    if actor.get("role") == "room_proctor":
+        from app.models import Candidate, ExamRoom, ExamSession
+
+        proctor_id = uuid.UUID(actor["sub"])
+        room_res = await db.execute(select(ExamRoom.name).where(ExamRoom.proctor_id == proctor_id))
+        assigned_rooms = [rn for rn in room_res.scalars().all() if rn]
+        if not assigned_rooms:
+            return []
+        result = await db.execute(
+            select(ExamSitting)
+            .join(ExamSession, ExamSession.sitting_id == ExamSitting.id)
+            .join(Candidate, ExamSession.candidate_id == Candidate.id)
+            .where(ExamSitting.exam_id == exam_id, Candidate.room_name.in_(assigned_rooms))
+            .distinct()
+            .order_by(ExamSitting.created_at)
+        )
+        return result.scalars().all()
+
     result = await db.execute(select(ExamSitting).where(ExamSitting.exam_id == exam_id).order_by(ExamSitting.created_at))
     return result.scalars().all()
 
