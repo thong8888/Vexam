@@ -8,6 +8,15 @@ import { listExams, listSittings } from '../api/exams'
 import { listCandidates } from '../api/candidates'
 import { listRooms } from '../api/rooms'
 
+const STATUS_LABELS: Record<string, string> = {
+  waiting: 'Đợi duyệt vào phòng thi',
+  admitted: 'Đã duyệt vào phòng',
+  active: 'Đang thi',
+  paused: 'Tạm dừng',
+  submitted: 'Đã nộp bài',
+  expelled: 'Cấm thi',
+}
+
 const STATUS_COLORS: Record<string, string> = {
   waiting: 'bg-yellow-100 text-yellow-700',
   admitted: 'bg-blue-100 text-blue-700',
@@ -248,7 +257,9 @@ export default function OrganizePage() {
                   </td>
                   <td className="px-4 py-3">{s.seat_label || '-'}</td>
                   <td className="px-4 py-3">
-                    <span className={`px-2 py-1 rounded text-xs ${STATUS_COLORS[s.status] || ''}`}>{s.status}</span>
+                    <span className={`px-2 py-1 rounded text-xs ${STATUS_COLORS[s.status] || ''}`}>
+                      {STATUS_LABELS[s.status] || s.status}
+                    </span>
                   </td>
                   <td className="px-4 py-3 text-right">
                     {s.status === 'waiting' && (
