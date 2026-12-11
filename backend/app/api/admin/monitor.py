@@ -271,9 +271,10 @@ async def extend_sitting_time(
 @router.post("/sittings/{sitting_id}/end", response_model=dict)
 async def end_sitting(
     sitting_id: uuid.UUID,
-    _: Annotated[dict, Depends(require_role("super_admin", "admin", "proctor"))],
+    actor: Annotated[dict, Depends(require_role("super_admin", "admin", "proctor", "room_proctor"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
+    await _ensure_sitting_scope(actor, sitting_id, db)
     result = await db.execute(select(ExamSitting).where(ExamSitting.id == sitting_id))
     sitting = result.scalar_one_or_none()
     if not sitting:

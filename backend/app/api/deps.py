@@ -49,6 +49,6 @@ async def get_current_candidate(
 def require_role(*roles: str):
     async def _checker(current: Annotated[dict, Depends(get_current_admin)]) -> dict:
         if current.get("role") not in roles:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Bạn không có quyền thực hiện thao tác này")
         return current
     return _checker
