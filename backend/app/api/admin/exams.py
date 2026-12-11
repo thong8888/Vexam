@@ -25,7 +25,7 @@ PROCTOR_UP = require_role("super_admin", "admin", "proctor")
 
 @router.get("", response_model=list[ExamOut])
 async def list_exams(
-    _: Annotated[dict, Depends(PROCTOR_UP)],
+    _: Annotated[dict, Depends(require_role("super_admin", "admin", "proctor", "room_proctor"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
     result = await db.execute(select(Exam).order_by(Exam.created_at.desc()))
@@ -98,7 +98,7 @@ async def delete_exam(
 @router.get("/{exam_id}/sittings", response_model=list[SittingOut])
 async def list_sittings(
     exam_id: uuid.UUID,
-    _: Annotated[dict, Depends(PROCTOR_UP)],
+    _: Annotated[dict, Depends(require_role("super_admin", "admin", "proctor", "room_proctor"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
     result = await db.execute(select(ExamSitting).where(ExamSitting.exam_id == exam_id).order_by(ExamSitting.created_at))
