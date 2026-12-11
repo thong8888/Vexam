@@ -37,14 +37,19 @@ export default function Layout() {
   }
 
   return (
-    <div className="flex h-screen">
+    <div className="flex h-screen bg-slate-50 font-sans antialiased text-slate-900">
       {/* Sidebar */}
-      <aside className="w-56 bg-blue-900 text-white flex flex-col">
-        <div className="p-4 border-b border-blue-700">
-          <div className="text-xl font-bold">vExam</div>
-          <div className="text-xs text-blue-200 mt-0.5">{portal.title}</div>
+      <aside className="w-64 bg-slate-900 text-slate-100 flex flex-col border-r border-slate-800 shrink-0">
+        <div className="px-5 py-5 border-b border-slate-800 flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center font-bold text-white shadow-md">
+            vE
+          </div>
+          <div>
+            <div className="text-lg font-bold tracking-tight text-white">vExam</div>
+            <div className="text-xs text-slate-400">{portal.title}</div>
+          </div>
         </div>
-        <nav className="flex-1 py-4">
+        <nav className="flex-1 py-4 space-y-1 overflow-y-auto">
           {navItems.map((item) => {
             const to = item.path ? `${portal.basePath}/${item.path}` : portal.basePath
             return (
@@ -53,7 +58,11 @@ export default function Layout() {
                 to={to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `block px-4 py-2 hover:bg-blue-700 transition-colors ${isActive ? 'bg-blue-700 font-semibold' : ''}`
+                  `mx-3 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                    isActive
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                  }`
                 }
               >
                 {item.label}
@@ -61,17 +70,27 @@ export default function Layout() {
             )
           })}
         </nav>
-        <div className="p-4 border-t border-blue-700 text-sm">
-          <div className="font-medium truncate">{username}</div>
-          <div className="text-xs text-blue-200 mb-2">{role || portal.roleLabel}</div>
-          <button onClick={handleLogout} className="text-red-300 hover:text-red-100">
+        <div className="p-4 border-t border-slate-800 bg-slate-900/60">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-xs font-bold uppercase">
+              {(username || 'A')[0]}
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-medium text-white truncate">{username}</div>
+              <div className="text-xs text-slate-400 truncate">{role || portal.roleLabel}</div>
+            </div>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-rose-300 hover:bg-rose-500/10 hover:text-rose-200 transition-colors"
+          >
             Đăng xuất
           </button>
         </div>
       </aside>
 
       {/* Main */}
-      <main className="flex-1 overflow-auto bg-gray-50">
+      <main className="flex-1 overflow-auto bg-slate-50">
         <Outlet />
       </main>
     </div>

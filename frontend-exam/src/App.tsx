@@ -135,22 +135,33 @@ export default function App() {
 
   if (!token) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-900">
-        <div className="bg-white p-8 rounded-xl shadow-xl w-96">
-          <h1 className="text-2xl font-bold text-center text-blue-900 mb-6">vExam – Đăng nhập thi</h1>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 px-4">
+        <div className="bg-white/95 backdrop-blur p-8 rounded-2xl shadow-2xl border border-white/20 w-full max-w-md">
+          <div className="flex justify-center mb-4">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-lg">
+              vE
+            </div>
+          </div>
+          <h1 className="text-2xl font-bold text-center text-slate-900 tracking-tight">vExam – Phòng thi</h1>
+          <p className="text-sm text-center text-slate-500 mt-1 mb-6">Đăng nhập bằng số CCCD để vào phòng thi</p>
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-1">Số CCCD</label>
-              <input value={cccd} onChange={(e) => setCccd(e.target.value)} required
-                className="w-full border rounded px-3 py-2" placeholder="Nhập số CCCD" />
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">Số CCCD</label>
+              <input
+                value={cccd}
+                onChange={(e) => setCccd(e.target.value)}
+                required
+                className="w-full border border-slate-200 bg-slate-50 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                placeholder="Nhập số CCCD..."
+              />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Chọn Ca thi</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">Chọn Ca thi</label>
               <select
                 value={sittingId}
                 onChange={(e) => setSittingId(e.target.value)}
                 required
-                className="w-full border rounded px-3 py-2 text-sm bg-white"
+                className="w-full border border-slate-200 bg-slate-50 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
               >
                 <option value="">-- Chọn ca thi --</option>
                 {sittings.map((s) => (
@@ -160,8 +171,15 @@ export default function App() {
                 ))}
               </select>
             </div>
-            {error && <p className="text-red-500 text-sm">{error}</p>}
-            <button type="submit" className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 font-medium">
+            {error && (
+              <div className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-rose-700 text-sm">
+                {error}
+              </div>
+            )}
+            <button
+              type="submit"
+              className="w-full bg-blue-600 text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-blue-700 active:scale-[0.99] transition-all shadow-sm"
+            >
               Vào phòng thi
             </button>
           </form>
