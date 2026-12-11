@@ -58,9 +58,15 @@ async def get_session_info(
             elif val is not None:
                 saved_answers[str(ans.question_id)] = [str(val)]
 
+    from app.core.redis import get_redis
+
+    r = await get_redis()
+    expel_reason = await r.hget(f"session_meta:{session.id}", "expel_reason")
+
     return {
         "session_id": str(session.id),
         "status": session.status.value,
+        "expel_reason": expel_reason,
         "score": session.score,
         "sitting_id": str(sitting.id),
         "sitting_name": sitting.name,

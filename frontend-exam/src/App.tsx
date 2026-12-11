@@ -202,7 +202,12 @@ export default function App() {
         <div className="bg-white p-10 rounded-xl shadow text-center max-w-md border border-red-200">
           <div className="text-5xl mb-4">🚫</div>
           <h2 className="text-2xl font-bold text-red-700 mb-2">Bạn đã bị đình chỉ thi!</h2>
-          <p className="text-sm text-gray-600 mb-4">Bài thi của bạn đã bị khoá do vi phạm quy chế.</p>
+          <p className="text-sm text-gray-600 mb-2">Bài thi của bạn đã bị khoá do vi phạm quy chế.</p>
+          {sessionData?.expel_reason && (
+            <p className="text-sm font-medium text-red-600 bg-red-50 px-3 py-2 rounded-lg mb-4">
+              Lý do: {sessionData.expel_reason}
+            </p>
+          )}
           <button onClick={handleLogout} className="mt-4 text-sm text-gray-500 hover:underline">Thoát</button>
         </div>
       </div>
