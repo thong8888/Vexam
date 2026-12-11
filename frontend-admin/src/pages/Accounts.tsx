@@ -141,6 +141,17 @@ export default function AccountsPage() {
                   {acc.role !== 'super_admin' && (
                     <>
                       <button
+                        onClick={async () => {
+                          const np = window.prompt(`Nhập mật khẩu mới cho ${acc.username}:`)
+                          if (!np || !np.trim()) return
+                          await client.patch(`/admin/accounts/${acc.id}`, { password: np.trim() })
+                          alert(`Đã đổi mật khẩu cho ${acc.username}`)
+                        }}
+                        className="text-xs px-2.5 py-1 rounded border border-indigo-200 text-indigo-700 hover:bg-indigo-50"
+                      >
+                        Đổi mật khẩu
+                      </button>
+                      <button
                         onClick={() => handleToggleActive(acc)}
                         className="text-xs px-2.5 py-1 rounded border hover:bg-gray-100"
                       >
