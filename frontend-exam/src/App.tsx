@@ -33,6 +33,14 @@ export default function App() {
       .catch(() => {})
   }, [])
 
+  const handleLogout = () => {
+    clearAuth()
+    setSessionData(null)
+    setAnswers({})
+    setSubmittedScore(null)
+    setSecondsLeft(null)
+  }
+
   const loadSession = async () => {
     try {
       const r = await client.get('/exam/session')
@@ -195,7 +203,7 @@ export default function App() {
           <div className="text-5xl mb-4">🚫</div>
           <h2 className="text-2xl font-bold text-red-700 mb-2">Bạn đã bị đình chỉ thi!</h2>
           <p className="text-sm text-gray-600 mb-4">Bài thi của bạn đã bị khoá do vi phạm quy chế.</p>
-          <button onClick={clearAuth} className="mt-4 text-sm text-gray-500 hover:underline">Thoát</button>
+          <button onClick={handleLogout} className="mt-4 text-sm text-gray-500 hover:underline">Thoát</button>
         </div>
       </div>
     )
@@ -211,7 +219,7 @@ export default function App() {
           {finalScore !== null && finalScore !== undefined && (
             <p className="text-lg text-blue-700 font-semibold">Điểm số: {finalScore}</p>
           )}
-          <button onClick={clearAuth} className="mt-6 text-sm text-gray-500 hover:underline">Thoát</button>
+          <button onClick={handleLogout} className="mt-6 text-sm text-gray-500 hover:underline">Thoát</button>
         </div>
       </div>
     )
@@ -228,7 +236,7 @@ export default function App() {
             <button onClick={loadSession} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">
               Kiểm tra lại
             </button>
-            <button onClick={clearAuth} className="border border-slate-300 text-slate-600 px-4 py-2 rounded-lg text-sm hover:bg-slate-50">
+            <button onClick={handleLogout} className="border border-slate-300 text-slate-600 px-4 py-2 rounded-lg text-sm hover:bg-slate-50">
               Đăng xuất
             </button>
           </div>
@@ -250,7 +258,7 @@ export default function App() {
             <button onClick={loadSession} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">
               Kiểm tra lại
             </button>
-            <button onClick={clearAuth} className="border border-slate-300 text-slate-600 px-4 py-2 rounded-lg text-sm hover:bg-slate-50">
+            <button onClick={handleLogout} className="border border-slate-300 text-slate-600 px-4 py-2 rounded-lg text-sm hover:bg-slate-50">
               Đăng xuất
             </button>
           </div>
