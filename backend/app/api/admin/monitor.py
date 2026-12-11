@@ -31,7 +31,15 @@ async def list_sessions(
         .order_by(ExamSession.created_at.desc())
     )
     if actor.get("role") == "room_proctor":
+        from app.models import ExamRoom
+
+        proctor_id = uuid.UUID(actor["sub"])
+        room_res = await db.execute(select(ExamRoom.name).where(ExamRoom.proctor_id == proctor_id))
+        assigned_rooms = [rn for rn in room_res.scalars().all() if rn]
+        if not assigned_rooms:
+            return []
         q = q.where(ExamSitting.status.notin_([SittingStatus.ended]))
+        q = q.where(Candidate.room_name.in_(assigned_rooms))
     if sitting_id:
         q = q.where(ExamSession.sitting_id == sitting_id)
     if room_name:
