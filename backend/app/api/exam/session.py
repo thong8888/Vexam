@@ -52,7 +52,11 @@ async def get_session_info(
     if can_view_questions:
         ans_res = await db.execute(select(ExamAnswer).where(ExamAnswer.session_id == session.id))
         for ans in ans_res.scalars().all():
-            saved_answers[str(ans.question_id)] = list(ans.answer_data or [])
+            val = ans.answer
+            if isinstance(val, list):
+                saved_answers[str(ans.question_id)] = [str(x) for x in val]
+            elif val is not None:
+                saved_answers[str(ans.question_id)] = [str(val)]
 
     return {
         "session_id": str(session.id),
