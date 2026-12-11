@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { getPortalFromPath } from '../utils/portal'
 
 interface AuthState {
   token: string | null
@@ -8,6 +9,8 @@ interface AuthState {
   setAuth: (token: string, role: string, username: string) => void
   clearAuth: () => void
 }
+
+const portalKey = typeof window !== 'undefined' ? getPortalFromPath(window.location.pathname).key : 'admin'
 
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -18,6 +21,6 @@ export const useAuthStore = create<AuthState>()(
       setAuth: (token, role, username) => set({ token, role, username }),
       clearAuth: () => set({ token: null, role: null, username: null }),
     }),
-    { name: 'vexam-admin-auth' }
+    { name: `vexam-${portalKey}-auth` }
   )
 )
