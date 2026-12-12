@@ -43,6 +43,20 @@ async def get_current_candidate(
     payload = _extract_payload(credentials)
     if payload.get("type") != "candidate":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Candidate access required")
+    jti = payload.get("jti")
+    sub = payload.get("sub")
+    if jti and sub:
+        from app.core.redis import get_redis
+
+        r = await get_redis()
+        active_jti = await r.get(f"active_jti:{sub}")
+        if isinstance(active_jti, bytes):
+            active_jti = active_jti.decode()
+        if active_jti and active_jti != jti:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Phiên thi đã được đăng nhập trên thiết bị khác",
+            )
     return payload
 
 

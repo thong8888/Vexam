@@ -69,10 +69,18 @@ async def candidate_login(
     session.login_at = datetime.now(timezone.utc)
     await db.commit()
 
+    import uuid as _uuid
+    from app.core.redis import get_redis
+
+    jti = _uuid.uuid4().hex
+    r = await get_redis()
+    await r.set(f"active_jti:{session.id}", jti, ex=8 * 3600)
+
     token = create_access_token({
         "sub": str(session.id),
         "candidate_id": str(candidate.id),
         "sitting_id": str(body.sitting_id),
         "type": "candidate",
+        "jti": jti,
     })
     return CandidateTokenResponse(access_token=token, session_id=session.id)
