@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import client from '../api/client'
 import { useNavigate } from 'react-router-dom'
 import {
   listExams, createExam, updateExam, deleteExam,
