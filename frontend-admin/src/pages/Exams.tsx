@@ -168,6 +168,7 @@ export default function ExamsPage() {
                       </button>
                     )}
                     {exam.status === 'active' && (
+                      <>
                       <button
                         onClick={async () => {
                           const res = await client.get(`/admin/exams/${exam.id}/export-results`, { responseType: 'blob' })
@@ -188,6 +189,7 @@ export default function ExamsPage() {
                       >
                         Kết thúc & Lưu lịch sử
                       </button>
+                      </>
                     )}
                     {exam.status === 'closed' && (
                       <button
