@@ -169,6 +169,20 @@ export default function ExamsPage() {
                     )}
                     {exam.status === 'active' && (
                       <button
+                        onClick={async () => {
+                          const res = await client.get(`/admin/exams/${exam.id}/export-results`, { responseType: 'blob' })
+                          const url = URL.createObjectURL(res.data)
+                          const a = document.createElement('a')
+                          a.href = url
+                          a.download = `ket_qua_${exam.name.replace(/\s+/g, '_')}.xlsx`
+                          a.click()
+                          URL.revokeObjectURL(url)
+                        }}
+                        className="text-xs bg-emerald-600 text-white px-2.5 py-1 rounded hover:bg-emerald-700"
+                      >
+                        📥 Xuất Excel
+                      </button>
+                      <button
                         onClick={() => handleStatusChange(exam.id, 'closed')}
                         className="text-xs bg-gray-600 text-white px-2.5 py-1 rounded hover:bg-gray-700"
                       >
