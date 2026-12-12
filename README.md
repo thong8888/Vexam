@@ -172,4 +172,30 @@ docker exec -it vexam-backend-1 python3 -m app.check_candidate <CCCD>
 
 ## 6. Bản quyền
 
+## Kiến trúc hệ thống
+
+```mermaid
+flowchart LR
+  C["Máy Thí sinh / Giám thị / Hội đồng"] -->|HTTP :80| P["Caddy Reverse Proxy"]
+  P -->|/admin, /hoidong, /giamthi| FA["frontend-admin (Nginx)"]
+  P -->|/| FE["frontend-exam (Nginx)"]
+  P -->|/api, /ws| BE["FastAPI Backend"]
+  BE --> PG[("PostgreSQL 16")]
+  BE --> RD[("Redis 7")]
+```
+
+## vExam Kiosk (`exam-kiosk/`)
+
+- Ứng dụng Electron chạy toàn màn hình (`kiosk: true`), chặn `Alt+Tab`, `Alt+F4`, `Ctrl+W`, `Ctrl+R`, `F5`, `F11`, `F12`.
+- Cấu hình qua file `kiosk-config.json` đặt cạnh file `.exe` (không cần sửa code):
+  ```json
+  { "examUrl": "http://192.168.1.50", "exitShortcut": "Ctrl+Shift+Q" }
+  ```
+
+## Hiện trạng và hạn chế
+
+- **HTTPS nội bộ**: Hiện chạy HTTP `:80` trong mạng LAN; chưa bật TLS nội bộ (`tls internal`).
+- **Kiểm thử tải**: Có sẵn kịch bản `scripts/load_test.js` (`k6`), các thông số phần cứng là ước tính và chưa đo trên 500 máy vật lý.
+- **Kiosk**: Chặn phím tắt ở cấp ứng dụng, chưa chặn `Ctrl+Alt+Del` ở cấp hệ điều hành Windows (cần kết hợp Group Policy nếu thi nghiêm ngặt).
+
 Phần mềm thuộc bản quyền của **Nguyễn Huy Thông** (xem chi tiết tại file [`LICENSE`](LICENSE)). Nghiêm cấm sao chép, phân phối hoặc sử dụng thương mại khi chưa có sự đồng ý bằng văn bản của tác giả.
