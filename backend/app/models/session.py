@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import String, DateTime, ForeignKey, Enum as SAEnum, Integer
+from sqlalchemy import String, DateTime, ForeignKey, Enum as SAEnum, Integer, Float
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -24,7 +24,7 @@ class ExamSession(Base):
     room_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("exam_rooms.id", ondelete="SET NULL"), nullable=True)
     seat_label: Mapped[str | None] = mapped_column(String(20), nullable=True)
     status: Mapped[SessionStatus] = mapped_column(SAEnum(SessionStatus, name="session_status"), nullable=False, default=SessionStatus.waiting)
-    score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    score: Mapped[float | None] = mapped_column(Float, nullable=True)
     login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     submit_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     last_heartbeat: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

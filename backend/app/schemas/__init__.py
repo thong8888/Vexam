@@ -183,7 +183,7 @@ class SessionOut(BaseModel):
     room_id: uuid.UUID | None
     seat_label: str | None
     status: str
-    score: int | None
+    score: float | None
     login_at: datetime | None
     submit_at: datetime | None
     last_heartbeat: datetime | None
