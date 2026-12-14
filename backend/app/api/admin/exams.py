@@ -507,25 +507,64 @@ async def export_exam_results(
     )
     rows = rows_res.all()
 
+    from datetime import timedelta, timezone as _tz
+    from app.core.redis import get_redis
+    from app.models.answer import ExamAnswer
+
+    vn_tz = _tz(timedelta(hours=7))
+    status_vi = {
+        "waiting": "Đợi duyệt vào phòng thi",
+        "admitted": "Đã duyệt vào phòng",
+        "active": "Đang thi",
+        "paused": "Tạm dừng",
+        "submitted": "Đã nộp bài",
+        "expelled": "Cấm thi",
+    }
+    r = await get_redis()
+
     wb = openpyxl.Workbook()
     ws_summary = wb.active
     ws_summary.title = "Kết quả"
-    ws_summary.append(["SBD", "CCCD", "Họ tên", "Ca thi", "Trạng thái", "Điểm", "Thời gian nộp"])
+    ws_summary.append([
+        "SBD", "CCCD", "Họ tên", "Phòng thi", "Ca thi",
+        "Trạng thái", "Điểm", "Thời gian nộp", "Vi phạm / Trừ điểm", "Lý do / Ghi chú",
+    ])
 
     ws_detail = wb.create_sheet("Chi tiết đáp án")
-    ws_detail.append(["CCCD", "Họ tên", "Ca thi", "Câu số", "Đáp án chọn", "Đáp án đúng"])
-
-    from app.models.answer import ExamAnswer
+    ws_detail.append(["CCCD", "Họ tên", "Phòng thi", "Ca thi", "Câu số", "Đáp án chọn", "Đáp án đúng"])
 
     for sess, cand, sitting in rows:
+        raw_status = str(sess.status.value if hasattr(sess.status, "value") else sess.status)
+        submit_str = (
+            sess.submit_at.astimezone(vn_tz).strftime("%d/%m/%Y %H:%M:%S")
+            if sess.submit_at
+            else ""
+        )
+        meta = await r.hgetall(f"session_meta:{sess.id}")
+        expel_reason = meta.get("expel_reason") or ""
+        penalty_pts = meta.get("penalty_points") or ""
+        penalty_reason = meta.get("penalty_reason") or ""
+
+        violation_text = ""
+        note_text = ""
+        if raw_status == "expelled":
+            violation_text = "Cấm thi"
+            note_text = expel_reason
+        elif penalty_pts:
+            violation_text = f"Trừ {penalty_pts}đ"
+            note_text = penalty_reason
+
         ws_summary.append([
             cand.student_id or "",
             cand.cccd,
             cand.full_name,
+            cand.room_name or "",
             sitting.name,
-            str(sess.status.value if hasattr(sess.status, "value") else sess.status),
+            status_vi.get(raw_status, raw_status),
             sess.score if sess.score is not None else "",
-            sess.submit_at.isoformat() if sess.submit_at else "",
+            submit_str,
+            violation_text,
+            note_text,
         ])
         ans_res = await db.execute(select(ExamAnswer).where(ExamAnswer.session_id == sess.id))
         answers = {str(a.question_id): a.answer for a in ans_res.scalars().all()}
@@ -534,7 +573,7 @@ async def export_exam_results(
             qid = str(q.get("id", idx))
             chosen = answers.get(qid, "")
             correct = q.get("correct_answers", q.get("correct_answer", q.get("answer", "")))
-            ws_detail.append([cand.cccd, cand.full_name, sitting.name, idx, str(chosen), str(correct)])
+            ws_detail.append([cand.cccd, cand.full_name, cand.room_name or "", sitting.name, idx, str(chosen), str(correct)])
 
     buf = io.BytesIO()
     wb.save(buf)
