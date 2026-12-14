@@ -420,21 +420,21 @@ export default function MonitorPage() {
                         ✓ Duyệt
                       </button>
                     )}
+                    {['admitted', 'active', 'paused', 'submitted'].includes(s.status) && (
+                      <button
+                        onClick={() => handleDeduct(s.id, displayName)}
+                        className="bg-amber-500 text-white px-2.5 py-1 rounded text-xs hover:bg-amber-600 font-medium"
+                      >
+                        − Trừ điểm
+                      </button>
+                    )}
                     {s.sitting_status !== 'ended' && ['admitted', 'active', 'paused'].includes(s.status) && (
-                      <>
-                        <button
-                          onClick={() => handleDeduct(s.id, displayName)}
-                          className="bg-amber-500 text-white px-2.5 py-1 rounded text-xs hover:bg-amber-600 font-medium"
-                        >
-                          − Trừ điểm
-                        </button>
-                        <button
-                          onClick={() => handleExpel(s.id, displayName)}
-                          className="bg-red-600 text-white px-2.5 py-1 rounded text-xs hover:bg-red-700 font-medium"
-                        >
-                          🚫 Khoá bài / Cấm thi
-                        </button>
-                      </>
+                      <button
+                        onClick={() => handleExpel(s.id, displayName)}
+                        className="bg-red-600 text-white px-2.5 py-1 rounded text-xs hover:bg-red-700 font-medium"
+                      >
+                        🚫 Khoá bài / Cấm thi
+                      </button>
                     )}
                     {s.penalty_points > 0 && (
                       <span className="inline-block text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-medium">

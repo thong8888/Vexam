@@ -95,11 +95,15 @@ export default function App() {
 
   useEffect(() => {
     if (secondsLeft === null) return
+    if (secondsLeft === 0 && sessionData?.status !== 'submitted' && submittedScore === null) {
+      client.post('/exam/submit').then((r) => setSubmittedScore(r.data.score)).catch(() => {})
+      return
+    }
     timerRef.current = setInterval(() => {
       setSecondsLeft((s) => (s !== null && s > 0 ? s - 1 : 0))
     }, 1000)
     return () => { if (timerRef.current) clearInterval(timerRef.current) }
-  }, [secondsLeft !== null])
+  }, [secondsLeft, sessionData?.status, submittedScore])
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
