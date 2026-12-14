@@ -62,12 +62,14 @@ async def get_session_info(
 
     r = await get_redis()
     expel_reason = await r.hget(f"session_meta:{session.id}", "expel_reason")
+    show_score_raw = await r.get("show_score_to_candidate")
+    show_score = show_score_raw == "1" or show_score_raw == b"1"
 
     return {
         "session_id": str(session.id),
         "status": session.status.value,
         "expel_reason": expel_reason,
-        "score": session.score,
+        "score": session.score if show_score else None,
         "sitting_id": str(sitting.id),
         "sitting_name": sitting.name,
         "sitting_status": sitting.status.value,
@@ -160,7 +162,9 @@ async def submit_exam(
     session.status = SessionStatus.submitted
     session.submit_at = datetime.now(timezone.utc)
     await db.commit()
-    return {"message": "Nộp bài thành công", "score": score}
+    show_score_raw = await r.get("show_score_to_candidate")
+    show_score = show_score_raw == "1" or show_score_raw == b"1"
+    return {"message": "Nộp bài thành công", "score": session.score if show_score else None}
 
 
 @router.post("/answers", status_code=204, response_model=None)

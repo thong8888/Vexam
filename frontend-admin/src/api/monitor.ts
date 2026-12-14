@@ -12,6 +12,10 @@ export const expelCandidate = (sessionId: string, reason: string) =>
   client.post(`/admin/monitor/sessions/${sessionId}/expel`, { reason })
 export const deductCandidate = (sessionId: string, points: number, reason: string) =>
   client.post(`/admin/monitor/sessions/${sessionId}/deduct`, { points, reason })
+export const getShowScore = () => client.get('/admin/monitor/show-score')
+export const setShowScore = (show_score: boolean) => client.post('/admin/monitor/show-score', { show_score })
+export const gradeSession = (sessionId: string, score: number) =>
+  client.post(`/admin/monitor/sessions/${sessionId}/grade`, { score })
 export const startSitting = (sittingId: string) =>
   client.post(`/admin/monitor/sittings/${sittingId}/start`)
 export const pauseSitting = (sittingId: string) =>

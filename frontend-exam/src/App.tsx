@@ -230,7 +230,7 @@ export default function App() {
       <div className="min-h-screen flex items-center justify-center bg-slate-100">
         <div className="bg-white p-10 rounded-xl shadow text-center max-w-md">
           <div className="text-5xl mb-4">✅</div>
-          <h2 className="text-2xl font-bold mb-2">Đã nộp bài!</h2>
+          <h2 className="text-2xl font-bold mb-2">Đã hoàn thành bài thi!</h2>
           {finalScore !== null && finalScore !== undefined && (
             <p className="text-lg text-blue-700 font-semibold">Điểm số: {finalScore}</p>
           )}

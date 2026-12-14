@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { listSessions, admitCandidate, expelCandidate, deductCandidate, startSitting, pauseSitting, resumeSitting, extendSitting, endSitting } from '../api/monitor'
+import { listSessions, admitCandidate, expelCandidate, deductCandidate, startSitting, pauseSitting, resumeSitting, extendSitting, endSitting, getShowScore, setShowScore, gradeSession } from '../api/monitor'
 import { uiAlert, uiConfirm, uiPrompt } from '../components/UiDialog'
 import client from '../api/client'
 import { listExams, listSittings } from '../api/exams'
@@ -38,6 +38,7 @@ export default function MonitorPage() {
   const [selectedRoom, setSelectedRoom] = useState('')
   const [extendMinutes, setExtendMinutes] = useState(5)
   const [controlMsg, setControlMsg] = useState('')
+  const [showScore, setShowScoreState] = useState(false)
   const [auditLogs, setAuditLogs] = useState<string[]>([])
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -76,6 +77,7 @@ export default function MonitorPage() {
 
   useEffect(() => {
     loadSessions()
+    getShowScore().then((r) => setShowScoreState(!!r.data?.show_score)).catch(() => {})
     if (intervalRef.current) clearInterval(intervalRef.current)
     intervalRef.current = setInterval(loadSessions, 5000)
     return () => { if (intervalRef.current) clearInterval(intervalRef.current) }
@@ -186,7 +188,24 @@ export default function MonitorPage() {
           <h1 className="text-2xl font-bold">Giám sát Làm bài</h1>
           <p className="text-xs text-gray-500 mt-1">Theo dõi thí sinh đang làm bài và xử lý vi phạm (khoá bài / cấm thi)</p>
         </div>
-        <button onClick={loadSessions} className="text-sm text-blue-600 hover:underline">↻ Làm mới</button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={async () => {
+              const next = !showScore
+              await setShowScore(next)
+              setShowScoreState(next)
+            }}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+              showScore
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
+            }`}
+          >
+            {showScore ? '👁️ Hiện điểm thí sinh: BẬT' : '🙈 Hiện điểm thí sinh: TẮT'}
+          </button>
+          <button onClick={loadSessions} className="text-sm text-blue-600 hover:underline">↻ Làm mới</button>
+        </div>
       </div>
 
       <div className="mb-6 bg-white p-4 rounded-lg shadow flex flex-wrap items-center gap-4">
@@ -419,6 +438,21 @@ export default function MonitorPage() {
                         className="bg-emerald-600 text-white px-2.5 py-1 rounded text-xs hover:bg-emerald-700 font-medium"
                       >
                         ✓ Duyệt
+                      </button>
+                    )}
+                    {s.status === 'submitted' && (
+                      <button
+                        onClick={async () => {
+                          const val = await uiPrompt(`Nhập tổng điểm cho ${displayName} (hiện tại: ${s.score ?? 0}):`, String(s.score ?? 0))
+                          if (!val) return
+                          const num = parseFloat(val)
+                          if (isNaN(num) || num < 0) return uiAlert('Điểm không hợp lệ')
+                          await gradeSession(s.id, num)
+                          loadSessions()
+                        }}
+                        className="bg-indigo-600 text-white px-2.5 py-1 rounded text-xs hover:bg-indigo-700 font-medium"
+                      >
+                        📝 Chấm điểm
                       </button>
                     )}
                     {['admitted', 'active', 'paused', 'submitted'].includes(s.status) && (

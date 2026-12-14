@@ -146,6 +146,48 @@ async def deduct_candidate_points(
     return {"status": "ok", "penalty_points": prev + points, "penalty_reason": reason}
 
 
+@router.get("/show-score")
+async def get_show_score(_: Annotated[dict, Depends(get_current_admin)]):
+    from app.core.redis import get_redis
+
+    r = await get_redis()
+    val = await r.get("show_score_to_candidate")
+    return {"show_score": val == "1" or val == b"1"}
+
+
+@router.post("/show-score")
+async def set_show_score(
+    _: Annotated[dict, Depends(require_role("super_admin", "admin", "proctor"))],
+    payload: dict | None = None,
+):
+    from app.core.redis import get_redis
+
+    enabled = bool((payload or {}).get("show_score", False))
+    r = await get_redis()
+    await r.set("show_score_to_candidate", "1" if enabled else "0")
+    return {"show_score": enabled}
+
+
+@router.post("/sessions/{session_id}/grade")
+async def grade_session(
+    session_id: uuid.UUID,
+    actor: Annotated[dict, Depends(require_role("super_admin", "admin", "proctor"))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+    payload: dict | None = None,
+):
+    result = await db.execute(select(ExamSession).where(ExamSession.id == session_id))
+    session = result.scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    score_val = (payload or {}).get("score")
+    if score_val is None:
+        raise HTTPException(status_code=400, detail="Vui lòng nhập điểm")
+    session.score = max(0.0, float(score_val))
+    await db.commit()
+    await _log_proctor_action(actor, f"chấm điểm ({session.score}đ) phiên {str(session.id)[:8]}", "-")
+    return {"status": "ok", "score": session.score}
+
+
 async def _log_proctor_action(actor: dict, action: str, sitting_name: str) -> None:
     """Record proctor/admin sitting actions in Redis for council/admin notifications."""
     from app.core.redis import get_redis
