@@ -13,6 +13,7 @@ import MonitorPage from './pages/Monitor'
 import AccountsPage from './pages/Accounts'
 import LicensePage from './pages/License'
 import Layout from './components/Layout'
+import UiDialogHost from './components/UiDialog'
 
 function RequireAuth({ children }: { children: JSX.Element }) {
   const token = useAuthStore((s) => s.token)
@@ -35,6 +36,7 @@ export default function App() {
 
   return (
     <>
+      <UiDialogHost />
       {demoMode && (
         <div className="fixed bottom-3 right-3 z-50 rounded-full bg-amber-500 px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-lg">
           Chế độ Demo

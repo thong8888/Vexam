@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { listSessions, admitCandidate, expelCandidate, deductCandidate, startSitting, pauseSitting, resumeSitting, extendSitting, endSitting } from '../api/monitor'
+import { uiAlert, uiConfirm, uiPrompt } from '../components/UiDialog'
 import client from '../api/client'
 import { listExams, listSittings } from '../api/exams'
 import { listCandidates } from '../api/candidates'
@@ -80,18 +81,18 @@ export default function MonitorPage() {
     return () => { if (intervalRef.current) clearInterval(intervalRef.current) }
   }, [sittingId, selectedRoom])
 
-  const handleExpel = (id: string, name: string) => {
-    const reason = window.prompt(`Nhập lý do cấm thi đối với ${name} (bắt buộc):`)
+  const handleExpel = async (id: string, name: string) => {
+    const reason = await uiPrompt(`Nhập lý do cấm thi đối với ${name} (bắt buộc):`, 'Ví dụ: Mang tài liệu / chuyển tab nhiều lần')
     if (!reason || !reason.trim()) return
     expelCandidate(id, reason.trim()).then(loadSessions)
   }
 
   const handleDeduct = async (id: string, name: string) => {
-    const ptsRaw = window.prompt(`Nhập số điểm muốn trừ đối với ${name} (ví dụ: 1 hoặc 0.5):`)
+    const ptsRaw = await uiPrompt(`Nhập số điểm muốn trừ đối với ${name} (ví dụ: 1 hoặc 0.5):`, '0.5')
     if (!ptsRaw) return
     const pts = parseFloat(ptsRaw)
-    if (isNaN(pts) || pts <= 0) return alert('Số điểm trừ phải lớn hơn 0')
-    const reason = window.prompt(`Nhập lý do trừ ${pts} điểm (bắt buộc):`)
+    if (isNaN(pts) || pts <= 0) return uiAlert('Số điểm trừ phải lớn hơn 0')
+    const reason = await uiPrompt(`Nhập lý do trừ ${pts} điểm (bắt buộc):`, 'Ví dụ: Nhắc nhở chuyển tab')
     if (!reason || !reason.trim()) return
     await deductCandidate(id, pts, reason.trim())
     loadSessions()
@@ -143,7 +144,7 @@ export default function MonitorPage() {
   }
 
   const handleBulkExpel = async () => {
-    const reason = window.prompt(`Nhập lý do cấm thi cho ${selectedIds.length} thí sinh đã chọn (bắt buộc):`)
+    const reason = await uiPrompt(`Nhập lý do cấm thi cho ${selectedIds.length} thí sinh đã chọn (bắt buộc):`)
     if (!reason || !reason.trim()) return
     await Promise.all(selectedIds.map((id) => expelCandidate(id, reason.trim()).catch(() => {})))
     setSelectedIds([])
@@ -152,7 +153,7 @@ export default function MonitorPage() {
 
   const handleEndSitting = async () => {
     if (!sittingId) return
-    if (!confirm('Xác nhận kết thúc ca thi này? Thí sinh sẽ không thể tiếp tục làm bài.')) return
+    if (!(await uiConfirm('Xác nhận kết thúc ca thi này? Thí sinh sẽ không thể tiếp tục làm bài.'))) return
     setControlMsg('')
     try {
       await endSitting(sittingId)

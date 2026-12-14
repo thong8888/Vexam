@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import client from '../api/client'
+import { uiAlert, uiPrompt } from '../components/UiDialog'
 import { listAccounts, createAccount, updateAccount, deleteAccount } from '../api/accounts'
 
 const ROLE_LABELS: Record<string, string> = {
@@ -143,10 +144,10 @@ export default function AccountsPage() {
                     <>
                       <button
                         onClick={async () => {
-                          const np = window.prompt(`Nhập mật khẩu mới cho ${acc.username}:`)
+                          const np = await uiPrompt(`Nhập mật khẩu mới cho ${acc.username}:`, 'Nhập mật khẩu mới...')
                           if (!np || !np.trim()) return
                           await client.patch(`/admin/accounts/${acc.id}`, { password: np.trim() })
-                          alert(`Đã đổi mật khẩu cho ${acc.username}`)
+                          await uiAlert(`Đã đổi mật khẩu cho ${acc.username}`)
                         }}
                         className="text-xs px-2.5 py-1 rounded border border-indigo-200 text-indigo-700 hover:bg-indigo-50"
                       >
