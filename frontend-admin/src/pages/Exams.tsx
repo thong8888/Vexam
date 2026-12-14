@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import client from '../api/client'
+import { uiAlert, uiConfirm } from '../components/UiDialog'
 import { useNavigate } from 'react-router-dom'
 import {
   listExams, createExam, updateExam, deleteExam,
@@ -65,7 +66,7 @@ export default function ExamsPage() {
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Xoá kỳ thi này?')) return
+    if (!(await uiConfirm('Xoá kỳ thi này?'))) return
     await deleteExam(id)
     load()
   }
@@ -80,7 +81,7 @@ export default function ExamsPage() {
   }
 
   const handleDeleteSitting = async (examId: string, sittingId: string) => {
-    if (!confirm('Xoá ca thi này?')) return
+    if (!(await uiConfirm('Xoá ca thi này?'))) return
     await deleteSitting(examId, sittingId)
     loadSittings(examId)
   }
@@ -194,7 +195,7 @@ export default function ExamsPage() {
                             a.remove()
                             URL.revokeObjectURL(url)
                           } catch (err: any) {
-                            alert(err?.response?.data?.detail || 'Không thể xuất file Excel')
+                            await uiAlert(err?.response?.data?.detail || 'Không thể xuất file Excel')
                           }
                         }}
                         className="text-xs bg-emerald-600 text-white px-2.5 py-1 rounded hover:bg-emerald-700"

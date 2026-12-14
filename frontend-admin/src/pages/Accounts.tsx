@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import client from '../api/client'
-import { uiAlert, uiPrompt } from '../components/UiDialog'
+import { uiAlert, uiConfirm, uiPrompt } from '../components/UiDialog'
 import { listAccounts, createAccount, updateAccount, deleteAccount } from '../api/accounts'
 
 const ROLE_LABELS: Record<string, string> = {
@@ -46,7 +46,7 @@ export default function AccountsPage() {
   }
 
   const handleDelete = async (acc: any) => {
-    if (!confirm(`Xoá tài khoản "${acc.username}"?`)) return
+    if (!(await uiConfirm(`Xoá tài khoản "${acc.username}"?`))) return
     try {
       await deleteAccount(acc.id)
       load()

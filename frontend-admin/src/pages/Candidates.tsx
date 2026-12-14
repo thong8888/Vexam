@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { uiConfirm } from '../components/UiDialog'
 import { listCandidates, createCandidate, deleteCandidate, importCandidatesExcel } from '../api/candidates'
 
 export default function CandidatesPage() {
@@ -27,7 +28,7 @@ export default function CandidatesPage() {
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Xoá thí sinh này?')) return
+    if (!(await uiConfirm('Xoá thí sinh này?'))) return
     await deleteCandidate(id)
     load()
   }
