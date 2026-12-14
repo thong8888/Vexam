@@ -22,6 +22,8 @@ export default function App() {
   const [submittedScore, setSubmittedScore] = useState<number | null>(null)
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null)
   const [demoMode, setDemoMode] = useState(false)
+  const [tabWarningOpen, setTabWarningOpen] = useState(false)
+  const [submitModalOpen, setSubmitModalOpen] = useState(false)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   useEffect(() => {
@@ -86,7 +88,7 @@ export default function App() {
     const onVisChange = () => {
       if (document.hidden) {
         client.post('/exam/tab-switch').catch(() => {})
-        alert('Cảnh báo: Bạn vừa rời khỏi tab làm bài thi. Hành vi này đã được ghi nhận.')
+        setTabWarningOpen(true)
       }
     }
     document.addEventListener('visibilitychange', onVisChange)
@@ -140,7 +142,11 @@ export default function App() {
   }
 
   const handleSubmit = async () => {
-    if (!confirm('Xác nhận nộp bài?')) return
+    setSubmitModalOpen(true)
+  }
+
+  const confirmSubmit = async () => {
+    setSubmitModalOpen(false)
     const r = await client.post('/exam/submit')
     setSubmittedScore(r.data.score)
   }
@@ -427,6 +433,34 @@ export default function App() {
           </aside>
         )}
       </div>
+      {tabWarningOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm px-4">
+          <div className="bg-white rounded-2xl shadow-2xl border border-rose-100 max-w-md w-full p-6 text-center">
+            <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-2xl font-bold">!</div>
+            <h3 className="text-lg font-bold text-slate-900 mb-1">Cảnh báo rời khỏi màn hình thi</h3>
+            <p className="text-sm text-slate-600 mb-5">Bạn vừa chuyển sang tab hoặc cửa sổ khác. Hành vi này đã được hệ thống ghi nhận và gửi tới giám thị.</p>
+            <button onClick={() => setTabWarningOpen(false)} className="w-full bg-rose-600 text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-rose-700 transition-colors">
+              Tôi đã hiểu và quay lại làm bài
+            </button>
+          </div>
+        </div>
+      )}
+      {submitModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm px-4">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6">
+            <h3 className="text-lg font-bold text-slate-900 mb-1">Xác nhận nộp bài thi?</h3>
+            <p className="text-sm text-slate-600 mb-5">Sau khi nộp bài, bạn sẽ không thể chỉnh sửa đáp án được nữa.</p>
+            <div className="flex gap-3">
+              <button onClick={() => setSubmitModalOpen(false)} className="flex-1 border border-slate-200 text-slate-700 py-2.5 rounded-xl font-medium text-sm hover:bg-slate-50">
+                Làm tiếp
+              </button>
+              <button onClick={confirmSubmit} className="flex-1 bg-emerald-600 text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-emerald-700 shadow-sm">
+                Nộp bài ngay
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {demoMode && (
         <div className="fixed bottom-3 right-3 z-50 rounded-full bg-amber-500 px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-lg">
           Chế độ Demo
