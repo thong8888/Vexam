@@ -182,7 +182,12 @@ async def grade_session(
     score_val = (payload or {}).get("score")
     if score_val is None:
         raise HTTPException(status_code=400, detail="Vui lòng nhập điểm")
-    session.score = max(0.0, float(score_val))
+    from app.core.redis import get_redis
+
+    r = await get_redis()
+    penalty_raw = await r.hget(f"session_meta:{session.id}", "penalty_points")
+    penalty = float(penalty_raw) if penalty_raw else 0.0
+    session.score = max(0.0, float(score_val) - penalty)
     await db.commit()
     await _log_proctor_action(actor, f"chấm điểm ({session.score}đ) phiên {str(session.id)[:8]}", "-")
     return {"status": "ok", "score": session.score}

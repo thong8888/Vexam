@@ -21,7 +21,7 @@ ADMIN_UP = require_role("super_admin", "admin")
 
 @router.get("", response_model=list[AdminOut])
 async def list_accounts(
-    _: Annotated[dict, Depends(ADMIN_UP)],
+    _: Annotated[dict, Depends(require_role("super_admin", "admin", "proctor"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
     result = await db.execute(select(Admin).order_by(Admin.created_at))
