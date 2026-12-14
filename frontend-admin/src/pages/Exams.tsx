@@ -169,36 +169,45 @@ export default function ExamsPage() {
                       </button>
                     )}
                     {exam.status === 'active' && (
-                      <>
-                      <button
-                        onClick={async () => {
-                          const res = await client.get(`/admin/exams/${exam.id}/export-results`, { responseType: 'blob' })
-                          const url = URL.createObjectURL(res.data)
-                          const a = document.createElement('a')
-                          a.href = url
-                          a.download = `ket_qua_${exam.name.replace(/\s+/g, '_')}.xlsx`
-                          a.click()
-                          URL.revokeObjectURL(url)
-                        }}
-                        className="text-xs bg-emerald-600 text-white px-2.5 py-1 rounded hover:bg-emerald-700"
-                      >
-                        📥 Xuất Excel
-                      </button>
                       <button
                         onClick={() => handleStatusChange(exam.id, 'closed')}
                         className="text-xs bg-gray-600 text-white px-2.5 py-1 rounded hover:bg-gray-700"
                       >
                         Kết thúc & Lưu lịch sử
                       </button>
-                      </>
                     )}
                     {exam.status === 'closed' && (
+                      <>
+                      <button
+                        onClick={async () => {
+                          try {
+                            const res = await client.get(`/admin/exams/${exam.id}/export-results`, { responseType: 'blob' })
+                            const blob = new Blob([res.data], {
+                              type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                            })
+                            const url = URL.createObjectURL(blob)
+                            const a = document.createElement('a')
+                            a.href = url
+                            a.download = `ket_qua_${exam.name.replace(/\s+/g, '_')}.xlsx`
+                            document.body.appendChild(a)
+                            a.click()
+                            a.remove()
+                            URL.revokeObjectURL(url)
+                          } catch (err: any) {
+                            alert(err?.response?.data?.detail || 'Không thể xuất file Excel')
+                          }
+                        }}
+                        className="text-xs bg-emerald-600 text-white px-2.5 py-1 rounded hover:bg-emerald-700"
+                      >
+                        📥 Xuất Excel
+                      </button>
                       <button
                         onClick={() => handleStatusChange(exam.id, 'active')}
                         className="text-xs bg-blue-600 text-white px-2.5 py-1 rounded hover:bg-blue-700"
                       >
                         Mở lại
                       </button>
+                      </>
                     )}
                     <button
                       onClick={() => handleDelete(exam.id)}
