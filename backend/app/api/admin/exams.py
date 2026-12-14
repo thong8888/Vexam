@@ -503,7 +503,7 @@ async def export_exam_results(
         .join(Candidate, ExamSession.candidate_id == Candidate.id)
         .join(ExamSitting, ExamSession.sitting_id == ExamSitting.id)
         .where(ExamSitting.exam_id == exam_id)
-        .order_by(Candidate.sbd.asc(), Candidate.cccd.asc())
+        .order_by(Candidate.cccd.asc())
     )
     rows = rows_res.all()
 
@@ -517,7 +517,7 @@ async def export_exam_results(
 
     for sess, cand, sitting in rows:
         ws_summary.append([
-            cand.sbd or "",
+            cand.student_id or "",
             cand.cccd,
             cand.full_name,
             sitting.name,
