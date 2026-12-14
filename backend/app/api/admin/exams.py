@@ -515,6 +515,8 @@ async def export_exam_results(
     ws_detail = wb.create_sheet("Chi tiết đáp án")
     ws_detail.append(["CCCD", "Họ tên", "Ca thi", "Câu số", "Đáp án chọn", "Đáp án đúng"])
 
+    from app.models.answer import ExamAnswer
+
     for sess, cand, sitting in rows:
         ws_summary.append([
             cand.student_id or "",
@@ -523,14 +525,15 @@ async def export_exam_results(
             sitting.name,
             str(sess.status.value if hasattr(sess.status, "value") else sess.status),
             sess.score if sess.score is not None else "",
-            sess.submitted_at.isoformat() if sess.submitted_at else "",
+            sess.submit_at.isoformat() if sess.submit_at else "",
         ])
-        answers = sess.answers or {}
-        questions = sitting.questions_json or []
+        ans_res = await db.execute(select(ExamAnswer).where(ExamAnswer.session_id == sess.id))
+        answers = {str(a.question_id): a.answer for a in ans_res.scalars().all()}
+        questions = sitting.questions or []
         for idx, q in enumerate(questions, start=1):
             qid = str(q.get("id", idx))
             chosen = answers.get(qid, "")
-            correct = q.get("correct_answer", q.get("answer", ""))
+            correct = q.get("correct_answers", q.get("correct_answer", q.get("answer", "")))
             ws_detail.append([cand.cccd, cand.full_name, sitting.name, idx, str(chosen), str(correct)])
 
     buf = io.BytesIO()
