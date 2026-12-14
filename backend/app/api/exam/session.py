@@ -150,7 +150,13 @@ async def submit_exam(
             if is_correct:
                 score += q.get("points", 1)
 
-    session.score = score
+    from app.core.redis import get_redis
+
+    r = await get_redis()
+    penalty_raw = await r.hget(f"session_meta:{session.id}", "penalty_points")
+    penalty = float(penalty_raw) if penalty_raw else 0.0
+
+    session.score = max(0.0, float(score) - penalty)
     session.status = SessionStatus.submitted
     session.submit_at = datetime.now(timezone.utc)
     await db.commit()
