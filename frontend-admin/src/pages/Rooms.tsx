@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import client from '../api/client'
 import { listRooms, createRoom, updateRoom, deleteRoom } from '../api/rooms'
-import { uiConfirm } from '../components/UiDialog'
+import { uiAlert, uiConfirm } from '../components/UiDialog'
 
 export default function RoomsPage() {
   const [rooms, setRooms] = useState<any[]>([])
@@ -71,7 +71,7 @@ export default function RoomsPage() {
                   </select>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <button onClick={async () => { if (await uiConfirm(`Xoá phòng "${r.name}"?`)) deleteRoom(r.id).then(load) }}
+                  <button onClick={async () => { if (await uiConfirm(`Xoá phòng "${r.name}"?`)) { await deleteRoom(r.id); load(); await uiAlert('Đã xoá phòng thi thành công!') } }}
                     className="text-red-500 hover:text-red-700 text-xs">Xoá</button>
                 </td>
               </tr>

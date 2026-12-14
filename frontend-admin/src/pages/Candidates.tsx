@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { uiConfirm } from '../components/UiDialog'
+import { uiAlert, uiConfirm } from '../components/UiDialog'
 import { listCandidates, createCandidate, deleteCandidate, importCandidatesExcel } from '../api/candidates'
 
 export default function CandidatesPage() {
@@ -31,6 +31,7 @@ export default function CandidatesPage() {
     if (!(await uiConfirm('Xoá thí sinh này?'))) return
     await deleteCandidate(id)
     load()
+    await uiAlert('Đã xoá thí sinh thành công!')
   }
 
   const handleImportExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
