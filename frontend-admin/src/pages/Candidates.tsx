@@ -22,9 +22,16 @@ export default function CandidatesPage() {
     if (!payload.student_id) delete payload.student_id
     if (!payload.class_name) delete payload.class_name
     if (!payload.faculty) delete payload.faculty
-    await createCandidate(payload)
-    setForm({ cccd: '', full_name: '', student_id: '', class_name: '', faculty: '' })
-    load()
+    try {
+      await createCandidate(payload)
+      setForm({ cccd: '', full_name: '', student_id: '', class_name: '', faculty: '' })
+      load()
+      await uiAlert('Đã thêm thí sinh thành công!')
+    } catch (err: any) {
+      const detail = err?.response?.data?.detail
+      const msg = Array.isArray(detail) ? detail.map((d: any) => d.msg).join(', ') : detail
+      await uiAlert(msg || 'Không thể thêm thí sinh (kiểm tra lại CCCD/Họ tên)')
+    }
   }
 
   const handleDelete = async (id: string) => {
