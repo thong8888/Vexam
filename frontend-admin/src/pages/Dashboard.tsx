@@ -15,12 +15,16 @@ export default function DashboardPage() {
   const [license, setLicense] = useState<any>(null)
 
   useEffect(() => {
-    Promise.all([
+    Promise.allSettled([
       listExams(),
       listCandidates(),
       listSessions(),
       getLicense(),
-    ]).then(([exams, candidates, sessions, lic]) => {
+    ]).then(([exRes, candRes, sessRes, licRes]) => {
+      const exams = exRes.status === 'fulfilled' ? exRes.value : { data: [] }
+      const candidates = candRes.status === 'fulfilled' ? candRes.value : { data: [] }
+      const sessions = sessRes.status === 'fulfilled' ? sessRes.value : { data: [] }
+      const lic = licRes.status === 'fulfilled' ? licRes.value : { data: null }
       const currentExams = exams.data.filter((e: any) => e.status !== 'closed').length
       const activeExams = exams.data.filter((e: any) => e.status === 'active').length
       const closedExams = exams.data.filter((e: any) => e.status === 'closed').length
