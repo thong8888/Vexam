@@ -29,8 +29,10 @@ export default function CandidatesPage() {
       await uiAlert('Đã thêm thí sinh thành công!')
     } catch (err: any) {
       const detail = err?.response?.data?.detail
-      const msg = Array.isArray(detail) ? detail.map((d: any) => d.msg).join(', ') : detail
-      await uiAlert(msg || 'Không thể thêm thí sinh (kiểm tra lại CCCD/Họ tên)')
+      const msg = Array.isArray(detail)
+        ? detail.map((d: any) => d?.msg || JSON.stringify(d)).join('\n')
+        : (detail || 'Dữ liệu không hợp lệ (CCCD phải từ 9–20 ký tự)')
+      await uiAlert(msg)
     }
   }
 
