@@ -20,24 +20,25 @@ export default function DashboardPage() {
       listCandidates(),
       listSessions(),
       getLicense(),
-    ]).then(([exRes, candRes, sessRes, licRes]) => {
-      const exams = exRes.status === 'fulfilled' ? exRes.value : { data: [] }
-      const candidates = candRes.status === 'fulfilled' ? candRes.value : { data: [] }
-      const sessions = sessRes.status === 'fulfilled' ? sessRes.value : { data: [] }
-      const lic = licRes.status === 'fulfilled' ? licRes.value : { data: null }
-      const currentExams = exams.data.filter((e: any) => e.status !== 'closed').length
-      const activeExams = exams.data.filter((e: any) => e.status === 'active').length
-      const closedExams = exams.data.filter((e: any) => e.status === 'closed').length
-      const active = sessions.data.filter((s: any) => s.status === 'active').length
+    ]).then(([examsRes, candidatesRes, sessionsRes, licRes]) => {
+      const examsData = examsRes.status === 'fulfilled' ? examsRes.value.data : []
+      const candidatesData = candidatesRes.status === 'fulfilled' ? candidatesRes.value.data : []
+      const sessionsData = sessionsRes.status === 'fulfilled' ? sessionsRes.value.data : []
+      const licData = licRes.status === 'fulfilled' ? licRes.value.data : null
+
+      const currentExams = examsData.filter((e: any) => e.status !== 'closed').length
+      const activeExams = examsData.filter((e: any) => e.status === 'active').length
+      const closedExams = examsData.filter((e: any) => e.status === 'closed').length
+      const active = sessionsData.filter((s: any) => s.status === 'active').length
       setStats({
         currentExams,
         activeExams,
         closedExams,
-        candidates: candidates.data.length,
+        candidates: candidatesData.length,
         activeSessions: active,
       })
-      setLicense(lic.data)
-    }).catch(() => {})
+      if (licData) setLicense(licData)
+    })
   }, [])
 
   return (

@@ -76,16 +76,17 @@ async def rate_limit_middleware(request: Request, call_next):
     if path == "/health" or path.startswith("/api/uploads") or path.startswith("/ws") or path in ("/api/exam/answers", "/api/exam/heartbeat"):
         return await call_next(request)
 
+    x_real_ip = request.headers.get("x-real-ip", "").strip()
     xff = request.headers.get("x-forwarded-for", "")
     client_ip = (
-        xff.split(",")[-1].strip()
-        if xff
-        else (request.client.host if request.client else "unknown")
+        x_real_ip
+        or (xff.split(",")[0].strip() if xff else "")
+        or (request.client.host if request.client else "unknown")
     )
     is_login = path.endswith("/auth/login")
     if path == "/api/health":
         return await call_next(request)
-    limit = 15 if is_login else 1200
+    limit = 15 if is_login else 600
     bucket = "login" if is_login else "api"
     key = f"rl:{bucket}:{client_ip}"
 
