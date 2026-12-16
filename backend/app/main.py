@@ -86,7 +86,7 @@ async def rate_limit_middleware(request: Request, call_next):
     is_login = path.endswith("/auth/login")
     if path == "/api/health":
         return await call_next(request)
-    limit = 15 if is_login else 600
+    limit = 15 if is_login else 5000
     bucket = "login" if is_login else "api"
     key = f"rl:{bucket}:{client_ip}"
 
