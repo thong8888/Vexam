@@ -41,6 +41,8 @@ export default function MonitorPage() {
   const [showScore, setShowScoreState] = useState(false)
   const [auditLogs, setAuditLogs] = useState<string[]>([])
   const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [refreshing, setRefreshing] = useState(false)
+  const [viewingSession, setViewingSession] = useState<any>(null)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   useEffect(() => {
@@ -72,7 +74,24 @@ export default function MonitorPage() {
   }, [selectedExamId])
 
   const loadSessions = () => {
-    listSessions(sittingId || undefined, selectedRoom || undefined).then((r) => setSessions(r.data)).catch(() => {})
+    return listSessions(sittingId || undefined, selectedRoom || undefined).then((r) => setSessions(r.data)).catch(() => {})
+  }
+
+  const handleRefresh = async () => {
+    setRefreshing(true)
+    try {
+      await Promise.allSettled([
+        loadSessions(),
+        selectedExamId ? listSittings(selectedExamId).then((r) => setSittings(r.data)) : Promise.resolve(),
+        listCandidates().then((r) => {
+          const map: Record<string, any> = {}
+          for (const c of r.data) map[c.id] = c
+          setCandidatesMap(map)
+        }),
+      ])
+    } finally {
+      setRefreshing(false)
+    }
   }
 
   useEffect(() => {
@@ -204,8 +223,13 @@ export default function MonitorPage() {
           >
             {showScore ? '👁️ Hiện điểm thí sinh: BẬT' : '🙈 Hiện điểm thí sinh: TẮT'}
           </button>
-          <button onClick={loadSessions} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-xs transition-colors">
-            ↻ Làm mới
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={refreshing}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-xs transition-colors disabled:opacity-50"
+          >
+            {refreshing ? 'Đang làm mới...' : '↻ Làm mới'}
           </button>
         </div>
       </div>
@@ -374,6 +398,7 @@ export default function MonitorPage() {
               <th className="text-left px-4 py-3">Rời tab</th>
               <th className="text-left px-4 py-3">Điểm</th>
               <th className="text-left px-4 py-3">Nộp bài</th>
+              <th className="text-left px-4 py-3">Bài làm</th>
               <th className="px-4 py-3 text-right">Xử lý vi phạm</th>
             </tr>
           </thead>
@@ -432,6 +457,19 @@ export default function MonitorPage() {
                   <td className="px-4 py-3">{s.score ?? '-'}</td>
                   <td className="px-4 py-3 text-xs text-gray-500">
                     {s.submit_at ? new Date(s.submit_at).toLocaleTimeString('vi-VN') : '-'}
+                  </td>
+                  <td className="px-4 py-3">
+                    {s.answers && Object.keys(s.answers).length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => setViewingSession({ ...s, displayName })}
+                        className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-xs font-medium transition-colors"
+                      >
+                        Xem bài làm ({Object.keys(s.answers).length})
+                      </button>
+                    ) : (
+                      <span className="text-xs text-slate-400">Chưa có</span>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-right space-x-2">
                     {s.sitting_status !== 'ended' && s.status === 'waiting' && (
@@ -493,6 +531,37 @@ export default function MonitorPage() {
           </tbody>
         </table>
       </div>
+      {viewingSession && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Bài làm của {viewingSession.displayName}</h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Điểm hiện tại: <strong className="text-slate-800">{viewingSession.score ?? '-'}</strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewingSession(null)}
+                className="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700"
+              >
+                Đóng
+              </button>
+            </div>
+            <div className="p-6 overflow-y-auto space-y-4">
+              {Object.entries(viewingSession.answers || {}).map(([qId, ans], idx) => (
+                <div key={qId} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                  <div className="text-xs font-semibold text-indigo-700">Câu {idx + 1}</div>
+                  <div className="text-sm text-slate-800 whitespace-pre-wrap break-words">
+                    {Array.isArray(ans) ? ans.join(', ') : String(ans || '')}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
