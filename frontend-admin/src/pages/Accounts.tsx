@@ -56,66 +56,69 @@ export default function AccountsPage() {
   }
 
   return (
-    <div className="p-8 max-w-5xl mx-auto">
-      <h1 className="text-2xl font-bold mb-6">👤 Quản lý tài khoản</h1>
+    <div className="p-6 lg:p-8 max-w-6xl mx-auto space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Quản lý Tài khoản</h1>
+        <p className="text-sm text-slate-500 mt-0.5">Cấp tài khoản, phân quyền Hội đồng thi và Giám thị phòng</p>
+      </div>
 
-      <form onSubmit={handleCreate} className="bg-white p-5 rounded-lg shadow mb-6 grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+      <form onSubmit={handleCreate} className="bg-white border border-slate-200/80 p-5 rounded-2xl shadow-xs grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
         <div>
-          <label className="block text-xs font-medium text-gray-600 mb-1">Tên đăng nhập</label>
+          <label className="block text-xs font-medium text-slate-600 mb-1.5">Tên đăng nhập *</label>
           <input
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             required
-            className="w-full border rounded px-3 py-2 text-sm"
+            className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
             placeholder="vd: giamthi11"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-gray-600 mb-1">Mật khẩu</label>
+          <label className="block text-xs font-medium text-slate-600 mb-1.5">Mật khẩu *</label>
           <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            className="w-full border rounded px-3 py-2 text-sm"
+            className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
             placeholder="••••••"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-gray-600 mb-1">Họ và tên</label>
+          <label className="block text-xs font-medium text-slate-600 mb-1.5">Họ và tên</label>
           <input
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="w-full border rounded px-3 py-2 text-sm"
+            className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
             placeholder="Nguyễn Văn A"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-gray-600 mb-1">Vai trò</label>
+          <label className="block text-xs font-medium text-slate-600 mb-1.5">Vai trò</label>
           <select
             value={role}
             onChange={(e) => setRole(e.target.value)}
-            className="w-full border rounded px-3 py-2 text-sm bg-white"
+            className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
           >
             <option value="room_proctor">Giám thị phòng</option>
             <option value="proctor">Hội đồng thi</option>
             <option value="admin">Quản trị viên</option>
           </select>
         </div>
-        <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 font-medium">
+        <button type="submit" className="bg-indigo-600 text-white px-4 py-2.5 rounded-xl text-sm hover:bg-indigo-700 font-medium shadow-sm shadow-indigo-600/20 transition-colors">
           + Cấp tài khoản
         </button>
       </form>
 
       {msg && (
-        <div className={`mb-4 px-4 py-3 rounded text-sm font-medium ${msg.startsWith('✅') ? 'bg-green-50 text-green-800 border border-green-200' : 'bg-red-50 text-red-800 border border-red-200'}`}>
+        <div className={`px-4 py-3 rounded-2xl text-sm font-medium ${msg.startsWith('✅') ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}`}>
           {msg}
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow overflow-x-auto">
+      <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 border-b">
+          <thead className="bg-slate-50/80 border-b border-slate-200/80 text-xs font-semibold text-slate-500 uppercase tracking-wider">
             <tr>
               <th className="text-left px-4 py-3">Tên đăng nhập</th>
               <th className="text-left px-4 py-3">Họ tên</th>
