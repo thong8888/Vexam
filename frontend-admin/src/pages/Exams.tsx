@@ -8,15 +8,15 @@ import {
 } from '../api/exams'
 
 const EXAM_STATUS_LABEL: Record<string, { text: string; cls: string }> = {
-  draft: { text: 'Nháp', cls: 'bg-yellow-100 text-yellow-800' },
-  active: { text: 'Đang diễn ra', cls: 'bg-green-100 text-green-800' },
-  closed: { text: 'Đã kết thúc', cls: 'bg-gray-200 text-gray-700' },
+  draft: { text: 'Nháp', cls: 'bg-amber-50 text-amber-700 border border-amber-200/80' },
+  active: { text: 'Đang diễn ra', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200/80' },
+  closed: { text: 'Đã kết thúc', cls: 'bg-slate-100 text-slate-600 border border-slate-200/80' },
 }
 
 const SITTING_STATUS_LABEL: Record<string, { text: string; cls: string }> = {
-  pending: { text: 'Chờ bắt đầu', cls: 'bg-yellow-100 text-yellow-800' },
-  running: { text: 'Đang thi', cls: 'bg-green-100 text-green-800' },
-  ended: { text: 'Đã kết thúc', cls: 'bg-gray-200 text-gray-700' },
+  pending: { text: 'Chờ bắt đầu', cls: 'bg-amber-50 text-amber-700 border border-amber-200/80' },
+  running: { text: 'Đang thi', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200/80' },
+  ended: { text: 'Đã kết thúc', cls: 'bg-slate-100 text-slate-600 border border-slate-200/80' },
 }
 
 export default function ExamsPage() {
@@ -91,72 +91,87 @@ export default function ExamsPage() {
   )
 
   return (
-    <div className="p-8">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">Quản lý Kỳ thi</h1>
-        <div className="flex gap-2 bg-gray-100 p-1 rounded-lg">
+    <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Quản lý Kỳ thi</h1>
+          <p className="text-sm text-slate-500 mt-0.5">Tạo kỳ thi, quản lý ca thi và theo dõi lịch sử</p>
+        </div>
+        <div className="flex gap-1.5 bg-slate-200/70 p-1 rounded-xl self-start">
           <button
             onClick={() => setTab('current')}
-            className={`px-4 py-1.5 rounded-md text-sm font-medium transition ${
-              tab === 'current' ? 'bg-white shadow text-blue-700' : 'text-gray-600 hover:text-gray-900'
+            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition ${
+              tab === 'current' ? 'bg-white shadow-xs text-indigo-700' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Kỳ thi hiện tại ({exams.filter((e) => e.status !== 'closed').length})
           </button>
           <button
             onClick={() => setTab('history')}
-            className={`px-4 py-1.5 rounded-md text-sm font-medium transition ${
-              tab === 'history' ? 'bg-white shadow text-blue-700' : 'text-gray-600 hover:text-gray-900'
+            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition ${
+              tab === 'history' ? 'bg-white shadow-xs text-indigo-700' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            📜 Lịch sử kỳ thi ({exams.filter((e) => e.status === 'closed').length})
+            Lịch sử kỳ thi ({exams.filter((e) => e.status === 'closed').length})
           </button>
         </div>
       </div>
 
       {tab === 'current' && (
-        <form onSubmit={handleCreate} className="mb-6 flex gap-3">
-          <input
-            value={name} onChange={(e) => setName(e.target.value)}
-            placeholder="Tên kỳ thi (VD: Kỳ thi Sát hạch 2026)" required
-            className="border rounded px-3 py-2 flex-1"
-          />
-          <input
-            value={desc} onChange={(e) => setDesc(e.target.value)}
-            placeholder="Mô tả (tuỳ chọn)"
-            className="border rounded px-3 py-2 flex-1"
-          />
-          <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 font-medium">
+        <form onSubmit={handleCreate} className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row gap-4 sm:items-end">
+          <div className="flex-1">
+            <label className="block text-xs font-medium text-slate-600 mb-1.5">Tên kỳ thi *</label>
+            <input
+              value={name} onChange={(e) => setName(e.target.value)}
+              placeholder="VD: Kỳ thi Sát hạch 2026" required
+              className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+            />
+          </div>
+          <div className="flex-1">
+            <label className="block text-xs font-medium text-slate-600 mb-1.5">Mô tả (tuỳ chọn)</label>
+            <input
+              value={desc} onChange={(e) => setDesc(e.target.value)}
+              placeholder="Ghi chú ngắn cho kỳ thi"
+              className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+            />
+          </div>
+          <button type="submit" className="bg-indigo-600 text-white px-5 py-2.5 rounded-xl hover:bg-indigo-700 text-sm font-medium shadow-sm shadow-indigo-600/20 transition-colors shrink-0">
             + Tạo kỳ thi
           </button>
         </form>
       )}
 
-      {loading ? <p>Đang tải...</p> : (
+      {loading ? (
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-20 bg-white border border-slate-200/80 rounded-2xl animate-pulse" />
+          ))}
+        </div>
+      ) : (
         <div className="space-y-4">
           {filteredExams.map((exam) => {
-            const st = EXAM_STATUS_LABEL[exam.status] || { text: exam.status, cls: 'bg-gray-100' }
+            const st = EXAM_STATUS_LABEL[exam.status] || { text: exam.status, cls: 'bg-slate-100 text-slate-700' }
             const isExpanded = expandedExamId === exam.id
             const examSittings = sittings[exam.id] || []
 
             return (
-              <div key={exam.id} className="bg-white rounded-lg shadow overflow-hidden border">
-                <div className="flex items-center justify-between px-5 py-4 hover:bg-gray-50">
-                  <div className="flex items-center gap-4">
+              <div key={exam.id} className="bg-white rounded-2xl shadow-xs overflow-hidden border border-slate-200/80">
+                <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-slate-50/70 transition-colors">
+                  <div className="flex items-center gap-4 min-w-0">
                     <button
                       onClick={() => toggleExpand(exam.id)}
-                      className="text-gray-500 hover:text-blue-600 font-mono text-sm px-2 py-1 rounded border"
+                      className="text-slate-600 hover:text-indigo-600 hover:border-indigo-200 text-xs font-medium px-3 py-1.5 rounded-xl border border-slate-200 bg-white transition-colors shrink-0"
                     >
                       {isExpanded ? '▼ Thu gọn' : '▶ Ca thi'}
                     </button>
-                    <div>
-                      <div className="font-semibold text-base">{exam.name}</div>
-                      {exam.description && <div className="text-xs text-gray-500">{exam.description}</div>}
+                    <div className="min-w-0">
+                      <div className="font-semibold text-base text-slate-900 truncate">{exam.name}</div>
+                      {exam.description && <div className="text-xs text-slate-500 truncate">{exam.description}</div>}
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <span className={`px-2.5 py-1 rounded text-xs font-medium ${st.cls}`}>{st.text}</span>
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${st.cls}`}>{st.text}</span>
                     <span className="text-xs text-gray-400">
                       {new Date(exam.created_at).toLocaleDateString('vi-VN')}
                     </span>
