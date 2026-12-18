@@ -17,12 +17,12 @@ const STATUS_LABELS: Record<string, string> = {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  waiting: 'bg-yellow-100 text-yellow-700',
-  admitted: 'bg-blue-100 text-blue-700',
-  active: 'bg-green-100 text-green-700',
-  paused: 'bg-orange-100 text-orange-700',
-  submitted: 'bg-gray-100 text-gray-600',
-  expelled: 'bg-red-100 text-red-700',
+  waiting: 'bg-amber-50 text-amber-700 border border-amber-200/80',
+  admitted: 'bg-sky-50 text-sky-700 border border-sky-200/80',
+  active: 'bg-emerald-50 text-emerald-700 border border-emerald-200/80',
+  paused: 'bg-orange-50 text-orange-700 border border-orange-200/80',
+  submitted: 'bg-slate-100 text-slate-600 border border-slate-200/80',
+  expelled: 'bg-rose-50 text-rose-700 border border-rose-200/80',
 }
 
 export default function MonitorPage() {
@@ -204,17 +204,19 @@ export default function MonitorPage() {
           >
             {showScore ? '👁️ Hiện điểm thí sinh: BẬT' : '🙈 Hiện điểm thí sinh: TẮT'}
           </button>
-          <button onClick={loadSessions} className="text-sm text-blue-600 hover:underline">↻ Làm mới</button>
+          <button onClick={loadSessions} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-xs transition-colors">
+            ↻ Làm mới
+          </button>
         </div>
       </div>
 
-      <div className="mb-6 bg-white p-4 rounded-lg shadow flex flex-wrap items-center gap-4">
+      <div className="mb-6 bg-white border border-slate-200/80 p-5 rounded-2xl shadow-xs flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-2">
-          <label className="text-sm font-medium text-gray-700">Kỳ thi:</label>
+          <label className="text-xs font-medium text-slate-600">Kỳ thi:</label>
           <select
             value={selectedExamId}
             onChange={(e) => { setSelectedExamId(e.target.value); setSittingId('') }}
-            className="border rounded px-3 py-2 text-sm bg-white min-w-[200px]"
+            className="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white min-w-[200px] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
           >
             <option value="">-- Chọn kỳ thi --</option>
             {exams.map((ex) => (
@@ -224,11 +226,11 @@ export default function MonitorPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="text-sm font-medium text-gray-700">Ca thi:</label>
+          <label className="text-xs font-medium text-slate-600">Ca thi:</label>
           <select
             value={sittingId}
             onChange={(e) => setSittingId(e.target.value)}
-            className="border rounded px-3 py-2 text-sm bg-white min-w-[200px]"
+            className="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white min-w-[200px] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
           >
             <option value="">-- Tất cả ca thi --</option>
             {sittings.map((s) => (
@@ -238,11 +240,11 @@ export default function MonitorPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="text-sm font-medium text-gray-700">Phòng:</label>
+          <label className="text-xs font-medium text-slate-600">Phòng:</label>
           <select
             value={selectedRoom}
             onChange={(e) => setSelectedRoom(e.target.value)}
-            className="border rounded px-3 py-2 text-sm bg-white min-w-[160px]"
+            className="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white min-w-[160px] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
           >
             <option value="">-- Tất cả phòng --</option>
             {rooms.map((r) => (
