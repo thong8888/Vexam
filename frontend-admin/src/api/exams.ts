@@ -21,6 +21,7 @@ export const uploadQuestionImage = (file: File) => {
   form.append('file', file)
   return client.post('/admin/exams/questions/upload-image', form, {
     headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 120000,
   })
 }
 export const importQuestionPackage = (file: File) => {
