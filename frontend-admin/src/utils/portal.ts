@@ -6,6 +6,7 @@ export interface PortalConfig {
   title: string
   shortTitle: string
   roleLabel: string
+  allowedRoles: string[]
 }
 
 export const PORTALS: Record<PortalKey, PortalConfig> = {
@@ -15,6 +16,7 @@ export const PORTALS: Record<PortalKey, PortalConfig> = {
     title: 'Quản trị hệ thống',
     shortTitle: 'vExam Admin',
     roleLabel: 'Quản trị viên',
+    allowedRoles: ['super_admin', 'admin'],
   },
   hoidong: {
     key: 'hoidong',
@@ -22,6 +24,7 @@ export const PORTALS: Record<PortalKey, PortalConfig> = {
     title: 'Hội đồng thi',
     shortTitle: 'vExam Hội đồng',
     roleLabel: 'Hội đồng thi',
+    allowedRoles: ['proctor'],
   },
   giamthi: {
     key: 'giamthi',
@@ -29,6 +32,7 @@ export const PORTALS: Record<PortalKey, PortalConfig> = {
     title: 'Giám thị phòng thi',
     shortTitle: 'vExam Giám thị',
     roleLabel: 'Giám thị',
+    allowedRoles: ['room_proctor'],
   },
 }
 

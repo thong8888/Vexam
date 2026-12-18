@@ -20,6 +20,10 @@ export default function LoginPage() {
     setError('')
     try {
       const res = await login(username, password)
+      if (!portal.allowedRoles.includes(res.data.role)) {
+        setError(`Tài khoản này không có quyền đăng nhập vào cổng ${portal.shortTitle}.`)
+        return
+      }
       setAuth(res.data.access_token, res.data.role, res.data.username)
       navigate(portal.basePath)
     } catch (err: any) {
