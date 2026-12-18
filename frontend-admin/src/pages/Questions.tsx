@@ -320,39 +320,42 @@ export default function QuestionsPage() {
   const totalPoints = questions.reduce((s, q) => s + (q.points || 1), 0)
 
   return (
-    <div className="p-8 max-w-5xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">📝 Nạp đề thi</h1>
+    <div className="p-6 lg:p-8 max-w-6xl mx-auto space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Nạp đề thi</h1>
+          <p className="text-sm text-slate-500 mt-0.5">Nhập câu hỏi từ Excel, QTI/Aiken/GIFT hoặc văn bản và lưu vào ca thi</p>
+        </div>
         <div className="flex gap-2 flex-wrap">
           {/* Excel import */}
           <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.ods" className="hidden" onChange={handleExcelFile} />
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="bg-green-600 text-white px-4 py-2 rounded text-sm hover:bg-green-700 font-medium"
+            className="bg-emerald-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-emerald-700 font-medium shadow-xs transition-colors"
           >
-            📊 Import từ Excel
+            Import Excel
           </button>
           {/* International format import (QTI / Aiken / GIFT) */}
           <input ref={pkgInputRef} type="file" accept=".xml,.zip,.txt,.gift,.aiken" className="hidden" onChange={handlePackageFile} />
           <button
             onClick={() => pkgInputRef.current?.click()}
-            className="bg-teal-600 text-white px-4 py-2 rounded text-sm hover:bg-teal-700 font-medium"
+            className="bg-teal-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-teal-700 font-medium shadow-xs transition-colors"
           >
-            🌐 Import QTI / Aiken / GIFT
+            Import QTI / Aiken / GIFT
           </button>
           {/* Text import */}
           <button
             onClick={() => setShowTextImport(!showTextImport)}
-            className="bg-purple-600 text-white px-4 py-2 rounded text-sm hover:bg-purple-700"
+            className="bg-violet-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-violet-700 font-medium shadow-xs transition-colors"
           >
-            📋 Import từ văn bản
+            Import văn bản
           </button>
           <button
             onClick={handleSave}
             disabled={saving || !sittingId}
-            className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 disabled:opacity-50 font-medium"
+            className="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-indigo-700 disabled:opacity-50 font-medium shadow-sm shadow-indigo-600/20 transition-colors"
           >
-            {saving ? 'Đang lưu...' : '💾 Lưu đề thi'}
+            {saving ? 'Đang lưu...' : 'Lưu đề thi'}
           </button>
         </div>
       </div>

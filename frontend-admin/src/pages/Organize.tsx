@@ -133,19 +133,24 @@ export default function OrganizePage() {
     : sessions
 
   return (
-    <div className="p-8">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Tổ chức thi</h1>
-        <button onClick={loadSessions} className="text-sm text-blue-600 hover:underline">↻ Làm mới</button>
+    <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Tổ chức thi</h1>
+          <p className="text-sm text-slate-500 mt-0.5">Phân bổ thí sinh vào ca thi và điều khiển bắt đầu / kết thúc ca thi</p>
+        </div>
+        <button onClick={loadSessions} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-xs transition-colors self-start">
+          ↻ Làm mới
+        </button>
       </div>
 
-      <div className="mb-6 bg-white p-4 rounded-lg shadow flex flex-wrap items-center gap-3">
+      <div className="bg-white border border-slate-200/80 p-5 rounded-2xl shadow-xs flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-2">
-          <label className="text-sm font-medium text-gray-700">Kỳ thi:</label>
+          <label className="text-xs font-medium text-slate-600">Kỳ thi:</label>
           <select
             value={selectedExamId}
             onChange={(e) => { setSelectedExamId(e.target.value); setSittingId('') }}
-            className="border rounded px-3 py-2 text-sm bg-white min-w-[200px]"
+            className="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white min-w-[200px] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
           >
             <option value="">-- Chọn kỳ thi --</option>
             {exams.map((ex) => (
@@ -155,7 +160,7 @@ export default function OrganizePage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="text-sm font-medium text-gray-700">Ca thi:</label>
+          <label className="text-xs font-medium text-slate-600">Ca thi:</label>
           <select
             value={sittingId}
             onChange={(e) => setSittingId(e.target.value)}
