@@ -493,10 +493,10 @@ D. 6
                     <option value="essay">Tự luận (Lý thuyết)</option>
                   </select>
                   <label className="cursor-pointer text-xs bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-2.5 py-1 rounded border border-indigo-200">
-                    📷 {q.image_url ? 'Đổi ảnh' : 'Thêm ảnh'}
+                    📷 {q.image_url ? 'Đổi ảnh / video' : 'Thêm ảnh / video'}
                     <input
                       type="file"
-                      accept="image/*"
+                      accept="image/*,video/mp4,video/webm,video/quicktime"
                       className="hidden"
                       onChange={(e) => {
                         const f = e.target.files?.[0]
@@ -532,7 +532,11 @@ D. 6
 
               {q.image_url && (
                 <div className="mb-3">
-                  <img src={q.image_url} alt={`Ảnh câu ${qIdx + 1}`} className="max-h-48 rounded border object-contain" />
+                  {/\.(mp4|webm|mov)(\?.*)?$/i.test(q.image_url) ? (
+                    <video src={q.image_url} controls className="max-h-56 rounded border bg-black" />
+                  ) : (
+                    <img src={q.image_url} alt={`Ảnh câu ${qIdx + 1}`} className="max-h-48 rounded border object-contain" />
+                  )}
                 </div>
               )}
 
@@ -595,7 +599,11 @@ D. 6
               </div>
               {q.image_url && (
                 <div className="mb-3">
-                  <img src={q.image_url} alt={`Ảnh câu ${idx + 1}`} className="max-h-60 rounded border object-contain" />
+                  {/\.(mp4|webm|mov)(\?.*)?$/i.test(q.image_url) ? (
+                    <video src={q.image_url} controls className="max-h-64 rounded border bg-black" />
+                  ) : (
+                    <img src={q.image_url} alt={`Ảnh câu ${idx + 1}`} className="max-h-60 rounded border object-contain" />
+                  )}
                 </div>
               )}
               {(q.type || 'mcq') === 'essay' ? (
