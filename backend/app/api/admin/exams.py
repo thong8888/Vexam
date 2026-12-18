@@ -200,21 +200,23 @@ async def upload_question_image(
     file: UploadFile = File(...),
     _: Annotated[dict, Depends(PROCTOR_UP)] = None,
 ):
-    """Upload an image for a question and return its public URL."""
+    """Upload an image, GIF, or video for a question and return its public URL."""
     ext = os.path.splitext(file.filename or "")[1].lower()
-    if ext not in (".png", ".jpg", ".jpeg", ".gif", ".webp"):
-        raise HTTPException(status_code=400, detail="Chỉ hỗ trợ file ảnh (.png, .jpg, .jpeg, .gif, .webp)")
+    if ext not in (".png", ".jpg", ".jpeg", ".gif", ".webp", ".mp4", ".webm", ".mov"):
+        raise HTTPException(status_code=400, detail="Chỉ hỗ trợ ảnh/GIF (.png, .jpg, .gif, .webp) và video (.mp4, .webm, .mov)")
     content = await file.read()
-    if len(content) > 5 * 1024 * 1024:
-        raise HTTPException(status_code=400, detail="Ảnh không được vượt quá 5MB")
-    is_valid_image = (
+    if len(content) > 50 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="File không được vượt quá 50MB")
+    is_valid_media = (
         content.startswith(b"\x89PNG\r\n\x1a\n")
         or content.startswith(b"\xff\xd8\xff")
         or content.startswith((b"GIF87a", b"GIF89a"))
         or (len(content) >= 12 and content[:4] == b"RIFF" and content[8:12] == b"WEBP")
+        or (len(content) >= 12 and content[4:8] == b"ftyp")
+        or content.startswith(b"\x1a\x45\xdf\xa3")
     )
-    if not is_valid_image:
-        raise HTTPException(status_code=400, detail="Nội dung file không phải ảnh hợp lệ")
+    if not is_valid_media:
+        raise HTTPException(status_code=400, detail="Nội dung file không phải ảnh hoặc video hợp lệ")
     os.makedirs("/app/uploads/questions", exist_ok=True)
     filename = f"{uuid.uuid4().hex}{ext}"
     filepath = os.path.join("/app/uploads/questions", filename)
