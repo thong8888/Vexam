@@ -153,54 +153,97 @@ export default function App() {
 
   if (!token) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 px-4">
-        <div className="bg-white/95 backdrop-blur p-8 rounded-2xl shadow-2xl border border-white/20 w-full max-w-md">
-          <div className="flex justify-center mb-4">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-lg">
-              vE
+      <div className="min-h-screen relative overflow-hidden flex items-center justify-center bg-slate-950 px-4 py-8">
+        {/* Ambient background glow */}
+        <div className="pointer-events-none absolute -top-32 -left-32 w-96 h-96 rounded-full bg-indigo-600/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-blue-600/20 blur-3xl" />
+
+        <div className="relative z-10 w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 bg-slate-900/60 backdrop-blur-xl rounded-3xl border border-white/10 shadow-2xl overflow-hidden">
+          {/* Left branding & exam guide */}
+          <div className="hidden md:flex flex-col justify-between p-10 bg-gradient-to-br from-indigo-600/90 via-blue-700/90 to-slate-900 text-white">
+            <div>
+              <div className="inline-flex items-center gap-3 mb-8">
+                <div className="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center font-bold text-lg border border-white/20">
+                  vE
+                </div>
+                <div>
+                  <div className="text-xl font-bold tracking-tight">vExam</div>
+                  <div className="text-xs text-blue-100/80">Hệ thống thi trực tuyến</div>
+                </div>
+              </div>
+              <h2 className="text-2xl font-bold leading-snug mb-3">
+                Sẵn sàng cho kỳ thi của bạn
+              </h2>
+              <p className="text-sm text-blue-100/80 leading-relaxed">
+                Đăng nhập bằng số CCCD/Hộ chiếu và chọn đúng ca thi được phân công để vào phòng chờ.
+              </p>
+            </div>
+
+            <div className="space-y-3 text-xs text-blue-100/90 bg-white/10 rounded-2xl p-4 border border-white/10">
+              <div className="font-semibold text-white">Lưu ý khi làm bài:</div>
+              <ul className="space-y-1.5 list-disc list-inside">
+                <li>Không chuyển tab hoặc thoát khỏi màn hình thi.</li>
+                <li>Bài làm được tự động lưu liên tục theo thời gian thực.</li>
+                <li>Liên hệ giám thị phòng nếu cần hỗ trợ kỹ thuật.</li>
+              </ul>
             </div>
           </div>
-          <h1 className="text-2xl font-bold text-center text-slate-900 tracking-tight">vExam – Phòng thi</h1>
-          <p className="text-sm text-center text-slate-500 mt-1 mb-6">Đăng nhập bằng số CCCD để vào phòng thi</p>
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Số CCCD</label>
-              <input
-                value={cccd}
-                onChange={(e) => setCccd(e.target.value)}
-                required
-                className="w-full border border-slate-200 bg-slate-50 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
-                placeholder="Nhập số CCCD..."
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Chọn Ca thi</label>
-              <select
-                value={sittingId}
-                onChange={(e) => setSittingId(e.target.value)}
-                required
-                className="w-full border border-slate-200 bg-slate-50 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
-              >
-                <option value="">-- Chọn ca thi --</option>
-                {sittings.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.exam_name} — {s.name} ({s.status === 'running' ? 'Đang thi' : 'Chờ bắt đầu'})
-                  </option>
-                ))}
-              </select>
-            </div>
-            {error && (
-              <div className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-rose-700 text-sm">
-                {error}
+
+          {/* Right login form */}
+          <div className="bg-white p-8 sm:p-10 flex flex-col justify-center">
+            <div className="md:hidden flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white font-bold shadow">
+                vE
               </div>
-            )}
-            <button
-              type="submit"
-              className="w-full bg-blue-600 text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-blue-700 active:scale-[0.99] transition-all shadow-sm"
-            >
-              Vào phòng thi
-            </button>
-          </form>
+              <div>
+                <div className="text-lg font-bold text-slate-900">vExam – Phòng thi</div>
+                <div className="text-xs text-slate-500">Hệ thống thi trực tuyến</div>
+              </div>
+            </div>
+
+            <h1 className="hidden md:block text-2xl font-bold text-slate-900 tracking-tight">Đăng nhập phòng thi</h1>
+            <p className="text-sm text-slate-500 mt-1 mb-6">Nhập thông tin thí sinh để bắt đầu</p>
+
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Số CCCD / Hộ chiếu</label>
+                <input
+                  value={cccd}
+                  onChange={(e) => setCccd(e.target.value)}
+                  required
+                  className="w-full border border-slate-200 bg-slate-50 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                  placeholder="Nhập số CCCD..."
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Chọn Ca thi</label>
+                <select
+                  value={sittingId}
+                  onChange={(e) => setSittingId(e.target.value)}
+                  required
+                  className="w-full border border-slate-200 bg-slate-50 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                >
+                  <option value="">-- Chọn ca thi --</option>
+                  {sittings.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.exam_name} — {s.name} ({s.status === 'running' ? 'Đang thi' : 'Chờ bắt đầu'})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {error && (
+                <div className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-rose-700 text-sm">
+                  {error}
+                </div>
+              )}
+              <button
+                type="submit"
+                className="w-full bg-indigo-600 text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-indigo-700 active:scale-[0.99] transition-all shadow-sm shadow-indigo-600/20"
+              >
+                Vào phòng thi
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     )
