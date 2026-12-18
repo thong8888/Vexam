@@ -407,7 +407,11 @@ export default function App() {
                 </div>
                 {q.image_url && (
                 <div className="mb-4">
-                  <img src={q.image_url} alt={`Hình câu ${idx + 1}`} className="max-h-80 rounded border object-contain" />
+                  {/\.(mp4|webm|mov)(\?.*)?$/i.test(q.image_url) ? (
+                    <video src={q.image_url} controls className="max-h-80 rounded border bg-black" />
+                  ) : (
+                    <img src={q.image_url} alt={`Hình câu ${idx + 1}`} className="max-h-80 rounded border object-contain" />
+                  )}
                 </div>
               )}
               {q.type === 'essay' ? (
