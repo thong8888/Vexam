@@ -80,7 +80,11 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <h1 className="hidden md:block text-2xl font-bold text-slate-900 tracking-tight">Đăng nhập</h1>
+          <div className={`inline-flex items-center gap-2 self-start px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wider mb-3 ${portal.theme.pill}`}>
+            <span className="w-2 h-2 rounded-full bg-current" />
+            Cổng {portal.roleLabel}
+          </div>
+          <h1 className="hidden md:block text-2xl font-bold text-slate-900 tracking-tight">Đăng nhập {portal.roleLabel}</h1>
           <p className="text-sm text-slate-500 mt-1 mb-6">{portal.title}</p>
 
           <form onSubmit={handleSubmit} className="space-y-4">

@@ -15,6 +15,7 @@ export interface PortalConfig {
     button: string
     ring: string
     badge: string
+    pill: string
   }
 }
 
@@ -34,6 +35,7 @@ export const PORTALS: Record<PortalKey, PortalConfig> = {
       button: 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-600/20',
       ring: 'focus:ring-indigo-500/20 focus:border-indigo-500',
       badge: 'from-indigo-600 to-violet-600',
+      pill: 'bg-indigo-50 text-indigo-700 border-indigo-200',
     },
   },
   hoidong: {
@@ -51,6 +53,7 @@ export const PORTALS: Record<PortalKey, PortalConfig> = {
       button: 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20',
       ring: 'focus:ring-emerald-500/20 focus:border-emerald-500',
       badge: 'from-emerald-600 to-teal-600',
+      pill: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     },
   },
   giamthi: {
@@ -68,6 +71,7 @@ export const PORTALS: Record<PortalKey, PortalConfig> = {
       button: 'bg-amber-600 hover:bg-amber-700 shadow-amber-600/20',
       ring: 'focus:ring-amber-500/20 focus:border-amber-500',
       badge: 'from-amber-500 to-orange-600',
+      pill: 'bg-amber-50 text-amber-800 border-amber-200',
     },
   },
 }
