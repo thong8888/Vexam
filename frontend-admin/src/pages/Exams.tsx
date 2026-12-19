@@ -267,9 +267,20 @@ export default function ExamsPage() {
                           />
                         </div>
                         <div className="md:col-span-4">
-                          <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                            Giờ mở tự động <span className="font-normal text-slate-400">(bỏ trống = mở thủ công)</span>
-                          </label>
+                          <div className="flex items-center justify-between mb-1">
+                            <label className="block text-[11px] font-semibold text-slate-600">
+                              Giờ mở tự động <span className="font-normal text-slate-400">(bỏ trống = thủ công)</span>
+                            </label>
+                            {sitScheduledStart && (
+                              <button
+                                type="button"
+                                onClick={() => setSitScheduledStart('')}
+                                className="text-[11px] text-rose-500 hover:underline"
+                              >
+                                Xoá giờ
+                              </button>
+                            )}
+                          </div>
                           <input
                             type="datetime-local"
                             value={sitScheduledStart}
