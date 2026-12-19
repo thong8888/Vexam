@@ -278,65 +278,71 @@ export default function MonitorPage() {
         </div>
 
         {sittingId && (
-          <div className="w-full flex flex-wrap items-center gap-3 pt-3 border-t mt-1">
+          <div className="w-full flex flex-wrap items-center gap-2.5 pt-3 border-t border-slate-100 mt-1">
             {currentSitting?.status === 'running' && (
               <button
                 type="button"
                 onClick={handlePause}
-                className="bg-amber-500 text-white px-3.5 py-1.5 rounded text-sm hover:bg-amber-600 font-medium"
+                className="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-xs transition-all cursor-pointer"
               >
-                ⏸ Tạm dừng bài thi
+                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1" /><rect x="14" y="4" width="4" height="16" rx="1" /></svg>
+                Tạm dừng bài thi
               </button>
             )}
             {currentSitting?.status === 'paused' && (
               <button
                 type="button"
                 onClick={handleResume}
-                className="bg-green-600 text-white px-3.5 py-1.5 rounded text-sm hover:bg-green-700 font-medium"
+                className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-xs transition-all cursor-pointer"
               >
-                ▶ Tiếp tục bài thi
+                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8V4z" /></svg>
+                Tiếp tục bài thi
               </button>
             )}
             {currentSitting?.status === 'ended' ? (
-              <span className="px-3 py-1.5 rounded bg-gray-200 text-gray-700 text-sm font-medium">
-                ⏹ Ca thi đã kết thúc
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold">
+                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
+                Ca thi đã kết thúc
               </span>
             ) : (
               <>
-                <div className="flex items-center gap-1.5">
+                <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50/70 p-0.5 shadow-xs">
                   <input
                     type="number"
                     min={1}
                     max={180}
                     value={extendMinutes}
                     onChange={(e) => setExtendMinutes(parseInt(e.target.value, 10) || 5)}
-                    className="border rounded px-2 py-1.5 text-sm w-16 text-center"
+                    className="w-14 bg-transparent px-2 py-1.5 text-xs font-semibold text-slate-700 text-center focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleExtend}
-                    className="bg-indigo-600 text-white px-3.5 py-1.5 rounded text-sm hover:bg-indigo-700 font-medium"
+                    className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer"
                   >
-                    ⏱ Bù giờ (+phút)
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15 14" /></svg>
+                    Bù giờ (+phút)
                   </button>
                 </div>
                 <button
                   type="button"
                   onClick={handleStart}
-                  className="bg-green-600 text-white px-3.5 py-1.5 rounded text-sm hover:bg-green-700 font-medium"
+                  className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-xs transition-all cursor-pointer"
                 >
-                  ▶ Bắt đầu ca thi
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8V4z" /></svg>
+                  Bắt đầu ca thi
                 </button>
                 <button
                   type="button"
                   onClick={handleEndSitting}
-                  className="bg-red-600 text-white px-3.5 py-1.5 rounded text-sm hover:bg-red-700 font-medium"
+                  className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-xs transition-all cursor-pointer"
                 >
-                  ⏹ Kết thúc ca thi
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
+                  Kết thúc ca thi
                 </button>
               </>
             )}
-            {controlMsg && <span className="text-sm font-medium text-blue-700">{controlMsg}</span>}
+            {controlMsg && <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">{controlMsg}</span>}
           </div>
         )}
       </div>
@@ -351,26 +357,28 @@ export default function MonitorPage() {
       )}
 
       {selectedIds.length > 0 && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4 flex flex-wrap items-center gap-3">
-          <span className="text-sm font-medium text-blue-900">Đã chọn {selectedIds.length} thí sinh:</span>
+        <div className="bg-indigo-50/80 border border-indigo-200/80 rounded-2xl p-3 mb-4 flex flex-wrap items-center gap-2.5">
+          <span className="text-xs font-semibold text-indigo-900 px-1">Đã chọn {selectedIds.length} thí sinh:</span>
           <button
             type="button"
             onClick={handleBulkAdmit}
-            className="bg-emerald-600 text-white px-3 py-1.5 rounded text-xs font-semibold hover:bg-emerald-700"
+            className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-xs transition-all cursor-pointer"
           >
-            ✓ Duyệt vào phòng
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+            Duyệt vào phòng
           </button>
           <button
             type="button"
             onClick={handleBulkExpel}
-            className="bg-red-600 text-white px-3 py-1.5 rounded text-xs font-semibold hover:bg-red-700"
+            className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-xs transition-all cursor-pointer"
           >
-            🚫 Khóa bài / Cấm thi
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><line x1="4.93" y1="4.93" x2="19.07" y2="19.07" /></svg>
+            Khóa bài / Cấm thi
           </button>
           <button
             type="button"
             onClick={() => setSelectedIds([])}
-            className="text-xs text-gray-600 hover:underline ml-auto"
+            className="text-xs font-medium text-slate-600 hover:text-slate-900 px-2 py-1 rounded-lg hover:bg-white/60 transition-colors ml-auto cursor-pointer"
           >
             Bỏ chọn
           </button>
