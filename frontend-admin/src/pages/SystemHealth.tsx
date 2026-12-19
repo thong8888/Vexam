@@ -44,6 +44,15 @@ export default function SystemHealthPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [autoRefresh, setAutoRefresh] = useState(true)
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('vexam_system_theme') !== 'light')
+
+  const toggleTheme = () => {
+    setDarkMode((prev) => {
+      const next = !prev
+      localStorage.setItem('vexam_system_theme', next ? 'dark' : 'light')
+      return next
+    })
+  }
 
   const loadHealth = async () => {
     try {
@@ -83,43 +92,74 @@ export default function SystemHealthPage() {
   const ramBarColor = ramPct >= 85 ? 'bg-rose-500' : ramPct >= 70 ? 'bg-amber-400' : 'bg-cyan-400'
 
   return (
-    <div className="-m-6 p-6 min-h-screen bg-[#090d16] space-y-6">
+    <div className={`-m-6 p-6 min-h-screen space-y-6 transition-colors duration-300 ${darkMode ? 'bg-[#090d16]' : 'bg-slate-100'}`}>
       {/* Header */}
-      <div className="bg-slate-900/90 rounded-2xl border border-slate-800 p-6 shadow-lg flex flex-wrap items-center justify-between gap-4">
+      <div className={`rounded-2xl border p-6 shadow-sm flex flex-wrap items-center justify-between gap-4 transition-colors ${
+        darkMode ? 'bg-slate-900/90 border-slate-800 shadow-lg' : 'bg-white border-slate-200/80'
+      }`}>
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border ${
+              darkMode ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20' : 'bg-cyan-50 text-cyan-700 border-cyan-200'
+            }`}>
+              <span className={`w-2 h-2 rounded-full animate-pulse ${darkMode ? 'bg-cyan-400' : 'bg-cyan-600'}`} />
               Giám sát trực tiếp
             </span>
             {data && (
               <span
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border ${
                   allHealthy
-                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                    : 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+                    ? darkMode ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : darkMode ? 'bg-rose-500/10 text-rose-400 border-rose-500/20' : 'bg-rose-50 text-rose-700 border-rose-200'
                 }`}
               >
                 {allHealthy ? 'Tất cả dịch vụ ổn định' : 'Có dịch vụ gặp sự cố'}
               </span>
             )}
           </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">
+          <h1 className={`text-2xl font-bold tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>
             Trung tâm Giám sát Hệ thống
           </h1>
-          <p className="text-sm text-slate-400">
+          <p className={`text-sm ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
             Theo dõi hiệu năng Backend, PostgreSQL, Redis, tài nguyên máy chủ và nhật ký lỗi theo thời gian thực
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={darkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+            className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold border transition-all cursor-pointer ${
+              darkMode
+                ? 'bg-slate-800/80 text-amber-300 border-slate-700 hover:bg-slate-800'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+            }`}
+          >
+            {darkMode ? (
+              <>
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+                Sáng
+              </>
+            ) : (
+              <>
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+                Tối
+              </>
+            )}
+          </button>
           <button
             type="button"
             onClick={() => setAutoRefresh((v) => !v)}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-all cursor-pointer ${
               autoRefresh
-                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                : 'bg-slate-800/80 text-slate-300 border-slate-700 hover:text-white'
+                ? darkMode ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : darkMode ? 'bg-slate-800/80 text-slate-300 border-slate-700 hover:text-white' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
             }`}
           >
             <span className={`w-2 h-2 rounded-full ${autoRefresh ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}`} />
@@ -156,140 +196,164 @@ export default function SystemHealthPage() {
           {/* Telemetry Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Backend API */}
-            <div className="bg-slate-900/90 rounded-2xl border border-slate-800 p-5 shadow-md flex flex-col justify-between gap-4">
+            <div className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 transition-colors ${
+              darkMode ? 'bg-slate-900/90 border-slate-800 shadow-md' : 'bg-white border-slate-200/80 shadow-xs'
+            }`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-500/20 flex items-center justify-center">
+                  <div className={`w-9 h-9 rounded-xl border flex items-center justify-center ${
+                    darkMode ? 'bg-indigo-500/15 text-indigo-400 border-indigo-500/20' : 'bg-indigo-50 text-indigo-600 border-indigo-100'
+                  }`}>
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
                     </svg>
                   </div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-300">Backend API</span>
+                  <span className={`text-xs font-bold uppercase tracking-wider ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>Backend API</span>
                 </div>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold border ${
+                  darkMode ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                }`}>
                   ● Hoạt động
                 </span>
               </div>
               <div>
-                <div className="text-3xl font-bold font-mono tabular-nums text-white tracking-tight">
+                <div className={`text-3xl font-bold font-mono tabular-nums tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>
                   {formatUptime(data.uptime_seconds)}
                 </div>
-                <div className="text-xs text-slate-400 mt-1">Thời gian hoạt động liên tục</div>
+                <div className={`text-xs mt-1 ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>Thời gian hoạt động liên tục</div>
               </div>
-              <div className="text-sm text-slate-400 flex items-center justify-between pt-3 border-t border-slate-800/80">
-                <span>Yêu cầu: <strong className="font-mono text-slate-200">{data.requests.total}</strong></span>
-                <span>Lỗi 5xx: <strong className={`font-mono ${data.requests.errors > 0 ? 'text-rose-400' : 'text-emerald-400'}`}>{data.requests.errors}</strong></span>
+              <div className={`text-sm flex items-center justify-between pt-3 border-t ${darkMode ? 'text-slate-400 border-slate-800/80' : 'text-slate-500 border-slate-100'}`}>
+                <span>Yêu cầu: <strong className={`font-mono ${darkMode ? 'text-slate-200' : 'text-slate-800'}`}>{data.requests.total}</strong></span>
+                <span>Lỗi 5xx: <strong className={`font-mono ${data.requests.errors > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>{data.requests.errors}</strong></span>
               </div>
             </div>
 
             {/* PostgreSQL */}
-            <div className="bg-slate-900/90 rounded-2xl border border-slate-800 p-5 shadow-md flex flex-col justify-between gap-4">
+            <div className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 transition-colors ${
+              darkMode ? 'bg-slate-900/90 border-slate-800 shadow-md' : 'bg-white border-slate-200/80 shadow-xs'
+            }`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/20 flex items-center justify-center">
+                  <div className={`w-9 h-9 rounded-xl border flex items-center justify-center ${
+                    darkMode ? 'bg-sky-500/15 text-sky-400 border-sky-500/20' : 'bg-sky-50 text-sky-600 border-sky-100'
+                  }`}>
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                       <ellipse cx="12" cy="5" rx="9" ry="3" />
                       <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
                       <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
                     </svg>
                   </div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-300">PostgreSQL</span>
+                  <span className={`text-xs font-bold uppercase tracking-wider ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>PostgreSQL</span>
                 </div>
                 <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold border ${
                   data.postgres.status === 'ok'
-                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                    : 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+                    ? darkMode ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : darkMode ? 'bg-rose-500/10 text-rose-400 border-rose-500/20' : 'bg-rose-50 text-rose-700 border-rose-200'
                 }`}>
                   ● {data.postgres.status === 'ok' ? 'Ổn định' : 'Mất kết nối'}
                 </span>
               </div>
               <div>
-                <div className="text-3xl font-bold font-mono tabular-nums text-white tracking-tight">
-                  {data.postgres.latency_ms} <span className="text-base font-normal text-slate-400">ms</span>
+                <div className={`text-3xl font-bold font-mono tabular-nums tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>
+                  {data.postgres.latency_ms} <span className={`text-base font-normal ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>ms</span>
                 </div>
-                <div className="text-xs text-slate-400 mt-1">Độ trễ truy vấn dữ liệu</div>
+                <div className={`text-xs mt-1 ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>Độ trễ truy vấn dữ liệu</div>
               </div>
-              <div className="text-sm pt-3 border-t border-slate-800/80 truncate">
+              <div className={`text-sm pt-3 border-t truncate ${darkMode ? 'border-slate-800/80' : 'border-slate-100'}`}>
                 {data.postgres.error ? (
-                  <span className="text-rose-400">{data.postgres.error}</span>
+                  <span className="text-rose-500">{data.postgres.error}</span>
                 ) : (
-                  <span className="text-cyan-400 font-medium">Kết nối cơ sở dữ liệu tốt</span>
+                  <span className={`font-medium ${darkMode ? 'text-cyan-400' : 'text-cyan-700'}`}>Kết nối cơ sở dữ liệu tốt</span>
                 )}
               </div>
             </div>
 
             {/* Redis */}
-            <div className="bg-slate-900/90 rounded-2xl border border-slate-800 p-5 shadow-md flex flex-col justify-between gap-4">
+            <div className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 transition-colors ${
+              darkMode ? 'bg-slate-900/90 border-slate-800 shadow-md' : 'bg-white border-slate-200/80 shadow-xs'
+            }`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/20 flex items-center justify-center">
+                  <div className={`w-9 h-9 rounded-xl border flex items-center justify-center ${
+                    darkMode ? 'bg-amber-500/15 text-amber-400 border-amber-500/20' : 'bg-amber-50 text-amber-600 border-amber-100'
+                  }`}>
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                       <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                     </svg>
                   </div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-300">Redis Cache</span>
+                  <span className={`text-xs font-bold uppercase tracking-wider ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>Redis Cache</span>
                 </div>
                 <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold border ${
                   data.redis.status === 'ok'
-                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                    : 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+                    ? darkMode ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : darkMode ? 'bg-rose-500/10 text-rose-400 border-rose-500/20' : 'bg-rose-50 text-rose-700 border-rose-200'
                 }`}>
                   ● {data.redis.status === 'ok' ? 'Ổn định' : 'Mất kết nối'}
                 </span>
               </div>
               <div>
-                <div className="text-3xl font-bold font-mono tabular-nums text-white tracking-tight">
-                  {data.redis.latency_ms} <span className="text-base font-normal text-slate-400">ms</span>
+                <div className={`text-3xl font-bold font-mono tabular-nums tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>
+                  {data.redis.latency_ms} <span className={`text-base font-normal ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>ms</span>
                 </div>
-                <div className="text-xs text-slate-400 mt-1">Độ trễ phản hồi bộ nhớ đệm</div>
+                <div className={`text-xs mt-1 ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>Độ trễ phản hồi bộ nhớ đệm</div>
               </div>
-              <div className="text-sm text-slate-400 flex items-center justify-between pt-3 border-t border-slate-800/80">
-                <span>RAM: <strong className="font-mono text-slate-200">{data.redis.used_memory}</strong></span>
-                <span>Kết nối: <strong className="font-mono text-slate-200">{data.redis.connected_clients}</strong></span>
+              <div className={`text-sm flex items-center justify-between pt-3 border-t ${darkMode ? 'text-slate-400 border-slate-800/80' : 'text-slate-500 border-slate-100'}`}>
+                <span>RAM: <strong className={`font-mono ${darkMode ? 'text-slate-200' : 'text-slate-800'}`}>{data.redis.used_memory}</strong></span>
+                <span>Kết nối: <strong className={`font-mono ${darkMode ? 'text-slate-200' : 'text-slate-800'}`}>{data.redis.connected_clients}</strong></span>
               </div>
             </div>
 
             {/* Server Resources */}
-            <div className="bg-slate-900/90 rounded-2xl border border-slate-800 p-5 shadow-md flex flex-col justify-between gap-4">
+            <div className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 transition-colors ${
+              darkMode ? 'bg-slate-900/90 border-slate-800 shadow-md' : 'bg-white border-slate-200/80 shadow-xs'
+            }`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-violet-500/15 text-violet-400 border border-violet-500/20 flex items-center justify-center">
+                  <div className={`w-9 h-9 rounded-xl border flex items-center justify-center ${
+                    darkMode ? 'bg-violet-500/15 text-violet-400 border-violet-500/20' : 'bg-violet-50 text-violet-600 border-violet-100'
+                  }`}>
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                       <rect x="4" y="4" width="16" height="16" rx="2" />
                       <rect x="9" y="9" width="6" height="6" />
                       <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
                     </svg>
                   </div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-300">Máy chủ</span>
+                  <span className={`text-xs font-bold uppercase tracking-wider ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>Máy chủ</span>
                 </div>
-                <span className="text-xs font-semibold text-violet-300 bg-violet-500/15 border border-violet-500/20 px-2.5 py-0.5 rounded-md">
+                <span className={`text-xs font-semibold border px-2.5 py-0.5 rounded-md ${
+                  darkMode ? 'text-violet-300 bg-violet-500/15 border-violet-500/20' : 'text-violet-700 bg-violet-50 border-violet-200'
+                }`}>
                   {data.server.cpu.cores} nhân CPU
                 </span>
               </div>
               <div>
                 <div className="flex items-baseline justify-between">
-                  <span className="text-3xl font-bold font-mono tabular-nums text-white tracking-tight">{ramPct}%</span>
-                  <span className="text-xs font-mono text-slate-400">
+                  <span className={`text-3xl font-bold font-mono tabular-nums tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>{ramPct}%</span>
+                  <span className={`text-xs font-mono ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
                     {data.server.memory.used_mb} / {data.server.memory.total_mb} MB
                   </span>
                 </div>
-                <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-2.5">
+                <div className={`w-full h-2 rounded-full overflow-hidden mt-2.5 ${darkMode ? 'bg-slate-800' : 'bg-slate-100'}`}>
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${ramBarColor}`}
                     style={{ width: `${Math.min(100, Math.max(0, ramPct))}%` }}
                   />
                 </div>
               </div>
-              <div className="text-sm text-slate-400 flex items-center justify-between pt-3 border-t border-slate-800/80">
+              <div className={`text-sm flex items-center justify-between pt-3 border-t ${darkMode ? 'text-slate-400 border-slate-800/80' : 'text-slate-500 border-slate-100'}`}>
                 <span>Tải CPU (1p / 5p):</span>
-                <strong className="font-mono text-slate-200">{data.server.cpu.load_1m} / {data.server.cpu.load_5m}</strong>
+                <strong className={`font-mono ${darkMode ? 'text-slate-200' : 'text-slate-800'}`}>{data.server.cpu.load_1m} / {data.server.cpu.load_5m}</strong>
               </div>
             </div>
           </div>
 
           {/* Error Logs Console */}
-          <div className="bg-slate-900/90 rounded-2xl border border-slate-800 shadow-lg overflow-hidden">
-            <div className="px-6 py-4 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+          <div className={`rounded-2xl border shadow-sm overflow-hidden transition-colors ${
+            darkMode ? 'bg-slate-900/90 border-slate-800 shadow-lg' : 'bg-white border-slate-200/80'
+          }`}>
+            <div className={`px-6 py-4 border-b flex items-center justify-between ${
+              darkMode ? 'bg-slate-900 border-slate-800' : 'bg-slate-50/80 border-slate-200/80'
+            }`}>
               <div className="flex items-center gap-3.5">
                 <div className="flex items-center gap-1.5">
                   <span className="w-3 h-3 rounded-full bg-rose-500/80" />
@@ -297,10 +361,10 @@ export default function SystemHealthPage() {
                   <span className="w-3 h-3 rounded-full bg-emerald-500/80" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-slate-100">
+                  <h2 className={`text-sm font-bold ${darkMode ? 'text-slate-100' : 'text-slate-900'}`}>
                     Nhật ký lỗi hệ thống ({data.errors.length})
                   </h2>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className={`text-xs mt-0.5 ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
                     Lưu tối đa 200 lỗi HTTP 5xx hoặc ngoại lệ gần nhất của worker hiện tại
                   </p>
                 </div>
@@ -309,7 +373,11 @@ export default function SystemHealthPage() {
                 <button
                   type="button"
                   onClick={handleClearLogs}
-                  className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-rose-300 bg-rose-950/60 hover:bg-rose-900/80 border border-rose-800/80 transition-colors cursor-pointer"
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                    darkMode
+                      ? 'text-rose-300 bg-rose-950/60 hover:bg-rose-900/80 border-rose-800/80'
+                      : 'text-rose-700 bg-rose-50 hover:bg-rose-100 border-rose-200'
+                  }`}
                 >
                   Xóa nhật ký
                 </button>
@@ -318,18 +386,22 @@ export default function SystemHealthPage() {
 
             {data.errors.length === 0 ? (
               <div className="py-14 text-center space-y-2.5">
-                <div className="w-11 h-11 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center mx-auto">
+                <div className={`w-11 h-11 rounded-full border flex items-center justify-center mx-auto ${
+                  darkMode ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-emerald-50 text-emerald-600 border-emerald-200'
+                }`}>
                   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </div>
-                <div className="text-base font-semibold text-slate-200">Chưa ghi nhận lỗi nào</div>
-                <div className="text-sm text-slate-400">Mọi yêu cầu đến hệ thống đều đang được xử lý bình thường.</div>
+                <div className={`text-base font-semibold ${darkMode ? 'text-slate-200' : 'text-slate-800'}`}>Chưa ghi nhận lỗi nào</div>
+                <div className={`text-sm ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>Mọi yêu cầu đến hệ thống đều đang được xử lý bình thường.</div>
               </div>
             ) : (
               <div className="overflow-x-auto max-h-[420px] overflow-y-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-slate-950/60 border-b border-slate-800 text-xs text-slate-400 uppercase sticky top-0">
+                  <thead className={`border-b text-xs uppercase sticky top-0 ${
+                    darkMode ? 'bg-slate-950/60 border-slate-800 text-slate-400' : 'bg-slate-50 border-slate-200 text-slate-500'
+                  }`}>
                     <tr>
                       <th className="text-left px-5 py-3 whitespace-nowrap">Thời gian</th>
                       <th className="text-left px-5 py-3 whitespace-nowrap">Mã lỗi</th>
@@ -337,22 +409,24 @@ export default function SystemHealthPage() {
                       <th className="text-left px-5 py-3">Chi tiết lỗi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/70">
+                  <tbody className={`divide-y ${darkMode ? 'divide-slate-800/70' : 'divide-slate-100'}`}>
                     {data.errors.map((err, idx) => (
-                      <tr key={idx} className="hover:bg-slate-800/40 transition-colors">
-                        <td className="px-5 py-3 text-xs font-mono text-slate-400 whitespace-nowrap">
+                      <tr key={idx} className={`transition-colors ${darkMode ? 'hover:bg-slate-800/40' : 'hover:bg-slate-50'}`}>
+                        <td className={`px-5 py-3 text-xs font-mono whitespace-nowrap ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
                           {new Date(err.timestamp).toLocaleString('vi-VN')}
                         </td>
                         <td className="px-5 py-3 whitespace-nowrap">
-                          <span className="px-2.5 py-0.5 rounded text-xs font-mono font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">
+                          <span className={`px-2.5 py-0.5 rounded text-xs font-mono font-bold border ${
+                            darkMode ? 'bg-rose-500/20 text-rose-400 border-rose-500/30' : 'bg-rose-50 text-rose-700 border-rose-200'
+                          }`}>
                             {err.status_code}
                           </span>
                         </td>
-                        <td className="px-5 py-3 text-xs font-mono text-slate-200 whitespace-nowrap">
-                          <span className="font-bold text-cyan-400 mr-1.5">{err.method}</span>
+                        <td className={`px-5 py-3 text-xs font-mono whitespace-nowrap ${darkMode ? 'text-slate-200' : 'text-slate-800'}`}>
+                          <span className={`font-bold mr-1.5 ${darkMode ? 'text-cyan-400' : 'text-indigo-600'}`}>{err.method}</span>
                           {err.path}
                         </td>
-                        <td className="px-5 py-3 text-xs font-mono text-rose-300 break-all">
+                        <td className={`px-5 py-3 text-xs font-mono break-all ${darkMode ? 'text-rose-300' : 'text-rose-700'}`}>
                           {err.detail}
                         </td>
                       </tr>
