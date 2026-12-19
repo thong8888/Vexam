@@ -388,18 +388,18 @@ export default function MonitorPage() {
                   onChange={(e) => setSelectedIds(e.target.checked ? sessions.map((s) => s.id) : [])}
                 />
               </th>
-              <th className="text-left px-4 py-3">Phiên</th>
-              <th className="text-left px-4 py-3">Thí sinh</th>
-              <th className="text-left px-4 py-3">CCCD</th>
-              <th className="text-left px-4 py-3">Kỳ thi / Ca thi</th>
-              <th className="text-left px-4 py-3">Phòng</th>
-              <th className="text-left px-4 py-3">Ghế</th>
-              <th className="text-left px-4 py-3">Trạng thái</th>
-              <th className="text-left px-4 py-3">Rời tab</th>
-              <th className="text-left px-4 py-3">Điểm</th>
-              <th className="text-left px-4 py-3">Nộp bài</th>
-              <th className="text-left px-4 py-3">Bài làm</th>
-              <th className="px-4 py-3 text-right">Xử lý vi phạm</th>
+              <th className="text-left px-3 py-3 whitespace-nowrap">Phiên</th>
+              <th className="text-left px-3 py-3 whitespace-nowrap">Thí sinh</th>
+              <th className="text-left px-3 py-3 whitespace-nowrap">CCCD</th>
+              <th className="text-left px-3 py-3 whitespace-nowrap">Kỳ thi / Ca thi</th>
+              <th className="text-left px-3 py-3 whitespace-nowrap">Phòng</th>
+              <th className="text-left px-3 py-3 whitespace-nowrap">Ghế</th>
+              <th className="text-left px-3 py-3 whitespace-nowrap">Trạng thái</th>
+              <th className="text-left px-3 py-3 whitespace-nowrap">Rời tab</th>
+              <th className="text-left px-3 py-3 whitespace-nowrap">Điểm</th>
+              <th className="text-left px-3 py-3 whitespace-nowrap">Nộp bài</th>
+              <th className="text-left px-3 py-3 whitespace-nowrap">Bài làm</th>
+              <th className="px-3 py-3 text-right whitespace-nowrap">Xử lý vi phạm</th>
             </tr>
           </thead>
           <tbody>
@@ -432,16 +432,16 @@ export default function MonitorPage() {
                       {s.created_at ? ` · ${new Date(s.created_at).toLocaleDateString('vi-VN')}` : ''}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3">
                     {displayRoom ? (
-                      <span className="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded text-xs font-medium">
+                      <span className="inline-block whitespace-nowrap bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-md text-xs font-medium">
                         {displayRoom}
                       </span>
                     ) : '-'}
                   </td>
-                  <td className="px-4 py-3">{displaySeat}</td>
-                  <td className="px-4 py-3">
-                    <span className={`px-2 py-1 rounded text-xs ${STATUS_COLORS[s.status] || ''}`}>
+                  <td className="px-3 py-3 whitespace-nowrap">{displaySeat}</td>
+                  <td className="px-3 py-3">
+                    <span className={`inline-block whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium ${STATUS_COLORS[s.status] || ''}`}>
                       {STATUS_LABELS[s.status] || s.status}
                     </span>
                   </td>
@@ -458,7 +458,7 @@ export default function MonitorPage() {
                   <td className="px-4 py-3 text-xs text-gray-500">
                     {s.submit_at ? new Date(s.submit_at).toLocaleTimeString('vi-VN') : '-'}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3">
                     {['active', 'paused', 'submitted'].includes(s.status) ? (
                       <button
                         type="button"
@@ -470,74 +470,90 @@ export default function MonitorPage() {
                             await uiAlert('Không thể tải bài làm của thí sinh')
                           }
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50/80 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200/80 hover:border-indigo-600 text-xs font-semibold transition-all shadow-xs"
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-xl bg-indigo-50/80 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200/80 hover:border-indigo-600 text-xs font-semibold transition-all shadow-xs"
                       >
-                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                        <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                           <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                           <circle cx="12" cy="12" r="3" />
                         </svg>
                         Xem bài làm
                       </button>
                     ) : (
-                      <span className="text-xs text-slate-400">Chưa có</span>
+                      <span className="text-xs text-slate-400 whitespace-nowrap">Chưa có</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right space-x-2">
-                    {s.sitting_status !== 'ended' && s.status === 'waiting' && (
-                      <button
-                        onClick={() => admitCandidate(s.id).then(loadSessions)}
-                        className="bg-emerald-600 text-white px-2.5 py-1 rounded text-xs hover:bg-emerald-700 font-medium"
-                      >
-                        ✓ Duyệt
-                      </button>
-                    )}
-                    {s.status === 'submitted' && (
-                      <button
-                        onClick={async () => {
-                          const val = await uiPrompt(`Nhập tổng điểm cho ${displayName} (hiện tại: ${s.score ?? 0}):`, String(s.score ?? 0))
-                          if (!val) return
-                          const num = parseFloat(val)
-                          if (isNaN(num) || num < 0) return uiAlert('Điểm không hợp lệ')
-                          await gradeSession(s.id, num)
-                          loadSessions()
-                        }}
-                        className="bg-indigo-600 text-white px-2.5 py-1 rounded text-xs hover:bg-indigo-700 font-medium"
-                      >
-                        📝 Chấm điểm
-                      </button>
-                    )}
-                    {['admitted', 'active', 'paused', 'submitted'].includes(s.status) && (
-                      <button
-                        onClick={() => handleDeduct(s.id, displayName)}
-                        className="bg-amber-500 text-white px-2.5 py-1 rounded text-xs hover:bg-amber-600 font-medium"
-                      >
-                        − Trừ điểm
-                      </button>
-                    )}
-                    {s.sitting_status !== 'ended' && ['admitted', 'active', 'paused'].includes(s.status) && (
-                      <button
-                        onClick={() => handleExpel(s.id, displayName)}
-                        className="bg-red-600 text-white px-2.5 py-1 rounded text-xs hover:bg-red-700 font-medium"
-                      >
-                        🚫 Khoá bài / Cấm thi
-                      </button>
-                    )}
-                    {s.penalty_points > 0 && (
-                      <span className="inline-block text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-medium">
-                        −{s.penalty_points}đ ({s.penalty_reason || 'Vi phạm nhẹ'})
-                      </span>
-                    )}
-                    {s.status === 'expelled' && (
-                      <div className="text-xs text-red-600 font-semibold">
-                        Đã cấm thi{s.expel_reason ? `: ${s.expel_reason}` : ''}
+                  <td className="px-3 py-3 text-right">
+                    <div className="flex flex-col items-end gap-1.5">
+                      <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
+                        {s.sitting_status !== 'ended' && s.status === 'waiting' && (
+                          <button
+                            onClick={() => admitCandidate(s.id).then(loadSessions)}
+                            className="bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg text-xs hover:bg-emerald-700 font-medium transition-colors"
+                          >
+                            ✓ Duyệt
+                          </button>
+                        )}
+                        {s.status === 'submitted' && (
+                          <button
+                            onClick={async () => {
+                              const val = await uiPrompt(`Nhập tổng điểm cho ${displayName} (hiện tại: ${s.score ?? 0}):`, String(s.score ?? 0))
+                              if (!val) return
+                              const num = parseFloat(val)
+                              if (isNaN(num) || num < 0) return uiAlert('Điểm không hợp lệ')
+                              await gradeSession(s.id, num)
+                              loadSessions()
+                            }}
+                            className="bg-indigo-600 text-white px-2.5 py-1.5 rounded-lg text-xs hover:bg-indigo-700 font-medium transition-colors"
+                          >
+                            📝 Chấm điểm
+                          </button>
+                        )}
+                        {['admitted', 'active', 'paused', 'submitted'].includes(s.status) && (
+                          <button
+                            onClick={() => handleDeduct(s.id, displayName)}
+                            className="bg-amber-500 text-white px-2.5 py-1.5 rounded-lg text-xs hover:bg-amber-600 font-medium transition-colors"
+                          >
+                            − Trừ điểm
+                          </button>
+                        )}
+                        {s.sitting_status !== 'ended' && ['admitted', 'active', 'paused'].includes(s.status) && (
+                          <button
+                            onClick={() => handleExpel(s.id, displayName)}
+                            className="bg-red-600 text-white px-2.5 py-1.5 rounded-lg text-xs hover:bg-red-700 font-medium transition-colors"
+                          >
+                            🚫 Khoá bài / Cấm thi
+                          </button>
+                        )}
                       </div>
-                    )}
+                      {(s.penalty_points > 0 || s.status === 'expelled') && (
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                          {s.penalty_points > 0 && (
+                            <span
+                              title={`Đã trừ ${s.penalty_points} điểm: ${s.penalty_reason || 'Vi phạm nhẹ'}`}
+                              className="inline-flex items-center gap-1 max-w-[220px] truncate text-[11px] bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full font-medium"
+                            >
+                              <span className="font-semibold shrink-0">−{s.penalty_points}đ</span>
+                              <span className="truncate text-amber-700">{s.penalty_reason || 'Vi phạm nhẹ'}</span>
+                            </span>
+                          )}
+                          {s.status === 'expelled' && (
+                            <span
+                              title={`Đã cấm thi${s.expel_reason ? `: ${s.expel_reason}` : ''}`}
+                              className="inline-flex items-center gap-1 max-w-[220px] truncate text-[11px] bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-full font-semibold"
+                            >
+                              <span className="shrink-0">Đã cấm thi</span>
+                              {s.expel_reason && <span className="truncate font-normal text-red-600">· {s.expel_reason}</span>}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </td>
                 </tr>
               )
             })}
             {sessions.length === 0 && (
-              <tr><td colSpan={9} className="text-center py-8 text-gray-400">Chưa có phiên thi nào</td></tr>
+              <tr><td colSpan={13} className="text-center py-8 text-gray-400">Chưa có phiên thi nào</td></tr>
             )}
           </tbody>
         </table>
