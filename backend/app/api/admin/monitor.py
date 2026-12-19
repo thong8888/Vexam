@@ -16,6 +16,36 @@ from app.schemas import SessionOut
 router = APIRouter(prefix="/api/admin/monitor", tags=["admin-monitor"])
 
 
+@router.get("/sessions/{session_id}/answers")
+async def get_session_answers(
+    session_id: uuid.UUID,
+    _: Annotated[dict, Depends(get_current_admin)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+):
+    """Return a candidate's submitted/saved answers paired with question texts for grading."""
+    row = (
+        await db.execute(
+            select(ExamSession, ExamSitting)
+            .join(ExamSitting, ExamSession.sitting_id == ExamSitting.id)
+            .where(ExamSession.id == session_id)
+        )
+    ).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Session not found")
+    sess, sitting = row
+    questions_by_id = {str(q.get("id")): q for q in (sitting.questions or [])}
+    items = []
+    for q_id, ans in (sess.answers or {}).items():
+        q_obj = questions_by_id.get(str(q_id), {})
+        items.append({
+            "question_id": q_id,
+            "question_text": q_obj.get("text", ""),
+            "question_type": q_obj.get("type", "mcq"),
+            "answer": ans,
+        })
+    return {"session_id": str(sess.id), "score": sess.score, "items": items}
+
+
 @router.get("/sessions")
 async def list_sessions(
     actor: Annotated[dict, Depends(get_current_admin)],

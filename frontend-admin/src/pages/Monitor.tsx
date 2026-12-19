@@ -459,13 +459,20 @@ export default function MonitorPage() {
                     {s.submit_at ? new Date(s.submit_at).toLocaleTimeString('vi-VN') : '-'}
                   </td>
                   <td className="px-4 py-3">
-                    {s.answers && Object.keys(s.answers).length > 0 ? (
+                    {['active', 'paused', 'submitted'].includes(s.status) ? (
                       <button
                         type="button"
-                        onClick={() => setViewingSession({ ...s, displayName })}
+                        onClick={async () => {
+                          try {
+                            const res = await client.get(`/admin/monitor/sessions/${s.id}/answers`)
+                            setViewingSession({ ...s, displayName, items: res.data?.items || [] })
+                          } catch {
+                            await uiAlert('Không thể tải bài làm của thí sinh')
+                          }
+                        }}
                         className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-xs font-medium transition-colors"
                       >
-                        Xem bài làm ({Object.keys(s.answers).length})
+                        Xem bài làm
                       </button>
                     ) : (
                       <span className="text-xs text-slate-400">Chưa có</span>
@@ -550,14 +557,23 @@ export default function MonitorPage() {
               </button>
             </div>
             <div className="p-6 overflow-y-auto space-y-4">
-              {Object.entries(viewingSession.answers || {}).map(([qId, ans], idx) => (
-                <div key={qId} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-                  <div className="text-xs font-semibold text-indigo-700">Câu {idx + 1}</div>
-                  <div className="text-sm text-slate-800 whitespace-pre-wrap break-words">
-                    {Array.isArray(ans) ? ans.join(', ') : String(ans || '')}
+              {(!viewingSession.items || viewingSession.items.length === 0) ? (
+                <div className="text-center py-8 text-sm text-slate-500">Thí sinh chưa lưu câu trả lời nào.</div>
+              ) : (
+                viewingSession.items.map((item: any, idx: number) => (
+                  <div key={item.question_id} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                    <div className="text-xs font-semibold text-indigo-700">
+                      Câu {idx + 1} {item.question_type === 'essay' ? '(Tự luận)' : '(Trắc nghiệm)'}
+                    </div>
+                    {item.question_text && (
+                      <div className="text-xs text-slate-500">{item.question_text}</div>
+                    )}
+                    <div className="text-sm text-slate-900 font-medium whitespace-pre-wrap break-words pt-1">
+                      {Array.isArray(item.answer) ? item.answer.join(', ') : String(item.answer || '')}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
         </div>
