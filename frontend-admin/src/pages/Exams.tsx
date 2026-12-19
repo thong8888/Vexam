@@ -245,41 +245,46 @@ export default function ExamsPage() {
                     <h3 className="text-sm font-semibold text-gray-700 mb-3">Danh sách Ca thi</h3>
 
                     {exam.status !== 'closed' && (
-                      <form onSubmit={(e) => handleCreateSitting(e, exam.id)} className="flex gap-2 mb-4">
-                        <input
-                          value={sitName}
-                          onChange={(e) => setSitName(e.target.value)}
-                          placeholder="Tên ca thi (VD: Ca 1 - Sáng)"
-                          required
-                          className="border rounded px-3 py-1.5 text-sm flex-1 bg-white"
-                        />
-                        <input
-                          type="number"
-                          min={1}
-                          value={sitDuration}
-                          onChange={(e) => setSitDuration(Number(e.target.value))}
-                          className="border rounded px-3 py-1.5 text-sm w-28 bg-white"
-                          title="Thời lượng (phút)"
-                        />
-                        <span className="self-center text-xs text-gray-500">phút</span>
-                        <div className="flex items-center gap-1.5">
+                      <form onSubmit={(e) => handleCreateSitting(e, exam.id)} className="bg-white border border-slate-200/80 rounded-2xl p-4 mb-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-end shadow-xs">
+                        <div className="md:col-span-4">
+                          <label className="block text-[11px] font-semibold text-slate-600 mb-1">Tên ca thi *</label>
+                          <input
+                            value={sitName}
+                            onChange={(e) => setSitName(e.target.value)}
+                            placeholder="VD: Ca 1 - Sáng"
+                            required
+                            className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                          />
+                        </div>
+                        <div className="md:col-span-2">
+                          <label className="block text-[11px] font-semibold text-slate-600 mb-1">Thời lượng (phút)</label>
+                          <input
+                            type="number"
+                            min={1}
+                            value={sitDuration}
+                            onChange={(e) => setSitDuration(Number(e.target.value))}
+                            className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                          />
+                        </div>
+                        <div className="md:col-span-4">
+                          <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                            Giờ mở tự động <span className="font-normal text-slate-400">(bỏ trống = mở thủ công)</span>
+                          </label>
                           <input
                             type="datetime-local"
                             value={sitScheduledStart}
                             onChange={(e) => setSitScheduledStart(e.target.value)}
-                            title="Giờ mở tự động (bỏ trống = mở thủ công)"
-                            className="border rounded px-3 py-1.5 text-sm bg-white"
+                            className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-700 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                           />
-                          <span className="text-[11px] text-slate-500 whitespace-nowrap">
-                            (Giờ mở tự động · bỏ trống = mở thủ công)
-                          </span>
                         </div>
-                        <button
-                          type="submit"
-                          className="bg-indigo-600 text-white px-3 py-1.5 rounded text-sm hover:bg-indigo-700"
-                        >
-                          + Thêm ca thi
-                        </button>
+                        <div className="md:col-span-2">
+                          <button
+                            type="submit"
+                            className="w-full bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 shadow-sm shadow-indigo-600/20 transition-colors"
+                          >
+                            + Thêm ca thi
+                          </button>
+                        </div>
                       </form>
                     )}
 
