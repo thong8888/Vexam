@@ -6,3 +6,59 @@ body {
   @apply bg-slate-100 text-slate-900 select-none;
   font-family: system-ui, -apple-system, sans-serif;
 }
+
+/*
+ * From Uiverse.io by joe-watson-sbf - https://uiverse.io/joe-watson-sbf/little-goat-24
+ * MIT License, Copyright (c) joe-watson-sbf (Joseph Watzson)
+ */
+.uiverse-flip-card {
+  background-color: transparent;
+  perspective: 1000px;
+}
+
+.uiverse-flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.uiverse-flip-card.is-flipped .uiverse-flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.uiverse-flip-card-front,
+.uiverse-flip-card-back {
+  box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.1);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border-radius: 0.75rem;
+}
+
+.uiverse-flip-card-front {
+  background: linear-gradient(120deg, #e2e8f0 50%, #f1f5f9 88%, #cbd5e1 100%);
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+}
+
+.uiverse-flip-card-back {
+  background: linear-gradient(120deg, #eef2ff 30%, #e0e7ff 88%);
+  color: #4f46e5;
+  border: 1px solid #a5b4fc;
+  transform: rotateY(180deg);
+}
+
+.uiverse-flip-card.is-matched .uiverse-flip-card-back {
+  background: linear-gradient(120deg, #ecfdf5 30%, #d1fae5 88%);
+  color: #059669;
+  border: 1px solid #6ee7b7;
+}

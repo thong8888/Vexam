@@ -76,15 +76,12 @@ export default function WaitingMiniGame() {
               key={card.id}
               type="button"
               onClick={() => handleFlip(idx)}
-              className={`h-12 rounded-xl text-lg font-bold transition-all border ${
-                card.matched
-                  ? 'bg-emerald-50 border-emerald-200'
-                  : isOpen
-                    ? 'bg-indigo-50 border-indigo-300'
-                    : 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-400'
-              }`}
+              className={`uiverse-flip-card h-12 cursor-pointer ${isOpen ? 'is-flipped' : ''} ${card.matched ? 'is-matched' : ''}`}
             >
-              {isOpen ? card.symbol : '?'}
+              <div className="uiverse-flip-card-inner">
+                <div className="uiverse-flip-card-front text-base font-bold">?</div>
+                <div className="uiverse-flip-card-back text-lg font-bold">{card.symbol}</div>
+              </div>
             </button>
           )
         })}
