@@ -441,20 +441,35 @@ export default function MonitorPage() {
                   </td>
                   <td className="px-3 py-3 whitespace-nowrap">{displaySeat}</td>
                   <td className="px-3 py-3">
-                    <span className={`inline-block whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium ${STATUS_COLORS[s.status] || ''}`}>
+                    <span
+                      title={s.status === 'expelled' && s.expel_reason ? `Lý do cấm thi: ${s.expel_reason}` : undefined}
+                      className={`inline-block whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium ${STATUS_COLORS[s.status] || ''}`}
+                    >
                       {STATUS_LABELS[s.status] || s.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3">
                     {s.tab_switches > 0 ? (
-                      <span className="px-2 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-700">
+                      <span className="inline-block whitespace-nowrap px-2 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-700">
                         ⚠ {s.tab_switches} lần
                       </span>
                     ) : (
                       <span className="text-gray-400 text-xs">0</span>
                     )}
                   </td>
-                  <td className="px-4 py-3">{s.score ?? '-'}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1.5">
+                      <span className="font-medium text-slate-800">{s.score ?? '-'}</span>
+                      {s.penalty_points > 0 && (
+                        <span
+                          title={`Đã trừ ${s.penalty_points} điểm (${s.penalty_reason || 'Vi phạm nhẹ'})`}
+                          className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-amber-100 text-amber-800 cursor-help"
+                        >
+                          −{s.penalty_points}đ
+                        </span>
+                      )}
+                    </div>
+                  </td>
                   <td className="px-4 py-3 text-xs text-gray-500">
                     {s.submit_at ? new Date(s.submit_at).toLocaleTimeString('vi-VN') : '-'}
                   </td>
@@ -483,69 +498,45 @@ export default function MonitorPage() {
                     )}
                   </td>
                   <td className="px-3 py-3 text-right">
-                    <div className="flex flex-col items-end gap-1.5">
-                      <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
-                        {s.sitting_status !== 'ended' && s.status === 'waiting' && (
-                          <button
-                            onClick={() => admitCandidate(s.id).then(loadSessions)}
-                            className="bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg text-xs hover:bg-emerald-700 font-medium transition-colors"
-                          >
-                            ✓ Duyệt
-                          </button>
-                        )}
-                        {s.status === 'submitted' && (
-                          <button
-                            onClick={async () => {
-                              const val = await uiPrompt(`Nhập tổng điểm cho ${displayName} (hiện tại: ${s.score ?? 0}):`, String(s.score ?? 0))
-                              if (!val) return
-                              const num = parseFloat(val)
-                              if (isNaN(num) || num < 0) return uiAlert('Điểm không hợp lệ')
-                              await gradeSession(s.id, num)
-                              loadSessions()
-                            }}
-                            className="bg-indigo-600 text-white px-2.5 py-1.5 rounded-lg text-xs hover:bg-indigo-700 font-medium transition-colors"
-                          >
-                            📝 Chấm điểm
-                          </button>
-                        )}
-                        {['admitted', 'active', 'paused', 'submitted'].includes(s.status) && (
-                          <button
-                            onClick={() => handleDeduct(s.id, displayName)}
-                            className="bg-amber-500 text-white px-2.5 py-1.5 rounded-lg text-xs hover:bg-amber-600 font-medium transition-colors"
-                          >
-                            − Trừ điểm
-                          </button>
-                        )}
-                        {s.sitting_status !== 'ended' && ['admitted', 'active', 'paused'].includes(s.status) && (
-                          <button
-                            onClick={() => handleExpel(s.id, displayName)}
-                            className="bg-red-600 text-white px-2.5 py-1.5 rounded-lg text-xs hover:bg-red-700 font-medium transition-colors"
-                          >
-                            🚫 Khoá bài / Cấm thi
-                          </button>
-                        )}
-                      </div>
-                      {(s.penalty_points > 0 || s.status === 'expelled') && (
-                        <div className="flex flex-wrap items-center justify-end gap-1.5">
-                          {s.penalty_points > 0 && (
-                            <span
-                              title={`Đã trừ ${s.penalty_points} điểm: ${s.penalty_reason || 'Vi phạm nhẹ'}`}
-                              className="inline-flex items-center gap-1 max-w-[220px] truncate text-[11px] bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full font-medium"
-                            >
-                              <span className="font-semibold shrink-0">−{s.penalty_points}đ</span>
-                              <span className="truncate text-amber-700">{s.penalty_reason || 'Vi phạm nhẹ'}</span>
-                            </span>
-                          )}
-                          {s.status === 'expelled' && (
-                            <span
-                              title={`Đã cấm thi${s.expel_reason ? `: ${s.expel_reason}` : ''}`}
-                              className="inline-flex items-center gap-1 max-w-[220px] truncate text-[11px] bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-full font-semibold"
-                            >
-                              <span className="shrink-0">Đã cấm thi</span>
-                              {s.expel_reason && <span className="truncate font-normal text-red-600">· {s.expel_reason}</span>}
-                            </span>
-                          )}
-                        </div>
+                    <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
+                      {s.sitting_status !== 'ended' && s.status === 'waiting' && (
+                        <button
+                          onClick={() => admitCandidate(s.id).then(loadSessions)}
+                          className="bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg text-xs hover:bg-emerald-700 font-medium transition-colors"
+                        >
+                          ✓ Duyệt
+                        </button>
+                      )}
+                      {s.status === 'submitted' && (
+                        <button
+                          onClick={async () => {
+                            const val = await uiPrompt(`Nhập tổng điểm cho ${displayName} (hiện tại: ${s.score ?? 0}):`, String(s.score ?? 0))
+                            if (!val) return
+                            const num = parseFloat(val)
+                            if (isNaN(num) || num < 0) return uiAlert('Điểm không hợp lệ')
+                            await gradeSession(s.id, num)
+                            loadSessions()
+                          }}
+                          className="bg-indigo-600 text-white px-2.5 py-1.5 rounded-lg text-xs hover:bg-indigo-700 font-medium transition-colors"
+                        >
+                          📝 Chấm điểm
+                        </button>
+                      )}
+                      {['admitted', 'active', 'paused', 'submitted'].includes(s.status) && (
+                        <button
+                          onClick={() => handleDeduct(s.id, displayName)}
+                          className="bg-amber-500 text-white px-2.5 py-1.5 rounded-lg text-xs hover:bg-amber-600 font-medium transition-colors"
+                        >
+                          − Trừ điểm
+                        </button>
+                      )}
+                      {s.sitting_status !== 'ended' && ['admitted', 'active', 'paused'].includes(s.status) && (
+                        <button
+                          onClick={() => handleExpel(s.id, displayName)}
+                          className="bg-red-600 text-white px-2.5 py-1.5 rounded-lg text-xs hover:bg-red-700 font-medium transition-colors"
+                        >
+                          🚫 Khoá bài / Cấm thi
+                        </button>
                       )}
                     </div>
                   </td>
