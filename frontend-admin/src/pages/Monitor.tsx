@@ -465,9 +465,9 @@ export default function MonitorPage() {
                     <div className="flex flex-col items-start gap-0.5">
                       <span className="font-medium text-slate-800 whitespace-nowrap">{s.score ?? '-'}</span>
                       {s.penalty_points > 0 && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200/80 leading-tight">
-                          <span className="font-semibold whitespace-nowrap">−{s.penalty_points}đ</span>
-                          {s.penalty_reason && <span className="text-amber-700">· {s.penalty_reason}</span>}
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap px-1.5 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200/80 leading-tight">
+                          <span className="font-semibold">−{s.penalty_points}đ</span>
+                          {s.penalty_reason && <span className="text-amber-700">({s.penalty_reason})</span>}
                         </span>
                       )}
                     </div>
