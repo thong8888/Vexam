@@ -71,7 +71,8 @@ async def get_system_health(
     db: AsyncSession = Depends(get_db),
     current_user=Depends(get_current_admin),
 ):
-    if current_user.role not in ("super_admin", "admin"):
+    role_val = getattr(current_user.role, "value", current_user.role)
+    if role_val not in ("super_admin", "admin"):
         raise HTTPException(status_code=403, detail="Chỉ quản trị viên mới có quyền xem thông số hệ thống")
 
     # Check PostgreSQL
@@ -97,10 +98,13 @@ async def get_system_health(
         t0 = time.perf_counter()
         await r.ping()
         redis_latency_ms = round((time.perf_counter() - t0) * 1000, 2)
-        info = await r.info(section="memory")
-        clients_info = await r.info(section="clients")
-        redis_memory = info.get("used_memory_human", "-")
-        redis_clients = clients_info.get("connected_clients", 0)
+        try:
+            info = await r.info(section="memory")
+            clients_info = await r.info(section="clients")
+            redis_memory = info.get("used_memory_human", "-")
+            redis_clients = clients_info.get("connected_clients", 0)
+        except Exception:
+            pass
     except Exception as e:
         redis_status = "error"
         redis_error = str(e)
