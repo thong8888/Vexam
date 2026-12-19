@@ -9,6 +9,7 @@ import { logout } from '../api/auth'
 import { getPortalFromPath, PortalKey } from '../utils/portal'
 import ThemeSwitch from './ThemeSwitch'
 import ProfileCard from './ProfileCard'
+import SidebarPinToggle from './SidebarPinToggle'
 
 type IconName =
   | 'dashboard'
@@ -138,6 +139,17 @@ export default function Layout() {
   const portal = getPortalFromPath(location.pathname)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [sidebarPinned, setSidebarPinned] = useState(() => localStorage.getItem('vexam_sidebar_pinned') === 'true')
+  const [sidebarHovered, setSidebarHovered] = useState(false)
+  const isExpanded = sidebarPinned || sidebarHovered || mobileOpen
+
+  const toggleSidebarPin = () => {
+    setSidebarPinned((prev) => {
+      const next = !prev
+      localStorage.setItem('vexam_sidebar_pinned', String(next))
+      return next
+    })
+  }
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('vexam_admin_theme') === 'dark')
 
   const toggleDarkMode = () => {
@@ -167,18 +179,29 @@ export default function Layout() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-slate-950 text-slate-100 flex flex-col border-r border-slate-800/80 shrink-0 transition-transform duration-200 lg:static lg:translate-x-0 ${
+        onMouseEnter={() => setSidebarHovered(true)}
+        onMouseLeave={() => setSidebarHovered(false)}
+        className={`fixed inset-y-0 left-0 z-40 w-64 ${isExpanded ? 'lg:w-64' : 'lg:w-20'} bg-slate-950 text-slate-100 flex flex-col border-r border-slate-800/80 shrink-0 transition-all duration-300 lg:static lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="px-5 py-5 border-b border-slate-800/80 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20">
-            vE
+        <div className={`px-4 py-5 border-b border-slate-800/80 flex items-center ${isExpanded ? 'justify-between' : 'justify-center'} gap-3`}>
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20 shrink-0">
+              vE
+            </div>
+            {isExpanded && (
+              <div className="min-w-0">
+                <div className="text-base font-bold tracking-tight text-white">vExam</div>
+                <div className="text-xs text-slate-400 truncate">{portal.title}</div>
+              </div>
+            )}
           </div>
-          <div className="min-w-0">
-            <div className="text-base font-bold tracking-tight text-white">vExam</div>
-            <div className="text-xs text-slate-400 truncate">{portal.title}</div>
-          </div>
+          {isExpanded && (
+            <div className="hidden lg:block">
+              <SidebarPinToggle pinned={sidebarPinned} onToggle={toggleSidebarPin} />
+            </div>
+          )}
         </div>
 
         <nav className="flex-1 py-4 px-3 overflow-y-auto">
@@ -208,7 +231,7 @@ export default function Layout() {
                       >
                         <NavIcon name={item.icon} />
                       </span>
-                      <span>{item.label}</span>
+                      {isExpanded && <span className="truncate">{item.label}</span>}
                     </>
                   )}
                 </NavLink>
@@ -230,24 +253,30 @@ export default function Layout() {
               />
             </div>
           )}
-          <div className="flex items-center justify-between">
-            <ThemeSwitch darkMode={darkMode} onToggle={toggleDarkMode} label={darkMode ? 'Chế độ tối' : 'Chế độ sáng'} />
-          </div>
+          {isExpanded && (
+            <div className="flex items-center justify-between">
+              <ThemeSwitch darkMode={darkMode} onToggle={toggleDarkMode} label={darkMode ? 'Chế độ tối' : 'Chế độ sáng'} />
+            </div>
+          )}
           <button
             type="button"
             onClick={() => setProfileOpen((v) => !v)}
-            className="w-full flex items-center gap-3 p-2 -mx-2 rounded-xl hover:bg-slate-800/70 transition-colors cursor-pointer text-left"
+            className={`w-full flex items-center ${isExpanded ? 'gap-3 p-2 -mx-2' : 'justify-center p-2'} rounded-xl hover:bg-slate-800/70 transition-colors cursor-pointer text-left`}
           >
             <div className="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-400/20 text-indigo-300 flex items-center justify-center text-xs font-bold uppercase shrink-0">
               {(username || 'A')[0]}
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-sm font-medium text-white truncate">{username}</div>
-              <div className="text-xs text-slate-400 truncate">{role || portal.roleLabel}</div>
-            </div>
-            <svg className={`w-4 h-4 text-slate-400 transition-transform ${profileOpen ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <polyline points="18 15 12 9 6 15" />
-            </svg>
+            {isExpanded && (
+              <>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-medium text-white truncate">{username}</div>
+                  <div className="text-xs text-slate-400 truncate">{role || portal.roleLabel}</div>
+                </div>
+                <svg className={`w-4 h-4 text-slate-400 transition-transform ${profileOpen ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                  <polyline points="18 15 12 9 6 15" />
+                </svg>
+              </>
+            )}
           </button>
         </div>
       </aside>
