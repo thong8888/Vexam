@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { listSessions, admitCandidate, expelCandidate, deductCandidate, startSitting, pauseSitting, resumeSitting, extendSitting, endSitting, getShowScore, setShowScore, gradeSession } from '../api/monitor'
 import { uiAlert, uiConfirm, uiPrompt } from '../components/UiDialog'
+import StrokeCheckbox from '../components/StrokeCheckbox'
 import client from '../api/client'
 import { listExams, listSittings } from '../api/exams'
 import { listCandidates } from '../api/candidates'
@@ -390,8 +391,7 @@ export default function MonitorPage() {
           <thead className="bg-gray-50 border-b">
             <tr>
               <th className="px-3 py-3 w-8">
-                <input
-                  type="checkbox"
+                <StrokeCheckbox
                   checked={sessions.length > 0 && selectedIds.length === sessions.length}
                   onChange={(e) => setSelectedIds(e.target.checked ? sessions.map((s) => s.id) : [])}
                 />
@@ -420,8 +420,7 @@ export default function MonitorPage() {
               return (
                 <tr key={s.id} className="border-b hover:bg-gray-50">
                   <td className="px-3 py-3">
-                    <input
-                      type="checkbox"
+                    <StrokeCheckbox
                       checked={selectedIds.includes(s.id)}
                       onChange={(e) =>
                         setSelectedIds((prev) =>

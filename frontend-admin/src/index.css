@@ -30,3 +30,69 @@ body {
     transition: 0.3s;
   }
 }
+
+/*
+ * From Uiverse.io by andrew-manzyk - https://uiverse.io/andrew-manzyk/ancient-turtle-91
+ * MIT License, Copyright (c) andrew-manzyk (Andrew Manzyk)
+ */
+.uiverse-checkbox {
+  --checkbox-color: #4f46e5;
+  --checkbox-size: 1.15rem;
+  display: inline-block;
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #334155;
+}
+
+.uiverse-checkbox input {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  opacity: 0;
+}
+
+.uiverse-checkbox .uiverse-checkmark {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0.75;
+  transition: opacity 150ms ease;
+}
+
+.uiverse-checkbox .uiverse-checkmark:hover {
+  opacity: 0.9;
+}
+
+.uiverse-checkbox input:checked ~ .uiverse-checkmark {
+  opacity: 1;
+}
+
+.uiverse-checkbox .uiverse-checkmark svg {
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  color: var(--checkbox-color);
+  flex-shrink: 0;
+}
+
+.uiverse-checkbox .uiverse-checkmark svg rect {
+  stroke-dasharray: 88 0;
+  stroke-dashoffset: 73;
+  transition: stroke-dasharray 100ms ease;
+}
+
+.uiverse-checkbox input:checked ~ .uiverse-checkmark svg rect {
+  stroke-dasharray: 80 18;
+}
+
+.uiverse-checkbox .uiverse-checkmark svg polyline {
+  stroke-dasharray: 0 30;
+  stroke-dashoffset: 1;
+  transition: stroke-dasharray 150ms ease;
+}
+
+.uiverse-checkbox input:checked ~ .uiverse-checkmark svg polyline {
+  stroke-dasharray: 30 30;
+}
