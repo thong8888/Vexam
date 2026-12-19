@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import client from '../api/client'
 import { uiAlert, uiConfirm } from '../components/UiDialog'
+import DateTimePicker from '../components/DateTimePicker'
 import { useNavigate } from 'react-router-dom'
 import {
   listExams, createExam, updateExam, deleteExam,
@@ -281,11 +282,10 @@ export default function ExamsPage() {
                               </button>
                             )}
                           </div>
-                          <input
-                            type="datetime-local"
+                          <DateTimePicker
                             value={sitScheduledStart}
-                            onChange={(e) => setSitScheduledStart(e.target.value)}
-                            className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-700 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                            onChange={setSitScheduledStart}
+                            placeholder="Chọn ngày & giờ mở..."
                           />
                         </div>
                         <div className="md:col-span-2">
