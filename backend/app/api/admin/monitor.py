@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db, get_current_admin, require_role
-from app.models import Candidate, Exam, ExamRoom, ExamSession, ExamSitting
+from app.models import Candidate, Exam, ExamAnswer, ExamRoom, ExamSession, ExamSitting
 from app.models.enums import SessionStatus, SittingStatus
 from app.schemas import SessionOut
 
@@ -33,15 +33,19 @@ async def get_session_answers(
     if not row:
         raise HTTPException(status_code=404, detail="Session not found")
     sess, sitting = row
+    ans_rows = (
+        await db.execute(select(ExamAnswer).where(ExamAnswer.session_id == session_id))
+    ).scalars().all()
     questions_by_id = {str(q.get("id")): q for q in (sitting.questions or [])}
     items = []
-    for q_id, ans in (sess.answers or {}).items():
-        q_obj = questions_by_id.get(str(q_id), {})
+    for a in ans_rows:
+        q_id = str(a.question_id)
+        q_obj = questions_by_id.get(q_id, {})
         items.append({
             "question_id": q_id,
             "question_text": q_obj.get("text", ""),
             "question_type": q_obj.get("type", "mcq"),
-            "answer": ans,
+            "answer": a.answer,
         })
     return {"session_id": str(sess.id), "score": sess.score, "items": items}
 
