@@ -510,7 +510,11 @@ D. 6
                       onClick={() => updateQuestion(qIdx, 'image_url', null)}
                       className="text-xs text-red-500 hover:underline"
                     >
-                      Xoá ảnh
+                      {/\.(mp4|webm|mov)(\?.*)?$/i.test(q.image_url)
+                        ? 'Xoá video'
+                        : /\.gif(\?.*)?$/i.test(q.image_url)
+                          ? 'Xoá ảnh GIF'
+                          : 'Xoá ảnh'}
                     </button>
                   )}
                 </div>
