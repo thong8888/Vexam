@@ -71,7 +71,8 @@ async def get_system_health(
     db: AsyncSession = Depends(get_db),
     current_user=Depends(get_current_admin),
 ):
-    role_val = getattr(current_user.role, "value", current_user.role)
+    raw_role = current_user.get("role") if isinstance(current_user, dict) else getattr(current_user, "role", None)
+    role_val = getattr(raw_role, "value", raw_role)
     if role_val not in ("super_admin", "admin"):
         raise HTTPException(status_code=403, detail="Chỉ quản trị viên mới có quyền xem thông số hệ thống")
 
@@ -134,7 +135,9 @@ async def get_system_health(
 
 @router.post("/errors/clear")
 async def clear_error_logs(current_user=Depends(get_current_admin)):
-    if current_user.role not in ("super_admin", "admin"):
+    raw_role = current_user.get("role") if isinstance(current_user, dict) else getattr(current_user, "role", None)
+    role_val = getattr(raw_role, "value", raw_role)
+    if role_val not in ("super_admin", "admin"):
         raise HTTPException(status_code=403, detail="Chỉ quản trị viên mới có quyền xóa log")
     ERROR_LOGS.clear()
     REQUEST_STATS["errors"] = 0
