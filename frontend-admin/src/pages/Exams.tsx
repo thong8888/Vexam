@@ -262,13 +262,18 @@ export default function ExamsPage() {
                           title="Thời lượng (phút)"
                         />
                         <span className="self-center text-xs text-gray-500">phút</span>
-                        <input
-                          type="datetime-local"
-                          value={sitScheduledStart}
-                          onChange={(e) => setSitScheduledStart(e.target.value)}
-                          title="Giờ mở tự động (tuỳ chọn)"
-                          className="border rounded px-3 py-1.5 text-sm bg-white"
-                        />
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="datetime-local"
+                            value={sitScheduledStart}
+                            onChange={(e) => setSitScheduledStart(e.target.value)}
+                            title="Giờ mở tự động (bỏ trống = mở thủ công)"
+                            className="border rounded px-3 py-1.5 text-sm bg-white"
+                          />
+                          <span className="text-[11px] text-slate-500 whitespace-nowrap">
+                            (Giờ mở tự động · bỏ trống = mở thủ công)
+                          </span>
+                        </div>
                         <button
                           type="submit"
                           className="bg-indigo-600 text-white px-3 py-1.5 rounded text-sm hover:bg-indigo-700"
