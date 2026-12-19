@@ -14,7 +14,9 @@ export default function DateTimePicker({
   placeholder = 'Chọn ngày & giờ...',
 }: DateTimePickerProps) {
   const [open, setOpen] = useState(false)
+  const [coords, setCoords] = useState({ top: 0, right: 0 })
   const ref = useRef<HTMLDivElement>(null)
+  const btnRef = useRef<HTMLButtonElement>(null)
 
   const parsed = value ? new Date(value) : null
   const [viewYear, setViewYear] = useState(() => (parsed ? parsed.getFullYear() : new Date().getFullYear()))
@@ -69,11 +71,23 @@ export default function DateTimePicker({
     ? `${String(parsed.getDate()).padStart(2, '0')}/${String(parsed.getMonth() + 1).padStart(2, '0')}/${parsed.getFullYear()} · ${String(parsed.getHours()).padStart(2, '0')}:${String(parsed.getMinutes()).padStart(2, '0')}`
     : ''
 
+  const toggleOpen = () => {
+    if (!open && btnRef.current) {
+      const rect = btnRef.current.getBoundingClientRect()
+      setCoords({
+        top: rect.bottom + 8,
+        right: window.innerWidth - rect.right,
+      })
+    }
+    setOpen((o) => !o)
+  }
+
   return (
     <div ref={ref} className="relative">
       <button
+        ref={btnRef}
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggleOpen}
         className={`w-full flex items-center justify-between gap-2 border rounded-xl px-3 py-2 text-sm transition-all ${
           open
             ? 'bg-white border-indigo-500 ring-2 ring-indigo-500/20'
@@ -92,7 +106,10 @@ export default function DateTimePicker({
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 z-50 w-72 bg-white rounded-2xl shadow-xl border border-slate-200/90 p-4 space-y-3">
+        <div
+          style={{ top: coords.top, right: coords.right }}
+          className="fixed z-50 w-72 bg-white rounded-2xl shadow-xl border border-slate-200/90 p-4 space-y-3"
+        >
           {/* Month navigation */}
           <div className="flex items-center justify-between">
             <button type="button" onClick={prevMonth} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600">
