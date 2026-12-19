@@ -44,6 +44,7 @@ async def get_session_answers(
         items.append({
             "question_id": q_id,
             "question_text": q_obj.get("text", ""),
+            "question_image_url": q_obj.get("image_url"),
             "question_type": q_obj.get("type", "mcq"),
             "answer": a.answer,
         })

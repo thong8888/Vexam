@@ -572,6 +572,15 @@ export default function MonitorPage() {
                     {item.question_text && (
                       <div className="text-xs text-slate-500">{item.question_text}</div>
                     )}
+                    {item.question_image_url && (
+                      <div className="pt-1">
+                        {/\.(mp4|webm|mov)(\?.*)?$/i.test(item.question_image_url) ? (
+                          <video src={item.question_image_url} controls className="max-h-52 rounded-lg border bg-black" />
+                        ) : (
+                          <img src={item.question_image_url} alt={`Hình câu ${idx + 1}`} className="max-h-52 rounded-lg border object-contain" />
+                        )}
+                      </div>
+                    )}
                     <div className="text-sm text-slate-900 font-medium whitespace-pre-wrap break-words pt-1">
                       {Array.isArray(item.answer) ? item.answer.join(', ') : String(item.answer || '')}
                     </div>
