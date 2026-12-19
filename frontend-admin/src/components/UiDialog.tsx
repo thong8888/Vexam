@@ -50,8 +50,7 @@ export default function UiDialogHost() {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm px-4">
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6">
-        <div className="bg-white rounded-xl max-w-[340px] w-full shadow-2xl overflow-hidden">
+      <div className="bg-white rounded-xl max-w-[340px] w-full shadow-2xl overflow-hidden">
           <div className="px-5 pt-6 pb-4 text-center">
             <div className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${
               dialog.kind === 'confirm' ? 'bg-red-100 text-red-600' : 'bg-indigo-100 text-indigo-600'
@@ -114,7 +113,6 @@ export default function UiDialogHost() {
                 Hủy
               </button>
             )}
-          </div>
         </div>
       </div>
     </div>
