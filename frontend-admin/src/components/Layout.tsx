@@ -14,6 +14,7 @@ type IconName =
   | 'monitor'
   | 'accounts'
   | 'license'
+  | 'system'
 
 function NavIcon({ name }: { name: IconName }) {
   const cls = 'w-[18px] h-[18px] shrink-0'
@@ -94,6 +95,12 @@ function NavIcon({ name }: { name: IconName }) {
           <path d="m15.5 7.5 3 3L22 7l-3-3" />
         </svg>
       )
+    case 'system':
+      return (
+        <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+        </svg>
+      )
   }
 }
 
@@ -115,6 +122,7 @@ const ALL_NAV_ITEMS: NavItem[] = [
   { path: 'monitor', label: 'Giám sát', icon: 'monitor', portals: ['admin', 'hoidong', 'giamthi'] },
   { path: 'accounts', label: 'Tài khoản', icon: 'accounts', portals: ['admin'] },
   { path: 'license', label: 'Giấy phép', icon: 'license', portals: ['admin'] },
+  { path: 'system', label: 'Hệ thống & Log', icon: 'system', portals: ['admin'] },
 ]
 
 export default function Layout() {

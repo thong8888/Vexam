@@ -23,6 +23,7 @@ from app.api.admin import exams as admin_exams
 from app.api.admin import rooms as admin_rooms
 from app.api.admin import monitor as admin_monitor
 from app.api.admin import license as admin_license
+from app.api.admin import system as admin_system
 from app.api.exam import auth as exam_auth
 from app.api.exam import session as exam_session
 
@@ -105,6 +106,29 @@ app.add_middleware(
 
 
 @app.middleware("http")
+async def error_tracking_middleware(request: Request, call_next):
+    admin_system.record_request()
+    try:
+        response = await call_next(request)
+        if response.status_code >= 500:
+            admin_system.record_error(
+                request.method,
+                request.url.path,
+                response.status_code,
+                f"HTTP {response.status_code}",
+            )
+        return response
+    except Exception as exc:
+        admin_system.record_error(
+            request.method,
+            request.url.path,
+            500,
+            f"{type(exc).__name__}: {exc}",
+        )
+        raise
+
+
+@app.middleware("http")
 async def rate_limit_middleware(request: Request, call_next):
     """Redis-backed rate limiter to protect against DoS and brute-force attacks."""
     path = request.url.path
@@ -179,6 +203,7 @@ app.include_router(admin_exams.router)
 app.include_router(admin_rooms.router)
 app.include_router(admin_monitor.router)
 app.include_router(admin_license.router)
+app.include_router(admin_system.router, prefix="/api/admin/system", tags=["Admin - System"])
 app.include_router(exam_auth.router)
 app.include_router(exam_session.router)
 app.include_router(ws_router)
