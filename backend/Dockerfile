@@ -28,4 +28,4 @@ HEALTHCHECK --interval=10s --timeout=5s --start-period=40s --retries=5 \
     CMD curl -sf http://localhost:8000/health || exit 1
 
 ENTRYPOINT ["/app/entrypoint.sh"]
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
