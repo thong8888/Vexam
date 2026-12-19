@@ -8,6 +8,7 @@ import { useAuthStore } from '../stores/auth'
 import { logout } from '../api/auth'
 import { getPortalFromPath, PortalKey } from '../utils/portal'
 import ThemeSwitch from './ThemeSwitch'
+import ProfileCard from './ProfileCard'
 
 type IconName =
   | 'dashboard'
@@ -136,6 +137,7 @@ export default function Layout() {
   const location = useLocation()
   const portal = getPortalFromPath(location.pathname)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('vexam_admin_theme') === 'dark')
 
   const toggleDarkMode = () => {
@@ -215,29 +217,37 @@ export default function Layout() {
           </div>
         </nav>
 
-        <div className="p-4 border-t border-slate-800/80 bg-slate-900/40 space-y-3">
+        <div className="relative p-4 border-t border-slate-800/80 bg-slate-900/40 space-y-3">
+          {profileOpen && (
+            <div className="absolute bottom-full left-3 right-3 mb-2 z-50">
+              <ProfileCard
+                username={username || 'admin'}
+                role={role || portal.roleLabel}
+                showSystemLink={portal.key === 'admin'}
+                onProfileClick={portal.key === 'admin' ? () => { setProfileOpen(false); navigate(`${portal.basePath}/accounts`) } : undefined}
+                onSystemClick={() => { setProfileOpen(false); navigate(`${portal.basePath}/system`) }}
+                onLogout={() => { setProfileOpen(false); handleLogout() }}
+              />
+            </div>
+          )}
           <div className="flex items-center justify-between">
             <ThemeSwitch darkMode={darkMode} onToggle={toggleDarkMode} label={darkMode ? 'Chế độ tối' : 'Chế độ sáng'} />
           </div>
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-400/20 text-indigo-300 flex items-center justify-center text-xs font-bold uppercase">
+          <button
+            type="button"
+            onClick={() => setProfileOpen((v) => !v)}
+            className="w-full flex items-center gap-3 p-2 -mx-2 rounded-xl hover:bg-slate-800/70 transition-colors cursor-pointer text-left"
+          >
+            <div className="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-400/20 text-indigo-300 flex items-center justify-center text-xs font-bold uppercase shrink-0">
               {(username || 'A')[0]}
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="text-sm font-medium text-white truncate">{username}</div>
               <div className="text-xs text-slate-400 truncate">{role || portal.roleLabel}</div>
             </div>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-rose-300 hover:bg-rose-500/10 hover:text-rose-200 transition-colors"
-          >
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" x2="9" y1="12" y2="12" />
+            <svg className={`w-4 h-4 text-slate-400 transition-transform ${profileOpen ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+              <polyline points="18 15 12 9 6 15" />
             </svg>
-            Đăng xuất
           </button>
         </div>
       </aside>
