@@ -85,6 +85,7 @@ export default function ExamsPage() {
     setSitDuration(60)
     setSitScheduledStart('')
     loadSittings(examId)
+    await uiAlert('Đã thêm ca thi thành công!')
   }
 
   const handleDeleteSitting = async (examId: string, sittingId: string) => {
@@ -322,10 +323,18 @@ export default function ExamsPage() {
                                   <span className={`px-2 py-0.5 rounded ${sst.cls}`}>{sst.text}</span>
                                 </td>
                                 <td className="px-3 py-2 text-gray-500">
-                                  {s.started_at ? new Date(s.started_at).toLocaleString('vi-VN') : '-'}
+                                  {s.started_at
+                                    ? new Date(s.started_at).toLocaleString('vi-VN')
+                                    : s.scheduled_start_at
+                                      ? <span className="text-indigo-600 font-medium">Dự kiến: {new Date(s.scheduled_start_at).toLocaleString('vi-VN')}</span>
+                                      : '-'}
                                 </td>
                                 <td className="px-3 py-2 text-gray-500">
-                                  {s.ended_at ? new Date(s.ended_at).toLocaleString('vi-VN') : '-'}
+                                  {s.ended_at
+                                    ? new Date(s.ended_at).toLocaleString('vi-VN')
+                                    : s.scheduled_start_at
+                                      ? <span className="text-slate-500">Dự kiến: {new Date(new Date(s.scheduled_start_at).getTime() + (s.duration_minutes || 60) * 60000).toLocaleString('vi-VN')}</span>
+                                      : '-'}
                                 </td>
                                 <td className="px-3 py-2 text-right space-x-2">
                                   <button
