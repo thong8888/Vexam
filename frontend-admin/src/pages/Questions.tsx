@@ -186,6 +186,7 @@ export default function QuestionsPage() {
   const [sittingId, setSittingId] = useState(searchParams.get('sitting_id') || '')
   const [questions, setQuestions] = useState<Question[]>([])
   const [msg, setMsg]           = useState('')
+  const [uploadingIdx, setUploadingIdx] = useState<number | null>(null)
   const [saving, setSaving]     = useState(false)
   const [importText, setImportText] = useState('')
   const [showTextImport, setShowTextImport] = useState(false)
