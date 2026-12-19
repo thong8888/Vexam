@@ -262,6 +262,13 @@ export default function ExamsPage() {
                           title="Thời lượng (phút)"
                         />
                         <span className="self-center text-xs text-gray-500">phút</span>
+                        <input
+                          type="datetime-local"
+                          value={sitScheduledStart}
+                          onChange={(e) => setSitScheduledStart(e.target.value)}
+                          title="Giờ mở tự động (tuỳ chọn)"
+                          className="border rounded px-3 py-1.5 text-sm bg-white"
+                        />
                         <button
                           type="submit"
                           className="bg-indigo-600 text-white px-3 py-1.5 rounded text-sm hover:bg-indigo-700"
