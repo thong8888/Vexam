@@ -1,3 +1,7 @@
+/*
+ * Sidebar nav adapted from Uiverse.io by 3bdel3ziz-T - https://uiverse.io/3bdel3ziz-T/curly-duck-62
+ * MIT License, Copyright (c) 3bdel3ziz-T (3bdel3zizT)
+ */
 import { useState } from 'react'
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../stores/auth'
@@ -165,28 +169,40 @@ export default function Layout() {
           </div>
         </div>
 
-        <nav className="flex-1 py-4 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
-            const to = item.path ? `${portal.basePath}/${item.path}` : portal.basePath
-            return (
-              <NavLink
-                key={to}
-                to={to}
-                end={item.end}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  `mx-3 flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                    isActive
-                      ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
-                      : 'text-slate-400 hover:bg-slate-900 hover:text-slate-100'
-                  }`
-                }
-              >
-                <NavIcon name={item.icon} />
-                <span>{item.label}</span>
-              </NavLink>
-            )
-          })}
+        <nav className="flex-1 py-4 px-3 overflow-y-auto">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 shadow-lg shadow-black/20 p-1.5 space-y-1">
+            {navItems.map((item) => {
+              const to = item.path ? `${portal.basePath}/${item.path}` : portal.basePath
+              return (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={item.end}
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    `group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium ease-in-out duration-300 ${
+                      isActive
+                        ? 'bg-slate-800/90 text-blue-400 border border-blue-400/30 shadow-lg'
+                        : 'text-slate-400 border border-transparent hover:bg-slate-800/50 hover:text-blue-400'
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span
+                        className={`inline-flex items-center justify-center ease-in-out duration-300 ${
+                          isActive ? 'scale-125 text-blue-400' : 'group-hover:scale-125 group-hover:text-blue-400'
+                        }`}
+                      >
+                        <NavIcon name={item.icon} />
+                      </span>
+                      <span>{item.label}</span>
+                    </>
+                  )}
+                </NavLink>
+              )
+            })}
+          </div>
         </nav>
 
         <div className="p-4 border-t border-slate-800/80 bg-slate-900/40">
