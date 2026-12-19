@@ -6,10 +6,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import get_db
+from app.api.deps import get_db, get_current_admin
 from app.core.redis import get_redis
-from app.core.security import get_current_user
-from app.models.user import User
 
 router = APIRouter()
 
@@ -71,7 +69,7 @@ def _read_cpu_load() -> dict:
 @router.get("/health")
 async def get_system_health(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user=Depends(get_current_admin),
 ):
     if current_user.role not in ("super_admin", "admin"):
         raise HTTPException(status_code=403, detail="Chỉ quản trị viên mới có quyền xem thông số hệ thống")
@@ -131,7 +129,7 @@ async def get_system_health(
 
 
 @router.post("/errors/clear")
-async def clear_error_logs(current_user: User = Depends(get_current_user)):
+async def clear_error_logs(current_user=Depends(get_current_admin)):
     if current_user.role not in ("super_admin", "admin"):
         raise HTTPException(status_code=403, detail="Chỉ quản trị viên mới có quyền xóa log")
     ERROR_LOGS.clear()
