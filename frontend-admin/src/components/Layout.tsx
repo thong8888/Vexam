@@ -7,6 +7,7 @@ import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../stores/auth'
 import { logout } from '../api/auth'
 import { getPortalFromPath, PortalKey } from '../utils/portal'
+import ThemeSwitch from './ThemeSwitch'
 
 type IconName =
   | 'dashboard'
@@ -135,6 +136,15 @@ export default function Layout() {
   const location = useLocation()
   const portal = getPortalFromPath(location.pathname)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('vexam_admin_theme') === 'dark')
+
+  const toggleDarkMode = () => {
+    setDarkMode((prev) => {
+      const next = !prev
+      localStorage.setItem('vexam_admin_theme', next ? 'dark' : 'light')
+      return next
+    })
+  }
 
   const navItems = ALL_NAV_ITEMS.filter((item) => item.portals.includes(portal.key))
 
@@ -145,7 +155,7 @@ export default function Layout() {
   }
 
   return (
-    <div className="flex h-screen bg-slate-50 font-sans antialiased text-slate-900">
+    <div className={`flex h-screen bg-slate-50 font-sans antialiased text-slate-900 ${darkMode ? 'vexam-dark' : ''}`}>
       {mobileOpen && (
         <div
           className="fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-xs lg:hidden"
@@ -205,8 +215,11 @@ export default function Layout() {
           </div>
         </nav>
 
-        <div className="p-4 border-t border-slate-800/80 bg-slate-900/40">
-          <div className="flex items-center gap-3 mb-3">
+        <div className="p-4 border-t border-slate-800/80 bg-slate-900/40 space-y-3">
+          <div className="flex items-center justify-between">
+            <ThemeSwitch darkMode={darkMode} onToggle={toggleDarkMode} label={darkMode ? 'Chế độ tối' : 'Chế độ sáng'} />
+          </div>
+          <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-400/20 text-indigo-300 flex items-center justify-center text-xs font-bold uppercase">
               {(username || 'A')[0]}
             </div>

@@ -96,3 +96,45 @@ body {
 .uiverse-checkbox input:checked ~ .uiverse-checkmark svg polyline {
   stroke-dasharray: 30 30;
 }
+
+/* Global Dark Mode for Admin / Hoidong / Giamthi portals */
+.vexam-dark main,
+.vexam-dark .bg-gray-50,
+.vexam-dark .bg-slate-50 {
+  background-color: #0b0f19 !important;
+  color: #e2e8f0 !important;
+}
+
+.vexam-dark .bg-white {
+  background-color: #111827 !important;
+  color: #f1f5f9 !important;
+  border-color: #1f2937 !important;
+}
+
+.vexam-dark .text-slate-900,
+.vexam-dark .text-gray-900,
+.vexam-dark .text-slate-800,
+.vexam-dark .text-gray-800 {
+  color: #f1f5f9 !important;
+}
+
+.vexam-dark .text-slate-700,
+.vexam-dark .text-gray-700,
+.vexam-dark .text-slate-600,
+.vexam-dark .text-gray-600 {
+  color: #cbd5e1 !important;
+}
+
+.vexam-dark .border-slate-200,
+.vexam-dark .border-slate-100,
+.vexam-dark .border-gray-200 {
+  border-color: #1f2937 !important;
+}
+
+.vexam-dark table thead {
+  background-color: #0f172a !important;
+}
+
+.vexam-dark table tbody tr:hover {
+  background-color: rgba(30, 41, 59, 0.5) !important;
+}
