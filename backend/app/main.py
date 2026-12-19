@@ -38,18 +38,53 @@ async def lifespan(app: FastAPI):
     ) and not settings.demo_mode:
         raise RuntimeError("JWT_SECRET yếu/mặc định! Vui lòng đặt JWT_SECRET ngẫu nhiên trong .env.")
 
-    # Seed database
+    # Seed database & ensure scheduled_start_at column
     async with AsyncSessionLocal() as db:
+        from sqlalchemy import text
+        await db.execute(text("ALTER TABLE exam_sittings ADD COLUMN IF NOT EXISTS scheduled_start_at TIMESTAMPTZ"))
+        await db.commit()
         await bootstrap(db)
 
-    # Start Redis subscriber background task
+    async def auto_start_sittings_loop():
+        from datetime import datetime, timezone
+        from sqlalchemy import select
+        from app.models.exam import Exam, ExamSitting
+        from app.models.enums import ExamStatus, SittingStatus
+        while True:
+            try:
+                now = datetime.now(timezone.utc)
+                async with AsyncSessionLocal() as db:
+                    res = await db.execute(
+                        select(ExamSitting)
+                        .join(Exam, ExamSitting.exam_id == Exam.id)
+                        .where(
+                            ExamSitting.status == SittingStatus.pending,
+                            ExamSitting.scheduled_start_at.is_not(None),
+                            ExamSitting.scheduled_start_at <= now,
+                            Exam.status == ExamStatus.active,
+                        )
+                    )
+                    due_sittings = res.scalars().all()
+                    for s in due_sittings:
+                        s.status = SittingStatus.running
+                        s.started_at = now
+                    if due_sittings:
+                        await db.commit()
+            except Exception:
+                pass
+            await asyncio.sleep(30)
+
+    # Start Redis subscriber & auto-start scheduler background tasks
     task = asyncio.create_task(manager.redis_subscriber_loop())
+    sched_task = asyncio.create_task(auto_start_sittings_loop())
     yield
     task.cancel()
-    try:
-        await task
-    except asyncio.CancelledError:
-        pass
+    sched_task.cancel()
+    for t in (task, sched_task):
+        try:
+            await t
+        except asyncio.CancelledError:
+            pass
 
 
 app = FastAPI(

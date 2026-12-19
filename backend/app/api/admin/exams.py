@@ -130,7 +130,13 @@ async def create_sitting(
     _: Annotated[dict, Depends(PROCTOR_UP)],
     db: Annotated[AsyncSession, Depends(get_db)],
 ):
-    sitting = ExamSitting(id=uuid.uuid4(), exam_id=exam_id, name=body.name, duration_minutes=body.duration_minutes)
+    sitting = ExamSitting(
+        id=uuid.uuid4(),
+        exam_id=exam_id,
+        name=body.name,
+        duration_minutes=body.duration_minutes,
+        scheduled_start_at=body.scheduled_start_at,
+    )
     db.add(sitting)
     await db.commit()
     await db.refresh(sitting)

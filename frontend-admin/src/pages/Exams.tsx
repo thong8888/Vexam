@@ -32,6 +32,7 @@ export default function ExamsPage() {
   const [sittings, setSittings] = useState<Record<string, any[]>>({})
   const [sitName, setSitName] = useState('')
   const [sitDuration, setSitDuration] = useState(60)
+  const [sitScheduledStart, setSitScheduledStart] = useState('')
 
   const load = () => {
     listExams().then((r) => setExams(r.data)).finally(() => setLoading(false))
@@ -74,9 +75,14 @@ export default function ExamsPage() {
   const handleCreateSitting = async (e: React.FormEvent, examId: string) => {
     e.preventDefault()
     if (!sitName.trim()) return
-    await createSitting(examId, { name: sitName.trim(), duration_minutes: Number(sitDuration) || 60 })
+    await createSitting(examId, {
+      name: sitName.trim(),
+      duration_minutes: Number(sitDuration) || 60,
+      scheduled_start_at: sitScheduledStart ? new Date(sitScheduledStart).toISOString() : undefined,
+    })
     setSitName('')
     setSitDuration(60)
+    setSitScheduledStart('')
     loadSittings(examId)
   }
 

@@ -121,6 +121,7 @@ class ExamOut(BaseModel):
 class SittingCreate(BaseModel):
     name: str
     duration_minutes: int = Field(60, gt=0)
+    scheduled_start_at: datetime | None = None
 
 
 class SittingUpdate(BaseModel):
@@ -136,6 +137,7 @@ class SittingOut(BaseModel):
     status: str
     started_at: datetime | None
     ended_at: datetime | None
+    scheduled_start_at: datetime | None = None
     created_at: datetime
 
     model_config = {"from_attributes": True}
