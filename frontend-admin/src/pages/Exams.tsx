@@ -8,7 +8,7 @@ import {
 } from '../api/exams'
 
 const EXAM_STATUS_LABEL: Record<string, { text: string; cls: string }> = {
-  draft: { text: 'Nháp', cls: 'bg-amber-50 text-amber-700 border border-amber-200/80' },
+  draft: { text: 'Chưa bắt đầu', cls: 'bg-amber-50 text-amber-700 border border-amber-200/80' },
   active: { text: 'Đang diễn ra', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200/80' },
   closed: { text: 'Đã kết thúc', cls: 'bg-slate-100 text-slate-600 border border-slate-200/80' },
 }
