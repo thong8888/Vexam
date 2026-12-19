@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import client from '../api/client'
 import { uiConfirm } from '../components/UiDialog'
+import HamsterLoader from '../components/HamsterLoader'
 
 interface ErrorLogItem {
   timestamp: string
@@ -159,11 +160,7 @@ export default function SystemHealthPage() {
       )}
 
       {loading && !data ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-40 bg-slate-900 rounded-2xl border border-slate-800 animate-pulse" />
-          ))}
-        </div>
+        <HamsterLoader label="Đang tải thông số hệ thống..." />
       ) : data && (
         <>
           {/* Telemetry Cards */}
