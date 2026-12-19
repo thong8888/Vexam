@@ -138,3 +138,17 @@ body {
 .vexam-dark table tbody tr:hover {
   background-color: rgba(30, 41, 59, 0.5) !important;
 }
+
+.vexam-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]),
+.vexam-dark textarea {
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+  box-shadow: 6px 6px 16px #090d16, -6px -6px 16px #273549 !important;
+}
+
+.vexam-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):focus,
+.vexam-dark textarea:focus {
+  outline: 2px solid #334155;
+  background: #1e293b !important;
+  box-shadow: inset 6px 6px 16px #090d16, inset -6px -6px 16px #273549 !important;
+}
