@@ -122,7 +122,7 @@ const ALL_NAV_ITEMS: NavItem[] = [
   { path: 'monitor', label: 'Giám sát', icon: 'monitor', portals: ['admin', 'hoidong', 'giamthi'] },
   { path: 'accounts', label: 'Tài khoản', icon: 'accounts', portals: ['admin'] },
   { path: 'license', label: 'Giấy phép', icon: 'license', portals: ['admin'] },
-  { path: 'system', label: 'Hệ thống & Log', icon: 'system', portals: ['admin'] },
+  { path: 'system', label: 'System Telemetry', icon: 'system', portals: ['admin'] },
 ]
 
 export default function Layout() {
