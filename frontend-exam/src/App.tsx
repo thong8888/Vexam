@@ -78,7 +78,7 @@ export default function App() {
       const hb = setInterval(() => {
         client.post('/exam/heartbeat').catch(() => {})
         loadSession()
-      }, 5000)
+      }, 10000)
       return () => clearInterval(hb)
     }
   }, [token])

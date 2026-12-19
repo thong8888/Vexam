@@ -79,7 +79,7 @@ export default function OrganizePage() {
   useEffect(() => {
     doLoadSessions(sittingId, selectedRooms)
     if (intervalRef.current) clearInterval(intervalRef.current)
-    intervalRef.current = setInterval(() => doLoadSessions(sittingId, selectedRooms), 10000)
+    intervalRef.current = setInterval(() => doLoadSessions(sittingId, selectedRooms), 15000)
     return () => { if (intervalRef.current) clearInterval(intervalRef.current) }
   }, [sittingId, selectedRooms])
 

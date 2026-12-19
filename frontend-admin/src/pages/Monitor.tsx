@@ -98,7 +98,7 @@ export default function MonitorPage() {
     loadSessions()
     getShowScore().then((r) => setShowScoreState(!!r.data?.show_score)).catch(() => {})
     if (intervalRef.current) clearInterval(intervalRef.current)
-    intervalRef.current = setInterval(loadSessions, 5000)
+    intervalRef.current = setInterval(loadSessions, 10000)
     return () => { if (intervalRef.current) clearInterval(intervalRef.current) }
   }, [sittingId, selectedRoom])
 
