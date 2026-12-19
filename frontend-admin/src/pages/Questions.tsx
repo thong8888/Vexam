@@ -309,11 +309,14 @@ export default function QuestionsPage() {
     }))
 
   const handleImageUpload = async (qIdx: number, file: File) => {
+    setUploadingIdx(qIdx)
     try {
       const res = await uploadQuestionImage(file)
       updateQuestion(qIdx, 'image_url', res.data.url)
     } catch (err: any) {
       setMsg('❌ Upload ảnh thất bại: ' + (err.response?.data?.detail || err.message))
+    } finally {
+      setUploadingIdx(null)
     }
   }
 
@@ -492,11 +495,20 @@ D. 6
                     <option value="mcq">Trắc nghiệm</option>
                     <option value="essay">Tự luận (Lý thuyết)</option>
                   </select>
-                  <label className="cursor-pointer text-xs bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-2.5 py-1 rounded border border-indigo-200">
-                    📷 {q.image_url ? 'Đổi ảnh / video' : 'Thêm ảnh / video'}
+                  <label className={`text-xs px-2.5 py-1 rounded border transition-colors ${
+                    uploadingIdx === qIdx
+                      ? 'bg-amber-50 text-amber-700 border-amber-200 cursor-wait'
+                      : 'cursor-pointer bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border-indigo-200'
+                  }`}>
+                    {uploadingIdx === qIdx
+                      ? '⏳ Đang tải lên...'
+                      : q.image_url
+                        ? '📷 Đổi ảnh / video'
+                        : '📷 Thêm ảnh / video'}
                     <input
                       type="file"
                       accept="image/*,video/mp4,video/webm,video/quicktime"
+                      disabled={uploadingIdx === qIdx}
                       className="hidden"
                       onChange={(e) => {
                         const f = e.target.files?.[0]

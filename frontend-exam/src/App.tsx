@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import client from './api'
 import { useExamAuth } from './stores/auth'
+import WaitingMiniGame from './components/WaitingMiniGame'
 
 interface Question {
   id: string
@@ -298,6 +299,7 @@ export default function App() {
               Đăng xuất
             </button>
           </div>
+          <WaitingMiniGame />
         </div>
       </div>
     )
@@ -320,6 +322,7 @@ export default function App() {
               Đăng xuất
             </button>
           </div>
+          <WaitingMiniGame />
         </div>
       </div>
     )
