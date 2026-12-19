@@ -83,9 +83,9 @@ export default function SystemHealthPage() {
   const ramBarColor = ramPct >= 85 ? 'bg-rose-500' : ramPct >= 70 ? 'bg-amber-400' : 'bg-cyan-400'
 
   return (
-    <div className="space-y-5">
+    <div className="-m-6 p-6 min-h-screen bg-[#090d16] space-y-5">
       {/* Command Center Header */}
-      <div className="bg-slate-950 rounded-2xl border border-slate-800 p-5 shadow-lg flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-slate-900/90 rounded-2xl border border-slate-800 p-5 shadow-lg flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-widest bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
@@ -156,7 +156,7 @@ export default function SystemHealthPage() {
           {/* Dark Telemetry Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Backend API */}
-            <div className="bg-slate-950 rounded-2xl border border-slate-800 p-5 shadow-md flex flex-col justify-between gap-3">
+            <div className="bg-slate-900/90 rounded-2xl border border-slate-800 p-5 shadow-md flex flex-col justify-between gap-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-500/20 flex items-center justify-center">
@@ -183,7 +183,7 @@ export default function SystemHealthPage() {
             </div>
 
             {/* PostgreSQL */}
-            <div className="bg-slate-950 rounded-2xl border border-slate-800 p-5 shadow-md flex flex-col justify-between gap-3">
+            <div className="bg-slate-900/90 rounded-2xl border border-slate-800 p-5 shadow-md flex flex-col justify-between gap-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/20 flex items-center justify-center">
@@ -219,7 +219,7 @@ export default function SystemHealthPage() {
             </div>
 
             {/* Redis */}
-            <div className="bg-slate-950 rounded-2xl border border-slate-800 p-5 shadow-md flex flex-col justify-between gap-3">
+            <div className="bg-slate-900/90 rounded-2xl border border-slate-800 p-5 shadow-md flex flex-col justify-between gap-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/20 flex items-center justify-center">
@@ -250,7 +250,7 @@ export default function SystemHealthPage() {
             </div>
 
             {/* Server Resources */}
-            <div className="bg-slate-950 rounded-2xl border border-slate-800 p-5 shadow-md flex flex-col justify-between gap-3">
+            <div className="bg-slate-900/90 rounded-2xl border border-slate-800 p-5 shadow-md flex flex-col justify-between gap-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-violet-500/15 text-violet-400 border border-violet-500/20 flex items-center justify-center">
@@ -288,7 +288,7 @@ export default function SystemHealthPage() {
           </div>
 
           {/* Error Logs Console */}
-          <div className="bg-slate-950 rounded-2xl border border-slate-800 shadow-lg overflow-hidden">
+          <div className="bg-slate-900/90 rounded-2xl border border-slate-800 shadow-lg overflow-hidden">
             <div className="px-5 py-3.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5">
