@@ -441,12 +441,16 @@ export default function MonitorPage() {
                   </td>
                   <td className="px-3 py-3 whitespace-nowrap">{displaySeat}</td>
                   <td className="px-3 py-3">
-                    <span
-                      title={s.status === 'expelled' && s.expel_reason ? `Lý do cấm thi: ${s.expel_reason}` : undefined}
-                      className={`inline-block whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium ${STATUS_COLORS[s.status] || ''}`}
-                    >
-                      {STATUS_LABELS[s.status] || s.status}
-                    </span>
+                    <div className="flex flex-col items-start gap-1">
+                      <span className={`inline-block whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium ${STATUS_COLORS[s.status] || ''}`}>
+                        {STATUS_LABELS[s.status] || s.status}
+                      </span>
+                      {s.status === 'expelled' && s.expel_reason && (
+                        <span className="text-[11px] text-red-600 leading-tight max-w-[160px] break-words">
+                          Lý do: {s.expel_reason}
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-3 py-3">
                     {s.tab_switches > 0 ? (
@@ -457,15 +461,13 @@ export default function MonitorPage() {
                       <span className="text-gray-400 text-xs">0</span>
                     )}
                   </td>
-                  <td className="px-3 py-3 whitespace-nowrap">
-                    <div className="inline-flex items-center gap-1.5">
-                      <span className="font-medium text-slate-800">{s.score ?? '-'}</span>
+                  <td className="px-3 py-3">
+                    <div className="flex flex-col items-start gap-0.5">
+                      <span className="font-medium text-slate-800 whitespace-nowrap">{s.score ?? '-'}</span>
                       {s.penalty_points > 0 && (
-                        <span
-                          title={`Đã trừ ${s.penalty_points} điểm (${s.penalty_reason || 'Vi phạm nhẹ'})`}
-                          className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-amber-100 text-amber-800 cursor-help"
-                        >
-                          −{s.penalty_points}đ
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200/80 leading-tight">
+                          <span className="font-semibold whitespace-nowrap">−{s.penalty_points}đ</span>
+                          {s.penalty_reason && <span className="text-amber-700">· {s.penalty_reason}</span>}
                         </span>
                       )}
                     </div>
