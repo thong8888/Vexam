@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import client from '../api/client'
 import { uiConfirm } from '../components/UiDialog'
 import HamsterLoader from '../components/HamsterLoader'
@@ -41,9 +42,6 @@ function formatUptime(sec: number): string {
 }
 
 export default function SystemHealthPage() {
-  const [data, setData] = useState<SystemHealthData | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
   const [autoRefresh, setAutoRefresh] = useState(true)
   const [darkMode, setDarkMode] = useState(() => document.querySelector('.vexam-dark') !== null)
 
@@ -55,27 +53,22 @@ export default function SystemHealthPage() {
     return () => observer.disconnect()
   }, [])
 
-  const loadHealth = async () => {
-    try {
-      const res = await client.get<SystemHealthData>('/admin/system/health')
-      setData(res.data)
-      setError('')
-    } catch (err: any) {
-      setError(err?.response?.data?.detail || 'Không thể tải thông số hệ thống')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    loadHealth()
-  }, [])
-
-  useEffect(() => {
-    if (!autoRefresh) return
-    const timer = setInterval(loadHealth, 10000)
-    return () => clearInterval(timer)
-  }, [autoRefresh])
+  const {
+    data = null,
+    isLoading: loading,
+    error: queryError,
+    refetch: loadHealth,
+  } = useQuery({
+    queryKey: ['system-health'],
+    queryFn: async ({ signal }) => {
+      const res = await client.get<SystemHealthData>('/admin/system/health', { signal })
+      return res.data
+    },
+    staleTime: 5_000,
+    refetchInterval: autoRefresh ? 10_000 : false,
+    refetchIntervalInBackground: false,
+  })
+  const error = (queryError as any)?.response?.data?.detail || (queryError ? 'Không thể tải thông số hệ thống' : '')
 
   const handleClearLogs = async () => {
     const ok = await uiConfirm('Xóa toàn bộ log lỗi đang lưu trong bộ nhớ?')

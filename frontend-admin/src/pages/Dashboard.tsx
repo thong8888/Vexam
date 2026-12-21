@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { listExams } from '../api/exams'
 import { listCandidates } from '../api/candidates'
 import { listSessions } from '../api/monitor'
@@ -9,46 +9,44 @@ import { getPortalFromPath } from '../utils/portal'
 export default function DashboardPage() {
   const location = useLocation()
   const portal = getPortalFromPath(location.pathname)
-  const [loading, setLoading] = useState(true)
-  const [stats, setStats] = useState({
-    currentExams: 0,
-    activeExams: 0,
-    closedExams: 0,
-    candidates: 0,
-    activeSessions: 0,
-  })
-  const [recentExams, setRecentExams] = useState<any[]>([])
-  const [license, setLicense] = useState<any>(null)
 
-  useEffect(() => {
-    setLoading(true)
-    Promise.allSettled([
-      listExams(),
-      listCandidates(),
-      listSessions(),
-      getLicense(),
-    ]).then(([examsRes, candidatesRes, sessionsRes, licRes]) => {
+  const { data: dashData, isLoading: loading } = useQuery({
+    queryKey: ['dashboard'],
+    queryFn: async () => {
+      const [examsRes, candidatesRes, sessionsRes, licRes] = await Promise.allSettled([
+        listExams(),
+        listCandidates(),
+        listSessions(),
+        getLicense(),
+      ])
       const examsData = examsRes.status === 'fulfilled' ? examsRes.value.data : []
       const candidatesData = candidatesRes.status === 'fulfilled' ? candidatesRes.value.data : []
       const sessionsData = sessionsRes.status === 'fulfilled' ? sessionsRes.value.data : []
       const licData = licRes.status === 'fulfilled' ? licRes.value.data : null
 
-      const currentExams = examsData.filter((e: any) => e.status !== 'closed').length
-      const activeExams = examsData.filter((e: any) => e.status === 'active').length
-      const closedExams = examsData.filter((e: any) => e.status === 'closed').length
-      const active = sessionsData.filter((s: any) => s.status === 'active').length
-      setStats({
-        currentExams,
-        activeExams,
-        closedExams,
-        candidates: candidatesData.length,
-        activeSessions: active,
-      })
-      setRecentExams(examsData.filter((e: any) => e.status !== 'closed').slice(0, 5))
-      if (licData) setLicense(licData)
-      setLoading(false)
-    })
-  }, [])
+      return {
+        stats: {
+          currentExams: examsData.filter((e: any) => e.status !== 'closed').length,
+          activeExams: examsData.filter((e: any) => e.status === 'active').length,
+          closedExams: examsData.filter((e: any) => e.status === 'closed').length,
+          candidates: candidatesData.length,
+          activeSessions: sessionsData.filter((s: any) => s.status === 'active').length,
+        },
+        recentExams: examsData.filter((e: any) => e.status !== 'closed').slice(0, 5),
+        license: licData,
+      }
+    },
+  })
+
+  const stats = dashData?.stats ?? {
+    currentExams: 0,
+    activeExams: 0,
+    closedExams: 0,
+    candidates: 0,
+    activeSessions: 0,
+  }
+  const recentExams = dashData?.recentExams ?? []
+  const license = dashData?.license ?? null
 
   const cards = [
     {

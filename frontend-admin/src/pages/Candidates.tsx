@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { uiAlert, uiConfirm, uiPrompt } from '../components/UiDialog'
 import ExcelImportButton from '../components/ExcelImportButton'
 import HamsterLoader from '../components/HamsterLoader'
@@ -8,21 +9,27 @@ import { listRooms } from '../api/rooms'
 import client from '../api/client'
 
 export default function CandidatesPage() {
-  const [candidates, setCandidates] = useState<any[]>([])
-  const [rooms, setRooms] = useState<any[]>([])
+  const qc = useQueryClient()
   const [search, setSearch] = useState('')
   const [form, setForm] = useState({ cccd: '', full_name: '', student_id: '', class_name: '', faculty: '', room_name: '' })
-  const [loading, setLoading] = useState(true)
   const [importing, setImporting] = useState(false)
   const [importResult, setImportResult] = useState<{ imported: number; updated?: number; skipped: number; errors: string[] } | null>(null)
   const [importError, setImportError] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  const { data: candidates = [], isLoading: loading } = useQuery({
+    queryKey: ['candidates'],
+    queryFn: async () => (await listCandidates()).data,
+  })
+  const { data: rooms = [] } = useQuery({
+    queryKey: ['rooms'],
+    queryFn: async () => (await listRooms()).data || [],
+  })
+
   const load = () => {
-    listCandidates().then((r) => setCandidates(r.data)).finally(() => setLoading(false))
-    listRooms().then((r) => setRooms(r.data || [])).catch(() => {})
+    qc.invalidateQueries({ queryKey: ['candidates'] })
+    qc.invalidateQueries({ queryKey: ['dashboard'] })
   }
-  useEffect(() => { load() }, [])
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault()
