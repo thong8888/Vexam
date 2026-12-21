@@ -199,3 +199,10 @@ flowchart LR
 - **Kiosk**: Chặn phím tắt ở cấp ứng dụng, chưa chặn `Ctrl+Alt+Del` ở cấp hệ điều hành Windows (cần kết hợp Group Policy nếu thi nghiêm ngặt).
 
 Phần mềm thuộc bản quyền của **Nguyễn Huy Thông** (xem chi tiết tại file [`LICENSE`](LICENSE)). Nghiêm cấm sao chép, phân phối hoặc sử dụng thương mại khi chưa có sự đồng ý bằng văn bản của tác giả.
+
+
+## Cập nhật gần nhất (12/2026)
+- **Tối ưu chuyển trang & Hiệu năng**: Tích hợp `@tanstack/react-query` (`staleTime: 15s`, `keepPreviousData`, tự hủy `GET` khi rời trang, `clear()` khi đăng xuất, dừng polling khi ẩn tab), miễn trừ rate limit cho `GET` điều hướng và gộp endpoint `GET /api/admin/system/dashboard`.
+- **Trung tâm Giám sát Hệ thống (`/admin/system`)**: Theo dõi thời gian hoạt động Backend API, độ trễ PostgreSQL, Redis Cache, CPU/RAM server và nhật ký lỗi HTTP 5xx theo thời gian thực.
+- **Giao diện & Trải nghiệm (UI/UX)**: Hỗ trợ chế độ Sáng/Tối toàn trang (`ThemeSwitch`), thanh menu thu gọn/ghim (`SidebarPinToggle`), thẻ hồ sơ (`ProfileCard`), nút Import Excel, ô tìm kiếm kính lúp, checkbox nét vẽ, loader Hamster và lật thẻ 3D cho mini-game phòng chờ.
+- **Nghiệp vụ thi**: Cho phép chọn/điều chuyển phòng thi trực tiếp kèm lý do (tự động đồng bộ phiên thi và thông báo bên Tổ chức thi), tự động đánh số ghế và sửa lỗi đồng hồ đếm ngược chạy sớm khi thí sinh đang ở phòng chờ.
