@@ -30,7 +30,6 @@ export default function DashboardPage() {
           activeSessions: sessionsData.filter((s: any) => s.status === 'active').length,
         },
         recentExams: examsData.filter((e: any) => e.status !== 'closed').slice(0, 5),
-        license: null,
       }
     },
   })
@@ -43,7 +42,6 @@ export default function DashboardPage() {
     activeSessions: 0,
   }
   const recentExams = dashData?.recentExams ?? []
-  const license = dashData?.license ?? null
 
   const cards = [
     {
@@ -119,21 +117,6 @@ export default function DashboardPage() {
           Mở Giám sát trực tiếp
         </Link>
       </div>
-
-      {license && !license.is_valid && (
-        <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-center gap-3 text-sm text-amber-900">
-          <svg className="w-5 h-5 text-amber-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-            <path d="M12 9v4" />
-            <path d="M12 17h.01" />
-          </svg>
-          <span>
-            {license.is_trial
-              ? `Đang dùng thử – hết hạn ${new Date(license.trial_expires_at).toLocaleDateString('vi-VN')}`
-              : 'Giấy phép không hợp lệ. Vui lòng kích hoạt tại trang Giấy phép.'}
-          </span>
-        </div>
-      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {cards.map((s) => (
