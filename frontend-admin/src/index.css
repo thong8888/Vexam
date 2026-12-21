@@ -160,6 +160,21 @@ body {
   color: #e2e8f0 !important;
 }
 
+.vexam-dark,
+.vexam-dark input,
+.vexam-dark select,
+.vexam-dark textarea {
+  color-scheme: dark;
+}
+
+.vexam-dark input[type="datetime-local"],
+.vexam-dark input[type="date"],
+.vexam-dark input[type="time"] {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
 .vexam-dark .bg-indigo-50\/70,
 .vexam-dark .bg-indigo-50\/80,
 .vexam-dark .bg-indigo-50,
