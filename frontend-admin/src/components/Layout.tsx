@@ -183,6 +183,7 @@ export default function Layout() {
       <aside
         onMouseEnter={() => setSidebarHovered(true)}
         onMouseLeave={() => setSidebarHovered(false)}
+        onClick={() => { if (!isExpanded) setSidebarPinned(true) }}
         className={`fixed inset-y-0 left-0 z-40 w-64 ${isExpanded ? 'lg:w-64' : 'lg:w-20'} flex flex-col border-r shrink-0 transition-all duration-300 lg:static lg:translate-x-0 ${
           darkMode
             ? 'bg-[#0b0f19] text-slate-100 border-slate-800/80'

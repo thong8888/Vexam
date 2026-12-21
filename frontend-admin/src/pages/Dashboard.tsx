@@ -17,7 +17,7 @@ export default function DashboardPage() {
         listExams(),
         listCandidates(),
         listSessions(),
-        getLicense(),
+        portal.key === 'admin' ? getLicense() : Promise.resolve({ data: null }),
       ])
       const examsData = examsRes.status === 'fulfilled' ? examsRes.value.data : []
       const candidatesData = candidatesRes.status === 'fulfilled' ? candidatesRes.value.data : []
