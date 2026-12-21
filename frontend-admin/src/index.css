@@ -152,9 +152,17 @@ body {
   color: #c7d2fe !important;
 }
 
-.vexam-dark .bg-emerald-50 {
-  background-color: rgba(6, 78, 59, 0.3) !important;
+.vexam-dark .bg-emerald-50,
+.vexam-dark .bg-green-50 {
+  background-color: rgba(6, 78, 59, 0.28) !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
   color: #6ee7b7 !important;
+}
+
+.vexam-dark .bg-slate-200,
+.vexam-dark .bg-gray-200 {
+  background-color: #334155 !important;
+  color: #e2e8f0 !important;
 }
 
 .vexam-dark .bg-amber-50 {
@@ -201,14 +209,16 @@ body {
 .vexam-dark textarea {
   background: #1e293b !important;
   color: #f1f5f9 !important;
-  box-shadow: 6px 6px 16px #090d16, -6px -6px 16px #273549 !important;
+  border: 1px solid #334155 !important;
+  box-shadow: none !important;
 }
 
 .vexam-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):focus,
 .vexam-dark textarea:focus {
-  outline: 2px solid #334155;
-  background: #1e293b !important;
-  box-shadow: inset 6px 6px 16px #090d16, inset -6px -6px 16px #273549 !important;
+  outline: none !important;
+  border-color: #6366f1 !important;
+  background: #0f172a !important;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25) !important;
 }
 
 /*
