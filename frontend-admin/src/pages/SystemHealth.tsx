@@ -45,15 +45,15 @@ export default function SystemHealthPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [autoRefresh, setAutoRefresh] = useState(true)
-  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('vexam_system_theme') !== 'light')
+  const [darkMode, setDarkMode] = useState(() => document.querySelector('.vexam-dark') !== null)
 
-  const toggleTheme = () => {
-    setDarkMode((prev) => {
-      const next = !prev
-      localStorage.setItem('vexam_system_theme', next ? 'dark' : 'light')
-      return next
-    })
-  }
+  useEffect(() => {
+    const check = () => setDarkMode(document.querySelector('.vexam-dark') !== null)
+    check()
+    const observer = new MutationObserver(check)
+    observer.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] })
+    return () => observer.disconnect()
+  }, [])
 
   const loadHealth = async () => {
     try {
