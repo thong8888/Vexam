@@ -411,12 +411,12 @@ export default function MonitorPage() {
             </tr>
           </thead>
           <tbody>
-            {sessions.map((s) => {
+            {sessions.map((s, idx) => {
               const cand = candidatesMap[s.candidate_id]
               const displayName = s.candidate_name || cand?.full_name || s.candidate_id?.slice(0, 8)
               const displayCccd = s.cccd || cand?.cccd || '-'
               const displayRoom = s.room_name || cand?.room_name
-              const displaySeat = s.seat_label || s.seat_number || cand?.seat_number || '-'
+              const displaySeat = s.seat_label || s.seat_number || cand?.seat_number || `Ghế ${idx + 1}`
               return (
                 <tr key={s.id} className="border-b hover:bg-gray-50">
                   <td className="px-3 py-3">

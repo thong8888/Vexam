@@ -97,8 +97,8 @@ export default function App() {
   }, [token, submittedScore, sessionData?.status, sessionData?.sitting_status, sessionData?.submitted_at])
 
   useEffect(() => {
-    if (secondsLeft === null) return
-    if (secondsLeft === 0 && sessionData?.status !== 'submitted' && submittedScore === null) {
+    if (secondsLeft === null || sessionData?.status !== 'active' || sessionData?.sitting_status !== 'running') return
+    if (secondsLeft === 0 && submittedScore === null) {
       client.post('/exam/submit').then((r) => setSubmittedScore(r.data.score)).catch(() => {})
       return
     }
@@ -106,7 +106,7 @@ export default function App() {
       setSecondsLeft((s) => (s !== null && s > 0 ? s - 1 : 0))
     }, 1000)
     return () => { if (timerRef.current) clearInterval(timerRef.current) }
-  }, [secondsLeft, sessionData?.status, submittedScore])
+  }, [secondsLeft, sessionData?.status, sessionData?.sitting_status, submittedScore])
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
