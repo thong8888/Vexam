@@ -84,6 +84,7 @@ export default function SystemHealthPage() {
     refetchInterval: autoRefresh ? 15_000 : false,
     refetchIntervalInBackground: false,
   })
+  const error = (queryError as any)?.response?.data?.detail || (queryError ? 'Không thể tải thông số hệ thống' : '')
 
   const handleClearLogs = async () => {
     const ok = await uiConfirm('Xóa toàn bộ log lỗi đang lưu trong bộ nhớ?')
