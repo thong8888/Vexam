@@ -55,6 +55,7 @@ export default function SecurityPage() {
   const [savingPw, setSavingPw] = useState(false)
 
   const [enrollData, setEnrollData] = useState<{ secret: string; otpauth_uri: string } | null>(null)
+  const [enrolling, setEnrolling] = useState(false)
   const [enrollCode, setEnrollCode] = useState('')
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null)
   const [savedConfirmed, setSavedConfirmed] = useState(false)
@@ -92,6 +93,8 @@ export default function SecurityPage() {
   }
 
   const handleStartEnroll = async () => {
+    if (enrolling) return
+    setEnrolling(true)
     try {
       const res = await client.post<{ secret: string; otpauth_uri: string }>('/admin/auth/2fa/enroll/start', {
         current_password: enrollPw,
@@ -100,6 +103,8 @@ export default function SecurityPage() {
       setEnrollPw('')
     } catch (err: any) {
       await uiAlert(err?.response?.data?.detail || err?.message || 'Không thể khởi tạo 2FA')
+    } finally {
+      setEnrolling(false)
     }
   }
 
@@ -233,10 +238,11 @@ export default function SecurityPage() {
             </div>
             <button
               type="button"
+              disabled={enrolling}
               onClick={handleStartEnroll}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-50 cursor-pointer"
             >
-              Thiết lập 2FA
+              {enrolling ? 'Đang khởi tạo...' : 'Thiết lập 2FA'}
             </button>
           </div>
         )}
