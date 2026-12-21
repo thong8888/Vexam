@@ -576,6 +576,33 @@ body {
   color: #94a3b8 !important;
 }
 
+/* Custom thin modern scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.45);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.7);
+}
+
+.vexam-dark ::-webkit-scrollbar-thumb {
+  background: rgba(71, 85, 105, 0.65);
+}
+
+.vexam-dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.9);
+}
+
 .uiverse-search-label {
   color: #e3e4e8;
   overflow: hidden;

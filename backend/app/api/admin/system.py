@@ -200,6 +200,7 @@ async def get_audit_logs(
             "username": r.username,
             "action": r.action,
             "ip_address": r.ip_address,
+            "user_agent": r.user_agent,
             "detail": r.detail,
         }
         for r in rows

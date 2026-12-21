@@ -18,6 +18,7 @@ interface AuditLogItem {
   username: string
   action: string
   ip_address: string
+  user_agent: string
   detail: string
 }
 
@@ -449,6 +450,7 @@ export default function SystemHealthPage() {
                       <th className="text-left px-5 py-3 whitespace-nowrap">Tài khoản</th>
                       <th className="text-left px-5 py-3 whitespace-nowrap">Hành động</th>
                       <th className="text-left px-5 py-3 whitespace-nowrap">IP</th>
+                      <th className="text-left px-5 py-3 whitespace-nowrap">Thiết bị / Trình duyệt</th>
                       <th className="text-left px-5 py-3">Ghi chú</th>
                     </tr>
                   </thead>
@@ -472,6 +474,12 @@ export default function SystemHealthPage() {
                         </td>
                         <td className={`px-5 py-2.5 text-xs font-mono whitespace-nowrap ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
                           {log.ip_address}
+                        </td>
+                        <td
+                          title={log.user_agent || ''}
+                          className={`px-5 py-2.5 text-xs max-w-[200px] truncate ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}
+                        >
+                          {log.user_agent || '-'}
                         </td>
                         <td className={`px-5 py-2.5 text-xs ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                           {log.detail || '-'}
