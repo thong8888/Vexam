@@ -4,11 +4,13 @@ import ExcelImportButton from '../components/ExcelImportButton'
 import HamsterLoader from '../components/HamsterLoader'
 import SearchInput from '../components/SearchInput'
 import { listCandidates, createCandidate, deleteCandidate, importCandidatesExcel } from '../api/candidates'
+import { listRooms } from '../api/rooms'
 
 export default function CandidatesPage() {
   const [candidates, setCandidates] = useState<any[]>([])
+  const [rooms, setRooms] = useState<any[]>([])
   const [search, setSearch] = useState('')
-  const [form, setForm] = useState({ cccd: '', full_name: '', student_id: '', class_name: '', faculty: '' })
+  const [form, setForm] = useState({ cccd: '', full_name: '', student_id: '', class_name: '', faculty: '', room_name: '' })
   const [loading, setLoading] = useState(true)
   const [importing, setImporting] = useState(false)
   const [importResult, setImportResult] = useState<{ imported: number; updated?: number; skipped: number; errors: string[] } | null>(null)
@@ -17,6 +19,7 @@ export default function CandidatesPage() {
 
   const load = () => {
     listCandidates().then((r) => setCandidates(r.data)).finally(() => setLoading(false))
+    listRooms().then((r) => setRooms(r.data || [])).catch(() => {})
   }
   useEffect(() => { load() }, [])
 
@@ -26,9 +29,10 @@ export default function CandidatesPage() {
     if (!payload.student_id) delete payload.student_id
     if (!payload.class_name) delete payload.class_name
     if (!payload.faculty) delete payload.faculty
+    if (!payload.room_name) delete payload.room_name
     try {
       await createCandidate(payload)
-      setForm({ cccd: '', full_name: '', student_id: '', class_name: '', faculty: '' })
+      setForm({ cccd: '', full_name: '', student_id: '', class_name: '', faculty: '', room_name: '' })
       load()
       await uiAlert('Đã thêm thí sinh thành công!')
     } catch (err: any) {
@@ -151,6 +155,19 @@ export default function CandidatesPage() {
             />
           </div>
         ))}
+        <div>
+          <label className="block text-xs font-medium text-slate-600 mb-1.5">Phòng thi</label>
+          <select
+            value={form.room_name}
+            onChange={(e) => setForm((f) => ({ ...f, room_name: e.target.value }))}
+            className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+          >
+            <option value="">-- Chọn phòng (tuỳ chọn) --</option>
+            {rooms.map((r) => (
+              <option key={r.id} value={r.name}>{r.name}</option>
+            ))}
+          </select>
+        </div>
         <button type="submit" className="bg-indigo-600 text-white px-4 py-2.5 rounded-xl hover:bg-indigo-700 text-sm font-medium shadow-sm shadow-indigo-600/20 transition-colors">
           + Thêm thí sinh
         </button>
