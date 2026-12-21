@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import * as XLSX from 'xlsx'
 import { listExams, listSittings, getQuestions, saveQuestions, uploadQuestionImage, importQuestionPackage } from '../api/exams'
+import ExcelImportButton from '../components/ExcelImportButton'
 
 interface Option { id: string; text: string }
 interface Question {
@@ -333,12 +334,7 @@ export default function QuestionsPage() {
         <div className="flex gap-2 flex-wrap">
           {/* Excel import */}
           <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.ods" className="hidden" onChange={handleExcelFile} />
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="bg-emerald-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-emerald-700 font-medium shadow-xs transition-colors"
-          >
-            Import Excel
-          </button>
+          <ExcelImportButton onClick={() => fileInputRef.current?.click()} label="Import Excel" />
           {/* International format import (QTI / Aiken / GIFT) */}
           <input ref={pkgInputRef} type="file" accept=".xml,.zip,.txt,.gift,.aiken" className="hidden" onChange={handlePackageFile} />
           <button

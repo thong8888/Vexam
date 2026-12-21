@@ -371,3 +371,46 @@ body {
   from { transform: rotate(0); }
   to { transform: rotate(-1turn); }
 }
+
+/*
+ * From Uiverse.io by omar49511 - https://uiverse.io/omar49511/dangerous-newt-42
+ * MIT License, Copyright (c) omar49511 (Omar Reyes Zamudio)
+ */
+.uiverse-btn-excel {
+  display: inline-flex;
+  position: relative;
+  justify-content: center;
+  align-items: center;
+  background-color: #307750;
+  color: #fff;
+  border-style: none;
+  padding: 0.625rem 1.15rem;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  z-index: 1;
+  box-shadow: 0 4px 10px -3px rgba(0, 0, 0, 0.28);
+  transition: all 250ms;
+  cursor: pointer;
+}
+
+.uiverse-btn-excel > svg {
+  margin-right: 0.6rem;
+  flex-shrink: 0;
+}
+
+.uiverse-btn-excel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0;
+  border-radius: 0.75rem;
+  background-color: #469b61;
+  z-index: -1;
+  transition: all 350ms;
+}
+
+.uiverse-btn-excel:hover::before {
+  width: 100%;
+}
