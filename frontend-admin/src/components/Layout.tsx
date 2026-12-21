@@ -7,6 +7,7 @@ import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../stores/auth'
 import { logout } from '../api/auth'
 import { getPortalFromPath, PortalKey } from '../utils/portal'
+import { queryClient } from '../lib/queryClient'
 import ThemeSwitch from './ThemeSwitch'
 import ProfileCard from './ProfileCard'
 import SidebarPinToggle from './SidebarPinToggle'
@@ -164,6 +165,7 @@ export default function Layout() {
 
   const handleLogout = async () => {
     try { await logout() } catch {}
+    queryClient.clear()
     clearAuth()
     navigate(`${portal.basePath}/login`)
   }
