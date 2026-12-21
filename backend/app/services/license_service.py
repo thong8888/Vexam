@@ -74,7 +74,8 @@ async def verify_and_save_license(raw_key: str, db: AsyncSession) -> LicenseStat
 
 
 async def is_license_active(db: AsyncSession) -> bool:
-    """Return True if a valid license or an unexpired 30-day trial is active."""
+    """License check disabled — always active."""
+    return True
     now = datetime.now(timezone.utc)
     result = await db.execute(select(LicenseState).where(LicenseState.id == 1))
     state = result.scalar_one_or_none()

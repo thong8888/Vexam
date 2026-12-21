@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query'
 import { listExams } from '../api/exams'
 import { listCandidates } from '../api/candidates'
 import { listSessions } from '../api/monitor'
-import { getLicense } from '../api/license'
 import { getPortalFromPath } from '../utils/portal'
 
 export default function DashboardPage() {
@@ -13,16 +12,14 @@ export default function DashboardPage() {
   const { data: dashData, isLoading: loading } = useQuery({
     queryKey: ['dashboard'],
     queryFn: async () => {
-      const [examsRes, candidatesRes, sessionsRes, licRes] = await Promise.allSettled([
+      const [examsRes, candidatesRes, sessionsRes] = await Promise.allSettled([
         listExams(),
         listCandidates(),
         listSessions(),
-        portal.key === 'admin' ? getLicense() : Promise.resolve({ data: null }),
       ])
       const examsData = examsRes.status === 'fulfilled' ? examsRes.value.data : []
       const candidatesData = candidatesRes.status === 'fulfilled' ? candidatesRes.value.data : []
       const sessionsData = sessionsRes.status === 'fulfilled' ? sessionsRes.value.data : []
-      const licData = licRes.status === 'fulfilled' ? licRes.value.data : null
 
       return {
         stats: {
@@ -33,7 +30,7 @@ export default function DashboardPage() {
           activeSessions: sessionsData.filter((s: any) => s.status === 'active').length,
         },
         recentExams: examsData.filter((e: any) => e.status !== 'closed').slice(0, 5),
-        license: licData,
+        license: null,
       }
     },
   })
