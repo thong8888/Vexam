@@ -17,11 +17,11 @@ export default function CandidatesPage() {
   const [importError, setImportError] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const { data: candidates = [], isLoading: loading } = useQuery({
+  const { data: candidates = [], isLoading: loading } = useQuery<any[]>({
     queryKey: ['candidates'],
     queryFn: async () => (await listCandidates()).data,
   })
-  const { data: rooms = [] } = useQuery({
+  const { data: rooms = [] } = useQuery<any[]>({
     queryKey: ['rooms'],
     queryFn: async () => (await listRooms()).data || [],
   })
@@ -237,9 +237,7 @@ export default function CandidatesPage() {
                           if (reason === null) return
                           try {
                             await client.patch(`/admin/candidates/${c.id}`, { room_name: newRoom || null })
-                            setCandidates((prev) =>
-                              prev.map((item) => (item.id === c.id ? { ...item, room_name: newRoom || null } : item))
-                            )
+                            qc.invalidateQueries({ queryKey: ['candidates'] })
                             const logs = JSON.parse(localStorage.getItem('vexam_room_transfer_logs') || '[]')
                             logs.unshift({
                               time: new Date().toLocaleString('vi-VN'),

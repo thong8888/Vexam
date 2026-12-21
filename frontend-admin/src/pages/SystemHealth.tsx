@@ -134,7 +134,7 @@ export default function SystemHealthPage() {
           </button>
           <button
             type="button"
-            onClick={loadHealth}
+            onClick={() => loadHealth()}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition-all cursor-pointer"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">

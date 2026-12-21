@@ -181,7 +181,7 @@ export default function DashboardPage() {
           </div>
         ) : (
           <div className="divide-y divide-slate-100">
-            {recentExams.map((exam) => (
+            {recentExams.map((exam: any) => (
               <div key={exam.id} className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors">
                 <div className="min-w-0">
                   <div className="text-sm font-medium text-slate-900 truncate">{exam.name}</div>
