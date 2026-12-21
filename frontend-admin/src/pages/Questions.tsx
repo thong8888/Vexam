@@ -568,17 +568,17 @@ D. 6
                 </div>
               ) : (
                 <>
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     {q.options.map((opt, oIdx) => {
                       const isCorrect = q.correct_answers.includes(opt.id)
                       return (
-                        <div key={opt.id} className={`flex items-center gap-2 rounded px-3 py-2 border ${isCorrect ? 'bg-green-50 border-green-400' : 'bg-gray-50 border-gray-200'}`}>
-                          <span className="font-bold text-sm w-6 text-gray-600">{opt.id}.</span>
+                        <div key={opt.id} className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 border transition-colors ${isCorrect ? 'bg-green-50 border-green-400' : 'bg-gray-50 border-gray-200'}`}>
+                          <span className="font-bold text-sm w-6 text-gray-600 shrink-0">{opt.id}.</span>
                           <input type="text" value={opt.text} onChange={(e) => updateOption(qIdx, oIdx, e.target.value)}
-                            className="flex-1 bg-transparent border-none outline-none text-sm"
+                            className="flex-1 px-3 py-2 text-sm rounded-lg"
                             placeholder={`Đáp án ${opt.id}...`} />
-                          <button onClick={() => toggleCorrect(qIdx, opt.id)}
-                            className={`text-xs px-2 py-0.5 rounded font-medium ${isCorrect ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-600 hover:bg-green-100'}`}>
+                          <button type="button" onClick={() => toggleCorrect(qIdx, opt.id)}
+                            className={`text-xs px-3 py-1.5 rounded-lg font-semibold shrink-0 transition-colors cursor-pointer ${isCorrect ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-600 hover:bg-green-100'}`}>
                             {isCorrect ? '✓ Đúng' : 'Đúng?'}
                           </button>
                         </div>
