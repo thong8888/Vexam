@@ -160,7 +160,9 @@ export default function SystemHealthPage() {
       )}
 
       {loading && !data ? (
-        <HamsterLoader label="Đang tải thông số hệ thống..." />
+        <div className="py-16 flex items-center justify-center">
+          <HamsterLoader size="lg" label="Đang tải thông số hệ thống..." />
+        </div>
       ) : data && (
         <>
           {/* Telemetry Cards */}

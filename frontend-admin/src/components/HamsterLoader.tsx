@@ -3,34 +3,38 @@
  * MIT License, Copyright (c) Nawsome
  */
 interface HamsterLoaderProps {
+  size?: 'sm' | 'md' | 'lg'
   label?: string
-  scale?: number
 }
 
-export default function HamsterLoader({ label = 'Đang tải dữ liệu...', scale = 0.75 }: HamsterLoaderProps) {
+export default function HamsterLoader({ size = 'md', label }: HamsterLoaderProps) {
+  const fontSize = size === 'sm' ? '7px' : size === 'lg' ? '14px' : '10px'
   return (
-    <div className="flex flex-col items-center justify-center py-8 gap-3">
-      <div style={{ transform: `scale(${scale})` }} className="origin-center">
-        <div aria-label="Orange and tan hamster running in a metal wheel" role="img" className="wheel-and-hamster">
-          <div className="wheel" />
-          <div className="hamster">
-            <div className="hamster__body">
-              <div className="hamster__head">
-                <div className="hamster__ear" />
-                <div className="hamster__eye" />
-                <div className="hamster__nose" />
-              </div>
-              <div className="hamster__limb hamster__limb--fr" />
-              <div className="hamster__limb hamster__limb--fl" />
-              <div className="hamster__limb hamster__limb--br" />
-              <div className="hamster__limb hamster__limb--bl" />
-              <div className="hamster__tail" />
+    <div className="flex flex-col items-center justify-center gap-3">
+      <div
+        aria-label="Orange and tan hamster running in a metal wheel"
+        role="img"
+        className="uiverse-wheel-and-hamster"
+        style={{ fontSize }}
+      >
+        <div className="uiverse-wheel" />
+        <div className="uiverse-hamster">
+          <div className="uiverse-hamster__body">
+            <div className="uiverse-hamster__head">
+              <div className="uiverse-hamster__ear" />
+              <div className="uiverse-hamster__eye" />
+              <div className="uiverse-hamster__nose" />
             </div>
+            <div className="uiverse-hamster__limb uiverse-hamster__limb--fr" />
+            <div className="uiverse-hamster__limb uiverse-hamster__limb--fl" />
+            <div className="uiverse-hamster__limb uiverse-hamster__limb--br" />
+            <div className="uiverse-hamster__limb uiverse-hamster__limb--bl" />
+            <div className="uiverse-hamster__tail" />
           </div>
-          <div className="spoke" />
         </div>
+        <div className="uiverse-spoke" />
       </div>
-      {label && <span className="text-sm font-medium text-slate-500">{label}</span>}
+      {label && <span className="text-xs font-medium text-slate-500">{label}</span>}
     </div>
   )
 }
