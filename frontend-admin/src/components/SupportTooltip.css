@@ -73,15 +73,15 @@ MIT License, Copyright (c) Zain-Muhammad (Zain Muhammad)
 
 .vexam-support-tooltip {
   position: absolute;
-  bottom: 100%;
-  left: 0;
+  top: 50%;
+  left: 100%;
   min-width: 13.5rem;
   max-width: 16rem;
-  transform: translateY(-10px);
+  transform: translate(8px, -50%);
   opacity: 0;
   pointer-events: none;
-  transition: 0.35s ease;
-  padding: 0 0 14px 0;
+  transition: 0.25s ease;
+  padding: 0 0 0 14px;
   z-index: 60;
 }
 
@@ -90,11 +90,12 @@ MIT License, Copyright (c) Zain-Muhammad (Zain Muhammad)
   width: 14px;
   height: 14px;
   background: var(--clr-accent);
-  bottom: 0;
-  left: 16px;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
   position: absolute;
   display: inline-block;
-  clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+  clip-path: polygon(100% 0%, 0% 50%, 100% 100%);
   z-index: -1;
 }
 
@@ -140,7 +141,7 @@ MIT License, Copyright (c) Zain-Muhammad (Zain Muhammad)
 
 .vexam-support-nav-link:hover > .vexam-support-tooltip,
 .vexam-support-nav-link:focus-within > .vexam-support-tooltip {
-  transform: translate(0, 0);
+  transform: translate(0, -50%);
   opacity: 1;
   pointer-events: auto;
 }

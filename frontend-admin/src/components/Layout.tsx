@@ -151,7 +151,12 @@ export default function Layout() {
       return next
     })
   }
-  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('vexam_admin_theme') === 'dark')
+  const [darkMode, setDarkMode] = useState(() => {
+    const saved = localStorage.getItem('vexam_admin_theme')
+    if (saved === 'dark' || saved === 'light') return saved === 'dark'
+    const hour = new Date().getHours()
+    return hour >= 18 || hour < 6
+  })
 
   const toggleDarkMode = () => {
     setDarkMode((prev) => {
