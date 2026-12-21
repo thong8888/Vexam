@@ -222,7 +222,8 @@ app.mount("/api/uploads", StaticFiles(directory="/app/uploads"), name="uploads")
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "app": "vExam"}
+    from datetime import datetime, timezone
+    return {"status": "ok", "app": "vExam", "server_time_utc": datetime.now(timezone.utc).isoformat()}
 
 
 @app.get("/api/health")

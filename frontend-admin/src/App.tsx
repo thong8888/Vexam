@@ -13,6 +13,7 @@ import MonitorPage from './pages/Monitor'
 import AccountsPage from './pages/Accounts'
 import LicensePage from './pages/License'
 import SystemHealthPage from './pages/SystemHealth'
+import SecurityPage from './pages/Security'
 import Layout from './components/Layout'
 import UiDialogHost from './components/UiDialog'
 
@@ -84,6 +85,7 @@ export default function App() {
               {key === 'admin' && (
                 <Route path="system" element={<SystemHealthPage />} />
               )}
+              <Route path="security" element={<SecurityPage />} />
               <Route path="*" element={<Navigate to={base} replace />} />
             </Route>,
           ]
