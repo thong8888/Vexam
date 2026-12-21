@@ -142,3 +142,37 @@ async def clear_error_logs(current_user=Depends(get_current_admin)):
     ERROR_LOGS.clear()
     REQUEST_STATS["errors"] = 0
     return {"ok": True}
+
+
+@router.get("/dashboard")
+async def get_dashboard_summary(
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(get_current_admin),
+):
+    """Combined dashboard summary endpoint to avoid 4 parallel frontend requests."""
+    from sqlalchemy import func, select
+    from app.models import Candidate, Exam, ExamSession
+    from app.models.enums import ExamStatus, SessionStatus
+
+    total_exams = (await db.execute(select(func.count(Exam.id)).where(Exam.status != ExamStatus.closed))).scalar() or 0
+    active_exams = (await db.execute(select(func.count(Exam.id)).where(Exam.status == ExamStatus.active))).scalar() or 0
+    closed_exams = (await db.execute(select(func.count(Exam.id)).where(Exam.status == ExamStatus.closed))).scalar() or 0
+    total_candidates = (await db.execute(select(func.count(Candidate.id)))).scalar() or 0
+    active_sessions = (await db.execute(select(func.count(ExamSession.id)).where(ExamSession.status == SessionStatus.active))).scalar() or 0
+    recent_res = await db.execute(
+        select(Exam).where(Exam.status != ExamStatus.closed).order_by(Exam.created_at.desc()).limit(5)
+    )
+    recent_exams = [
+        {"id": str(e.id), "name": e.name, "description": e.description, "status": e.status.value}
+        for e in recent_res.scalars().all()
+    ]
+    return {
+        "stats": {
+            "currentExams": total_exams,
+            "activeExams": active_exams,
+            "closedExams": closed_exams,
+            "candidates": total_candidates,
+            "activeSessions": active_sessions,
+        },
+        "recentExams": recent_exams,
+    }
