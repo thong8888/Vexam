@@ -413,3 +413,146 @@ body {
 .uiverse-btn-excel:hover::before {
   width: 100%;
 }
+
+/*
+ * From Uiverse.io by Harsha2lucky - https://uiverse.io/Harsha2lucky/lovely-firefox-67
+ * MIT License, Copyright (c) Harsha2lucky
+ */
+.uiverse-search-form {
+  position: relative;
+  width: 100%;
+  max-width: 17em;
+  margin-left: auto;
+}
+
+.uiverse-search-input,
+.uiverse-search-caret {
+  display: block;
+  transition: all 0.5s linear;
+  margin: auto;
+}
+
+.uiverse-search-input {
+  color: #0f172a;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  background: transparent !important;
+  border-radius: 50% !important;
+  box-shadow: 0 0 0 0.2em inset #475569 !important;
+  caret-color: #255ff4;
+  width: 2em;
+  height: 2em;
+  padding: 0 !important;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.vexam-dark .uiverse-search-input {
+  color: #f1f5f9 !important;
+  box-shadow: 0 0 0 0.2em inset #94a3b8 !important;
+}
+
+.uiverse-search-input:focus,
+.uiverse-search-input:valid {
+  background: #e0f2fe !important;
+  border-radius: 0.5rem !important;
+  box-shadow: none !important;
+  padding: 0.5rem 0.85rem !important;
+  transition-duration: 0.25s;
+  transition-delay: 0.25s;
+  width: 100%;
+  height: 2.5em;
+  cursor: text;
+}
+
+.vexam-dark .uiverse-search-input:focus,
+.vexam-dark .uiverse-search-input:valid {
+  background: #1e293b !important;
+}
+
+.uiverse-search-input:focus {
+  animation: uiverse-showCaret 1s steps(1);
+  outline: transparent !important;
+}
+
+.uiverse-search-input:focus + .uiverse-search-caret,
+.uiverse-search-input:valid + .uiverse-search-caret {
+  animation: uiverse-handleToCaret 1s linear;
+  background: transparent;
+  width: 1px;
+  height: 1.5em;
+  transform: translate(0, -1em) rotate(-180deg) translate(7.5em, -0.25em);
+}
+
+.uiverse-search-input::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+.uiverse-search-label {
+  color: #e3e4e8;
+  overflow: hidden;
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.uiverse-search-caret {
+  background: #475569;
+  border-radius: 0 0 0.125em 0.125em;
+  margin-bottom: -0.6em;
+  width: 0.2em;
+  height: 0.85em;
+  transform: translate(0, -1em) rotate(-45deg) translate(0, 0.875em);
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+
+.vexam-dark .uiverse-search-caret {
+  background: #94a3b8;
+}
+
+@keyframes uiverse-showCaret {
+  from { caret-color: transparent; }
+  to { caret-color: #255ff4; }
+}
+
+@keyframes uiverse-handleToCaret {
+  from {
+    background: currentColor;
+    width: 0.2em;
+    height: 0.85em;
+    transform: translate(0, -1em) rotate(-45deg) translate(0, 0.875em);
+  }
+  25% {
+    background: currentColor;
+    width: 0.2em;
+    height: 0.85em;
+    transform: translate(0, -1em) rotate(-180deg) translate(0, 0.875em);
+  }
+  50%, 62.5% {
+    background: #255ff4;
+    width: 1px;
+    height: 1.5em;
+    transform: translate(0, -1em) rotate(-180deg) translate(7.5em, 2.5em);
+  }
+  75%, 99% {
+    background: #255ff4;
+    width: 1px;
+    height: 1.5em;
+    transform: translate(0, -1em) rotate(-180deg) translate(7.5em, -0.25em);
+  }
+  87.5% {
+    background: #255ff4;
+    width: 1px;
+    height: 1.5em;
+    transform: translate(0, -1em) rotate(-180deg) translate(7.5em, 0.125em);
+  }
+  to {
+    background: transparent;
+    width: 1px;
+    height: 1.5em;
+    transform: translate(0, -1em) rotate(-180deg) translate(7.5em, -0.25em);
+  }
+}

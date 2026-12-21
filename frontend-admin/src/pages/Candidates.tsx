@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { uiAlert, uiConfirm } from '../components/UiDialog'
 import ExcelImportButton from '../components/ExcelImportButton'
 import HamsterLoader from '../components/HamsterLoader'
+import SearchInput from '../components/SearchInput'
 import { listCandidates, createCandidate, deleteCandidate, importCandidatesExcel } from '../api/candidates'
 
 export default function CandidatesPage() {
@@ -160,16 +161,11 @@ export default function CandidatesPage() {
           <div className="text-sm font-semibold text-slate-800">
             Danh sách thí sinh <span className="text-slate-400 font-normal">({filteredCandidates.length})</span>
           </div>
-          <div className="relative w-full sm:w-72">
-            <svg className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
-            <input
+          <div className="w-full sm:w-72 flex justify-end">
+            <SearchInput
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={setSearch}
               placeholder="Tìm theo CCCD, họ tên, phòng..."
-              className="w-full pl-9 pr-3.5 py-1.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
             />
           </div>
         </div>
