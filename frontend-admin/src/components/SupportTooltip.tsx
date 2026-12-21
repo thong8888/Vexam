@@ -35,18 +35,6 @@ export default function SupportTooltip({ compact = false }: SupportTooltipProps)
           <div className="vexam-support-tooltip">
             <ul className="vexam-support-menu">
               <li className="vexam-support-link">
-                <a className="vexam-support-links" href="tel:0000001111">
-                  <svg aria-hidden="true" role="img" height="16" width="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                      d="m4.6.7 1.6 1.7c.6.6.7 1.6 0 2.2C5 6.1 5 6.4 7.2 8.7c2.4 2.4 2.7 2.4 4.2 1 .6-.5 1.6-.5 2.2 0l1.7 1.7v.1c.6.5.6 1.5 0 2.1v.1c-1.4 1.4-2.5 2-3.8 2h-.7c-1.6-.3-3.4-1.6-6.1-4.4C-.5 6.1-1 4 2.3.7 2.9.1 3.9.1 4.6.7m-1.2.4c-.2 0-.4.1-.5.3C.1 4 .5 5.9 5.3 10.7s6.6 5.2 9.3 2.4l.2.1-.2-.1c.3-.3.3-.7.1-1L13 10.4a.7.7 0 0 0-1 0c-1.9 1.8-2.7 1.6-5.3-1C4 6.6 3.8 5.8 5.6 4c.3-.3.3-.7 0-1L3.9 1.3a.7.7 0 0 0-.5-.2"
-                      fillRule="evenodd"
-                      fill="#FFF"
-                    />
-                  </svg>
-                  <span>000-000-1111</span>
-                </a>
-              </li>
-              <li className="vexam-support-link">
                 <a className="vexam-support-links" href="#support-hours" onClick={(e) => e.preventDefault()}>
                   <svg aria-hidden="true" role="img" viewBox="0 0 13.971 13.971" height="16" width="16" xmlns="http://www.w3.org/2000/svg">
                     <g>
@@ -58,14 +46,14 @@ export default function SupportTooltip({ compact = false }: SupportTooltipProps)
                 </a>
               </li>
               <li className="vexam-support-link">
-                <a className="vexam-support-links" href="mailto:support@vexam.local">
+                <a className="vexam-support-links" href="mailto:huythong8888@gmail.com">
                   <svg aria-hidden="true" role="img" viewBox="0 0 18.2 13.342" height="16" width="16" xmlns="http://www.w3.org/2000/svg">
                     <path
                       style={{ fill: '#fff' }}
                       d="M17.9 0H.3a.3.3 0 0 0-.3.3v12.742a.3.3 0 0 0 .3.3h17.6a.3.3 0 0 0 .3-.3V.3a.3.3 0 0 0-.3-.3M.85.5h16.554L9.101 6.364Zm6.983 5.576 1.124.799a.25.25 0 0 0 .29 0l1.527-1.08-.133.13 6.719 6.917H.956ZM.5 12.59V.867l6.918 4.915Zm10.533-6.978L17.7.902v11.574ZM.539.5.5.554V.5Z"
                     />
                   </svg>
-                  <span>support@vexam.local</span>
+                  <span>huythong8888@gmail.com</span>
                 </a>
               </li>
             </ul>

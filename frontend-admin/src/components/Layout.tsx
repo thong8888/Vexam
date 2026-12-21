@@ -273,11 +273,13 @@ export default function Layout() {
             </div>
           )}
           {isExpanded && (
-            <div className="flex items-center justify-between">
-              <ThemeSwitch darkMode={darkMode} onToggle={toggleDarkMode} label={darkMode ? 'Chế độ tối' : 'Chế độ sáng'} />
-            </div>
+            <>
+              <div className="flex items-center justify-between">
+                <ThemeSwitch darkMode={darkMode} onToggle={toggleDarkMode} label={darkMode ? 'Chế độ tối' : 'Chế độ sáng'} />
+              </div>
+              <SupportTooltip />
+            </>
           )}
-          <SupportTooltip compact={!isExpanded} />
           <button
             type="button"
             onClick={() => setProfileOpen((v) => !v)}
