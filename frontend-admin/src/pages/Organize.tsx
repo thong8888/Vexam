@@ -232,6 +232,40 @@ export default function OrganizePage() {
         {msg && <span className="text-sm text-indigo-700 font-medium">{msg}</span>}
       </div>
 
+      {(() => {
+        let transferLogs: any[] = []
+        try {
+          transferLogs = JSON.parse(localStorage.getItem('vexam_room_transfer_logs') || '[]')
+        } catch {}
+        if (transferLogs.length === 0) return null
+        return (
+          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4 text-xs text-amber-900">
+            <div className="flex items-center justify-between mb-2">
+              <span className="font-bold text-sm">Thông báo điều chuyển phòng gần đây ({transferLogs.length})</span>
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.removeItem('vexam_room_transfer_logs')
+                  loadSessions()
+                }}
+                className="text-amber-700 hover:underline font-medium cursor-pointer"
+              >
+                Xóa thông báo
+              </button>
+            </div>
+            <ul className="space-y-1 max-h-28 overflow-y-auto">
+              {transferLogs.slice(0, 8).map((log: any, idx: number) => (
+                <li key={idx}>
+                  <span className="font-mono text-amber-700">[{log.time}]</span>{' '}
+                  <strong>{log.name}</strong> ({log.cccd}): {log.from} → <strong>{log.to}</strong>{' '}
+                  <span className="text-amber-800">— Lý do: {log.reason}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      })()}
+
       <div className="bg-white rounded-lg shadow overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 border-b">
