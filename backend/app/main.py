@@ -32,6 +32,8 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    from app.core.mfa import get_fernet
+    get_fernet()
     if settings.jwt_secret in (
         "",
         "change_me",

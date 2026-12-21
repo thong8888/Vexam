@@ -32,6 +32,7 @@ async def _ensure_super_admin(db: AsyncSession) -> None:
         full_name="Super Administrator",
         role=UserRole.super_admin,
         is_active=True,
+        must_change_password=True,
     )
     db.add(admin)
 
