@@ -7,10 +7,10 @@ import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../stores/auth'
 import { logout } from '../api/auth'
 import { getPortalFromPath, PortalKey } from '../utils/portal'
-import { queryClient } from '../lib/queryClient'
 import ThemeSwitch from './ThemeSwitch'
 import ProfileCard from './ProfileCard'
 import SidebarPinToggle from './SidebarPinToggle'
+import { queryClient } from '../lib/queryClient'
 
 type IconName =
   | 'dashboard'

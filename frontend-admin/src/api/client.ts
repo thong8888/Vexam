@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { useAuthStore } from '../stores/auth'
 import { getPortalFromPath } from '../utils/portal'
-import { uiAlert } from '../components/UiDialog'
+import { notifyRateLimitIfNeeded } from '../lib/queryClient'
 
 const client = axios.create({
   baseURL: '/api',
@@ -30,7 +30,7 @@ client.interceptors.response.use(
       err.message = 'Tệp tải lên vượt quá dung lượng cho phép'
     } else if (err.response?.status === 429) {
       err.message = 'Gửi quá nhiều yêu cầu, vui lòng đợi một lát'
-      uiAlert(err.message).catch(() => {})
+      notifyRateLimitIfNeeded(err)
     } else if (err.response?.status >= 500) {
       err.message = 'Máy chủ đang gặp sự cố, vui lòng thử lại sau'
     }
