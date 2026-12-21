@@ -22,6 +22,12 @@ class Settings(BaseSettings):
 
     # Security
     bcrypt_rounds: int = 12
+    mfa_enc_key: str = ""
+    mfa_required_roles: str = "super_admin"
+
+    @property
+    def mfa_required_roles_list(self) -> list[str]:
+        return [r.strip() for r in self.mfa_required_roles.split(",") if r.strip()]
 
     # Uploads
     upload_dir: str = "/app/uploads"

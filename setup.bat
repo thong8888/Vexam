@@ -101,12 +101,13 @@ if "!DOMAIN_VAL!"=="" set DOMAIN_VAL=localhost
 
 for /f "delims=" %%i in ('powershell -Command "[System.Guid]::NewGuid().ToString('N')"') do set DB_PASS=%%i
 for /f "delims=" %%i in ('powershell -Command "[System.Guid]::NewGuid().ToString('N') + [System.Guid]::NewGuid().ToString('N')"') do set JWT_SECRET=%%i
+for /f "delims=" %%i in ('powershell -Command "$b = New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b).Replace('+','-').Replace('/','_')"') do set MFA_ENC_KEY=%%i
 
 powershell -Command ^
     "$lines = Get-Content '.env' -Encoding UTF8;" ^
     "$pgu = ($lines | Where-Object { $_ -match '^POSTGRES_USER=' } | Select-Object -First 1) -replace '^POSTGRES_USER=',''; if (-not $pgu) { $pgu = 'vexam' };" ^
     "$pgd = ($lines | Where-Object { $_ -match '^POSTGRES_DB=' } | Select-Object -First 1) -replace '^POSTGRES_DB=',''; if (-not $pgd) { $pgd = 'vexam_db' };" ^
-    "$map = @{ 'POSTGRES_PASSWORD' = '!DB_PASS!'; 'DATABASE_URL' = ('postgresql+asyncpg://' + $pgu + ':!DB_PASS!@postgres:5432/' + $pgd); 'JWT_SECRET' = '!JWT_SECRET!'; 'DOMAIN' = '!DOMAIN_VAL!'; 'CORS_ORIGINS' = 'http://localhost,http://!DOMAIN_VAL!' };" ^
+    "$map = @{ 'POSTGRES_PASSWORD' = '!DB_PASS!'; 'DATABASE_URL' = ('postgresql+asyncpg://' + $pgu + ':!DB_PASS!@postgres:5432/' + $pgd); 'JWT_SECRET' = '!JWT_SECRET!'; 'MFA_ENC_KEY' = '!MFA_ENC_KEY!'; 'MFA_REQUIRED_ROLES' = 'super_admin'; 'DOMAIN' = '!DOMAIN_VAL!'; 'CORS_ORIGINS' = 'http://localhost,http://!DOMAIN_VAL!' };" ^
     "$out = @(); $seen = @{};" ^
     "foreach ($l in $lines) { if ($l -match '^([A-Z0-9_]+)=') { $k = $matches[1]; if ($map.ContainsKey($k)) { $out += ($k + '=' + $map[$k]); $seen[$k] = $true; continue } }; $out += $l };" ^
     "foreach ($k in $map.Keys) { if (-not $seen.ContainsKey($k)) { $out += ($k + '=' + $map[$k]) } };" ^

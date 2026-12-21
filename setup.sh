@@ -143,6 +143,13 @@ ENVEOF
     set_env POSTGRES_PASSWORD "$DB_PASS"
     set_env DATABASE_URL "postgresql+asyncpg://${PGU}:${DB_PASS}@postgres:5432/${PGD}"
     set_env JWT_SECRET "$(rand 32)"
+    if command -v python3 >/dev/null 2>&1; then
+        MFA_KEY=$(python3 -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())")
+    else
+        MFA_KEY=$(openssl rand -base64 32 | tr '+/' '-_')
+    fi
+    set_env MFA_ENC_KEY "$MFA_KEY"
+    set_env MFA_REQUIRED_ROLES "super_admin"
 
     echo ""
     read -rp "  Domain/IP server [localhost]: " DOMAIN
