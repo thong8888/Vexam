@@ -181,19 +181,25 @@ export default function Layout() {
       <aside
         onMouseEnter={() => setSidebarHovered(true)}
         onMouseLeave={() => setSidebarHovered(false)}
-        className={`fixed inset-y-0 left-0 z-40 w-64 ${isExpanded ? 'lg:w-64' : 'lg:w-20'} bg-slate-950 text-slate-100 flex flex-col border-r border-slate-800/80 shrink-0 transition-all duration-300 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 ${isExpanded ? 'lg:w-64' : 'lg:w-20'} backdrop-blur-xl flex flex-col border-r shrink-0 transition-all duration-300 lg:static lg:translate-x-0 ${
+          darkMode
+            ? 'bg-slate-950/75 text-slate-100 border-slate-800/80'
+            : 'bg-white/75 text-slate-800 border-slate-200/80'
+        } ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className={`px-4 py-5 border-b border-slate-800/80 flex items-center ${isExpanded ? 'justify-between' : 'justify-center'} gap-3`}>
+        <div className={`px-4 py-5 border-b flex items-center ${isExpanded ? 'justify-between' : 'justify-center'} gap-3 ${
+          darkMode ? 'border-slate-800/80' : 'border-slate-200/80'
+        }`}>
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20 shrink-0">
               vE
             </div>
             {isExpanded && (
               <div className="min-w-0">
-                <div className="text-base font-bold tracking-tight text-white">vExam</div>
-                <div className="text-xs text-slate-400 truncate">{portal.title}</div>
+                <div className={`text-base font-bold tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>vExam</div>
+                <div className={`text-xs truncate ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>{portal.title}</div>
               </div>
             )}
           </div>
@@ -205,7 +211,11 @@ export default function Layout() {
         </div>
 
         <nav className="flex-1 py-4 px-3 overflow-y-auto">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 shadow-lg shadow-black/20 p-1.5 space-y-1">
+          <div className={`rounded-2xl border shadow-lg p-1.5 space-y-1 backdrop-blur-md ${
+            darkMode
+              ? 'border-slate-800 bg-slate-900/50 shadow-black/20'
+              : 'border-slate-200/80 bg-white/60 shadow-slate-200/50'
+          }`}>
             {navItems.map((item) => {
               const to = item.path ? `${portal.basePath}/${item.path}` : portal.basePath
               return (
@@ -217,8 +227,12 @@ export default function Layout() {
                   className={({ isActive }) =>
                     `group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium ease-in-out duration-300 ${
                       isActive
-                        ? 'bg-slate-800/90 text-blue-400 border border-blue-400/30 shadow-lg'
-                        : 'text-slate-400 border border-transparent hover:bg-slate-800/50 hover:text-blue-400'
+                        ? darkMode
+                          ? 'bg-slate-800/90 text-blue-400 border border-blue-400/30 shadow-lg'
+                          : 'bg-indigo-50/90 text-indigo-600 border border-indigo-200 shadow-sm'
+                        : darkMode
+                          ? 'text-slate-400 border border-transparent hover:bg-slate-800/50 hover:text-blue-400'
+                          : 'text-slate-600 border border-transparent hover:bg-slate-100/80 hover:text-indigo-600'
                     }`
                   }
                 >
@@ -240,7 +254,9 @@ export default function Layout() {
           </div>
         </nav>
 
-        <div className="relative p-4 border-t border-slate-800/80 bg-slate-900/40 space-y-3">
+        <div className={`relative p-4 border-t space-y-3 ${
+          darkMode ? 'border-slate-800/80 bg-slate-900/40' : 'border-slate-200/80 bg-white/50'
+        }`}>
           {profileOpen && (
             <div className="absolute bottom-full left-3 right-3 mb-2 z-50">
               <ProfileCard
