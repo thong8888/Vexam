@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { uiAlert, uiConfirm } from '../components/UiDialog'
 import ExcelImportButton from '../components/ExcelImportButton'
+import HamsterLoader from '../components/HamsterLoader'
 import { listCandidates, createCandidate, deleteCandidate, importCandidatesExcel } from '../api/candidates'
 
 export default function CandidatesPage() {
@@ -173,11 +174,12 @@ export default function CandidatesPage() {
           </div>
         </div>
 
-        {loading ? (
-          <div className="p-6 space-y-3">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-10 bg-slate-100 rounded-xl animate-pulse" />
-            ))}
+        {loading || importing ? (
+          <div className="py-12 flex items-center justify-center">
+            <HamsterLoader
+              size="md"
+              label={importing ? 'Đang xử lý và import dữ liệu thí sinh...' : 'Đang tải danh sách thí sinh...'}
+            />
           </div>
         ) : (
           <div className="overflow-x-auto">

@@ -15,7 +15,6 @@ body {
   input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]),
   textarea {
     border: none !important;
-    padding: 0.75rem 1rem;
     border-radius: 1rem !important;
     background: #e8e8e8 !important;
     box-shadow: 12px 12px 30px #c5c5c5, -12px -12px 30px #ffffff;
