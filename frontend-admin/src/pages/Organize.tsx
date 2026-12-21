@@ -183,8 +183,8 @@ export default function OrganizePage() {
                     key={r.id}
                     className={`cursor-pointer px-2.5 py-1 rounded border text-xs select-none ${
                       selectedRooms.includes(r.name)
-                        ? 'bg-indigo-600 text-white border-indigo-600'
-                        : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                     }`}
                   >
                     <input
@@ -203,27 +203,35 @@ export default function OrganizePage() {
               type="button"
               disabled={assigning}
               onClick={handleAssign}
-              className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-xs disabled:opacity-50 transition-all cursor-pointer"
             >
-              {assigning ? 'Đang phân phòng...' : '📥 Tạo phiên thi theo phòng'}
+              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <line x1="19" x2="19" y1="8" y2="14" />
+                <line x1="22" x2="16" y1="11" y2="11" />
+              </svg>
+              {assigning ? 'Đang phân phòng...' : 'Tạo phiên thi theo phòng'}
             </button>
 
             {currentSitting?.status === 'pending' && (
               <button
                 type="button"
                 onClick={() => handleSittingControl('start')}
-                className="bg-green-600 text-white px-4 py-2 rounded text-sm hover:bg-green-700"
+                className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-xs transition-all cursor-pointer"
               >
-                ▶ Bắt đầu ca thi
+                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8V4z" /></svg>
+                Bắt đầu ca thi
               </button>
             )}
             {currentSitting?.status === 'running' && (
               <button
                 type="button"
                 onClick={() => handleSittingControl('end')}
-                className="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700"
+                className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-xs transition-all cursor-pointer"
               >
-                ■ Kết thúc ca thi
+                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
+                Kết thúc ca thi
               </button>
             )}
           </div>
