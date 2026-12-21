@@ -160,7 +160,7 @@ async def rate_limit_middleware(request: Request, call_next):
     try:
         r = await get_redis()
         count = await r.incr(key)
-        if count == 1:
+        if count == 1 or await r.ttl(key) == -1:
             await r.expire(key, 60)
         if count > limit:
             return JSONResponse(
