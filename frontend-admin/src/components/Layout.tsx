@@ -225,7 +225,7 @@ export default function Layout() {
                   end={item.end}
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
-                    `group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium ease-in-out duration-300 ${
+                    `group relative flex items-center ${isExpanded ? 'gap-3 px-3.5' : 'justify-center px-0'} py-2.5 rounded-xl text-sm font-medium ease-in-out duration-300 ${
                       isActive
                         ? darkMode
                           ? 'bg-slate-800/90 text-blue-400 border border-blue-400/30 shadow-lg'
