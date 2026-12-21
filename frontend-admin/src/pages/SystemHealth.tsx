@@ -12,6 +12,15 @@ interface ErrorLogItem {
   detail: string
 }
 
+interface AuditLogItem {
+  id: string
+  created_at: string
+  username: string
+  action: string
+  ip_address: string
+  detail: string
+}
+
 interface SystemHealthData {
   uptime_seconds: number
   requests: { total: number; errors: number }
@@ -68,7 +77,13 @@ export default function SystemHealthPage() {
     refetchInterval: autoRefresh ? 10_000 : false,
     refetchIntervalInBackground: false,
   })
-  const error = (queryError as any)?.response?.data?.detail || (queryError ? 'Không thể tải thông số hệ thống' : '')
+  const { data: auditLogs = [] } = useQuery<AuditLogItem[]>({
+    queryKey: ['audit-logs'],
+    queryFn: async ({ signal }) => (await client.get<AuditLogItem[]>('/admin/system/audit-logs', { signal })).data,
+    staleTime: 10_000,
+    refetchInterval: autoRefresh ? 15_000 : false,
+    refetchIntervalInBackground: false,
+  })
 
   const handleClearLogs = async () => {
     const ok = await uiConfirm('Xóa toàn bộ log lỗi đang lưu trong bộ nhớ?')
@@ -393,6 +408,72 @@ export default function SystemHealthPage() {
                         </td>
                         <td className={`px-5 py-3 text-xs font-mono break-all ${darkMode ? 'text-rose-300' : 'text-rose-700'}`}>
                           {err.detail}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          {/* Audit Logs */}
+          <div className={`rounded-2xl border shadow-sm overflow-hidden transition-colors ${
+            darkMode ? 'bg-slate-900/90 border-slate-800 shadow-lg' : 'bg-white border-slate-200/80'
+          }`}>
+            <div className={`px-6 py-4 border-b flex items-center justify-between ${
+              darkMode ? 'bg-slate-900 border-slate-800' : 'bg-slate-50/80 border-slate-200/80'
+            }`}>
+              <div>
+                <h2 className={`text-sm font-bold ${darkMode ? 'text-slate-100' : 'text-slate-900'}`}>
+                  Nhật ký bảo mật &amp; thao tác (Audit Log · {auditLogs.length})
+                </h2>
+                <p className={`text-xs mt-0.5 ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                  50 sự kiện đăng nhập, 2FA, đổi mật khẩu và khóa tài khoản gần nhất
+                </p>
+              </div>
+            </div>
+            {auditLogs.length === 0 ? (
+              <div className={`py-10 text-center text-sm ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                Chưa có bản ghi Audit Log nào.
+              </div>
+            ) : (
+              <div className="overflow-x-auto max-h-[380px] overflow-y-auto">
+                <table className="w-full text-sm">
+                  <thead className={`border-b text-xs uppercase sticky top-0 ${
+                    darkMode ? 'bg-slate-950/60 border-slate-800 text-slate-400' : 'bg-slate-50 border-slate-200 text-slate-500'
+                  }`}>
+                    <tr>
+                      <th className="text-left px-5 py-3 whitespace-nowrap">Thời gian</th>
+                      <th className="text-left px-5 py-3 whitespace-nowrap">Tài khoản</th>
+                      <th className="text-left px-5 py-3 whitespace-nowrap">Hành động</th>
+                      <th className="text-left px-5 py-3 whitespace-nowrap">IP</th>
+                      <th className="text-left px-5 py-3">Ghi chú</th>
+                    </tr>
+                  </thead>
+                  <tbody className={`divide-y ${darkMode ? 'divide-slate-800/70' : 'divide-slate-100'}`}>
+                    {auditLogs.map((log) => (
+                      <tr key={log.id} className={`transition-colors ${darkMode ? 'hover:bg-slate-800/40' : 'hover:bg-slate-50'}`}>
+                        <td className={`px-5 py-2.5 text-xs font-mono whitespace-nowrap ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                          {new Date(log.created_at).toLocaleString('vi-VN')}
+                        </td>
+                        <td className={`px-5 py-2.5 text-xs font-semibold whitespace-nowrap ${darkMode ? 'text-slate-200' : 'text-slate-800'}`}>
+                          {log.username || '-'}
+                        </td>
+                        <td className="px-5 py-2.5 whitespace-nowrap">
+                          <span className={`px-2 py-0.5 rounded text-xs font-mono font-semibold ${
+                            log.action.includes('failed') || log.action.includes('locked')
+                              ? 'bg-rose-500/15 text-rose-400'
+                              : 'bg-indigo-500/15 text-indigo-400'
+                          }`}>
+                            {log.action}
+                          </span>
+                        </td>
+                        <td className={`px-5 py-2.5 text-xs font-mono whitespace-nowrap ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                          {log.ip_address}
+                        </td>
+                        <td className={`px-5 py-2.5 text-xs ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>
+                          {log.detail || '-'}
                         </td>
                       </tr>
                     ))}

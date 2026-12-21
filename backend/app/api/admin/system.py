@@ -176,3 +176,31 @@ async def get_dashboard_summary(
         },
         "recentExams": recent_exams,
     }
+
+
+@router.get("/audit-logs")
+async def get_audit_logs(
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(get_current_admin),
+):
+    raw_role = current_user.get("role") if isinstance(current_user, dict) else getattr(current_user, "role", None)
+    role_val = getattr(raw_role, "value", raw_role)
+    if role_val not in ("super_admin", "admin"):
+        raise HTTPException(status_code=403, detail="Chỉ quản trị viên mới có quyền xem Audit Log")
+
+    from sqlalchemy import select
+    from app.models.audit import AuditLog
+
+    res = await db.execute(select(AuditLog).order_by(AuditLog.created_at.desc()).limit(50))
+    rows = res.scalars().all()
+    return [
+        {
+            "id": str(r.id),
+            "created_at": r.created_at.isoformat(),
+            "username": r.username,
+            "action": r.action,
+            "ip_address": r.ip_address,
+            "detail": r.detail,
+        }
+        for r in rows
+    ]
