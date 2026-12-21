@@ -181,10 +181,10 @@ export default function Layout() {
       <aside
         onMouseEnter={() => setSidebarHovered(true)}
         onMouseLeave={() => setSidebarHovered(false)}
-        className={`fixed inset-y-0 left-0 z-40 w-64 ${isExpanded ? 'lg:w-64' : 'lg:w-20'} backdrop-blur-xl flex flex-col border-r shrink-0 transition-all duration-300 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 ${isExpanded ? 'lg:w-64' : 'lg:w-20'} flex flex-col border-r shrink-0 transition-all duration-300 lg:static lg:translate-x-0 ${
           darkMode
-            ? 'bg-slate-950/75 text-slate-100 border-slate-800/80'
-            : 'bg-white/75 text-slate-800 border-slate-200/80'
+            ? 'bg-[#0b0f19] text-slate-100 border-slate-800/80'
+            : 'bg-slate-50 text-slate-800 border-slate-200/80'
         } ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
@@ -211,10 +211,10 @@ export default function Layout() {
         </div>
 
         <nav className="flex-1 py-4 px-3 overflow-y-auto">
-          <div className={`rounded-2xl border shadow-lg p-1.5 space-y-1 backdrop-blur-md ${
+          <div className={`rounded-2xl border p-1.5 space-y-1 ${
             darkMode
-              ? 'border-slate-800 bg-slate-900/50 shadow-black/20'
-              : 'border-slate-200/80 bg-white/60 shadow-slate-200/50'
+              ? 'border-slate-800 bg-[#111827] shadow-md shadow-black/20'
+              : 'border-slate-200/80 bg-white shadow-xs'
           }`}>
             {navItems.map((item) => {
               const to = item.path ? `${portal.basePath}/${item.path}` : portal.basePath
@@ -255,7 +255,7 @@ export default function Layout() {
         </nav>
 
         <div className={`relative p-4 border-t space-y-3 ${
-          darkMode ? 'border-slate-800/80 bg-slate-900/40' : 'border-slate-200/80 bg-white/50'
+          darkMode ? 'border-slate-800/80 bg-[#0b0f19]' : 'border-slate-200/80 bg-slate-50'
         }`}>
           {profileOpen && (
             <div className="absolute bottom-full left-3 right-3 mb-2 z-50">
