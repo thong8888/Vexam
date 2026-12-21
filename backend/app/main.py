@@ -137,6 +137,7 @@ async def rate_limit_middleware(request: Request, call_next):
     if (
         request.method == "GET"
         or path == "/health"
+        or path == "/api/admin/auth/logout"
         or path.startswith("/api/uploads")
         or path.startswith("/ws")
         or path in ("/api/exam/answers", "/api/exam/heartbeat")
