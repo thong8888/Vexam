@@ -143,7 +143,13 @@ body {
 .vexam-dark .hover\:bg-slate-100:hover,
 .vexam-dark .hover\:bg-gray-100:hover,
 .vexam-dark .hover\:bg-slate-200:hover,
-.vexam-dark .hover\:bg-gray-200:hover {
+.vexam-dark .hover\:bg-gray-200:hover,
+.vexam-dark [class*="hover:bg-slate-50"]:hover,
+.vexam-dark [class*="hover:bg-gray-50"]:hover,
+.vexam-dark [class*="hover:bg-slate-100"]:hover,
+.vexam-dark [class*="hover:bg-gray-100"]:hover,
+.vexam-dark [class*="hover:bg-slate-200"]:hover,
+.vexam-dark [class*="hover:bg-gray-200"]:hover {
   background-color: #1e293b !important;
   color: #f8fafc !important;
 }
