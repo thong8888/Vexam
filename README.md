@@ -220,3 +220,22 @@ Phần mềm thuộc bản quyền của **Nguyễn Huy Thông** (xem chi tiết
   ```
 - **Đồng bộ thời gian (quan trọng cho TOTP)**: Máy ảo VMware cần bật đồng bộ giờ (`chrony` hoặc `systemd-timesyncd` + VMware Tools time sync) và kiểm tra bằng `timedatectl`.
 - **HTTPS nội bộ (LAN)**: Mặc định Caddy chạy HTTP cổng 80. Khi triển khai thực tế, nên bật `tls internal` trong `caddy/Caddyfile` và cài root CA của Caddy lên máy quản trị để mã hoá mật khẩu và mã OTP trên đường truyền.
+
+
+## Tính năng nổi bật của hệ thống vExam
+- **4 cổng phân quyền tách biệt (`/admin`, `/hoidong`, `/giamthi`, `/`)**: Giao diện và màu sắc nhận diện riêng theo vai trò (`super_admin`, `admin`, `proctor`, `room_proctor`, thí sinh).
+- **Bảo mật cấp cao (2FA TOTP & Chính sách mật khẩu)**:
+  - Bắt buộc xác thực 2 bước (TOTP) cho `super_admin` (cấu hình qua `MFA_REQUIRED_ROLES`), tạo mã QR offline ngay trên trình duyệt, kèm 10 mã khôi phục dùng 1 lần.
+  - Chính sách mật khẩu mạnh (12–64 ký tự), tự động khóa tài khoản 15 phút khi nhập sai quá 5 lần, ghi đầy đủ `audit_logs`, và CLI khôi phục `reset_password` / `reset_2fa`.
+- **Quản lý kỳ thi & Ca thi linh hoạt**:
+  - Hỗ trợ hẹn giờ mở ca thi tự động (`scheduled_start_at`) hoặc điều khiển thủ công (Bắt đầu, Tạm dừng, Tiếp tục, Bù giờ, Kết thúc).
+  - Lưu lịch sử kỳ thi và xuất báo cáo kết quả ra file Excel.
+- **Nạp đề thi đa định dạng & Đa phương tiện**:
+  - Hỗ trợ Trắc nghiệm, Tự luận, Import từ Excel (`.xlsx`), QTI / Aiken / GIFT, văn bản, và đính kèm hình ảnh, GIF, video (`.mp4`, `.webm`, `.mov`).
+- **Tổ chức thi & Giám sát thời gian thực (WebSocket)**:
+  - Điều chuyển phòng thi trực tiếp kèm lý do và thông báo đồng bộ sang Tổ chức thi.
+  - Theo dõi trạng thái làm bài, đếm số lần rời tab, duyệt vào phòng, chấm điểm tự luận, xem bài làm chi tiết (kèm ảnh/video), trừ điểm, khóa bài / cấm thi.
+- **Trung tâm Giám sát Hệ thống (`/admin/system`)**:
+  - Theo dõi uptime Backend API, độ trễ PostgreSQL, Redis Cache, CPU/RAM máy chủ và nhật ký lỗi HTTP 5xx theo thời gian thực.
+- **Hiệu năng & Trải nghiệm hiện đại**:
+  - Tối ưu điều hướng với TanStack Query (`staleTime: 15s`, tự hủy request cũ khi chuyển trang), hỗ trợ chế độ Sáng/Tối toàn trang, thanh menu thu gọn/ghim, và mini-game lật thẻ 3D thư giãn cho thí sinh ở phòng chờ.
