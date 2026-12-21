@@ -88,7 +88,7 @@ export default function DateTimePicker({
         ref={btnRef}
         type="button"
         onClick={toggleOpen}
-        className={`w-full flex items-center justify-between gap-2 border rounded-xl px-3 py-2 text-sm transition-all ${
+        className={`w-full min-h-[42px] flex items-center justify-between gap-2 border rounded-xl px-3 py-2 text-sm transition-all ${
           open
             ? 'bg-white border-indigo-500 ring-2 ring-indigo-500/20'
             : 'bg-slate-50/70 border-slate-200 hover:bg-white'

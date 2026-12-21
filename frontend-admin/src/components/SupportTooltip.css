@@ -4,12 +4,20 @@ MIT License, Copyright (c) Zain-Muhammad (Zain Muhammad)
 */
 
 .vexam-support-wrapper {
+  --clr-btn: #ffffff;
+  --clr-dropdown: #ffffff;
+  --clr-nav-hover: #f1f5f9;
+  --clr-light: #0f172a;
+  --clr-accent: #0891b2;
+  width: 100%;
+}
+
+.vexam-dark .vexam-support-wrapper {
   --clr-btn: rgb(2 22 36);
   --clr-dropdown: rgb(2 22 36);
   --clr-nav-hover: rgb(4 33 54);
   --clr-light: #ffffff;
   --clr-accent: #00c1d5;
-  width: 100%;
 }
 
 .vexam-support-container,
@@ -68,7 +76,7 @@ MIT License, Copyright (c) Zain-Muhammad (Zain Muhammad)
 }
 
 .vexam-support-nav-link svg {
-  fill: #fff;
+  fill: currentColor;
 }
 
 .vexam-support-tooltip {
@@ -129,8 +137,8 @@ MIT License, Copyright (c) Zain-Muhammad (Zain Muhammad)
 }
 
 .vexam-support-link > a:hover {
-  background-color: rgba(0, 193, 213, 0.12);
-  color: #67e8f9;
+  background-color: rgba(8, 145, 178, 0.12);
+  color: var(--clr-accent);
 }
 
 .vexam-support-menu svg {
