@@ -259,7 +259,7 @@ export default function Layout() {
         <div className={`relative p-4 border-t space-y-3 ${
           darkMode ? 'border-slate-800/80 bg-[#0b0f19]' : 'border-slate-200/80 bg-slate-50'
         }`}>
-          {profileOpen && (
+          {profileOpen && isExpanded && (
             <div className="absolute bottom-full left-3 right-3 mb-2 z-50">
               <ProfileCard
                 username={username || 'admin'}
