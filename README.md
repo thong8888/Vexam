@@ -1,8 +1,30 @@
-# vExam — Hệ thống Quản lý & Tổ chức Thi Trực tuyến (LAN / On-Premise)
+# vExam — Hệ thống quản lý phòng thi và giám sát trực tuyến
+
+vExam giúp nhà trường và hội đồng thi tổ chức kỳ thi, nạp đề đa định dạng và giám sát thí sinh theo thời gian thực ngay trên mạng nội bộ.
+
+## Features
+- Tách biệt 4 cổng truy cập theo vai trò: Quản trị, Hội đồng, Giám thị và Thí sinh
+- Bảo mật tài khoản quản trị với 2FA (TOTP), 10 mã khôi phục dùng 1 lần và khóa 15 phút khi nhập sai 5 lần
+- Nạp đề thi trắc nghiệm, tự luận từ Excel, QTI/Aiken/GIFT kèm ảnh, GIF và video
+- Giám sát làm bài trực tiếp qua WebSocket: duyệt vào phòng, tạm dừng, bù giờ, chấm điểm và khóa bài
+- Trung tâm giám sát hệ thống theo dõi độ trễ PostgreSQL, Redis, RAM/CPU và nhật ký Audit Log
+
+## Cài đặt
+```bash
+git clone https://github.com/thong8888/Vexam.git
+cd Vexam
+bash setup.sh
+```
+
+## Vận hành
+```bash
+bash deploy.sh
+docker compose ps
+```
+
+---
 
 > **Bản quyền © 2026 Nguyễn Huy Thông.** Mọi quyền được bảo lưu.
-
-**vExam** là hệ thống quản lý phòng thi, nạp đề, tổ chức thi và giám sát thí sinh theo thời gian thực, được thiết kế để triển khai nhanh chóng qua Docker trên mạng nội bộ (LAN) hoặc máy chủ riêng.
 
 ---
 
