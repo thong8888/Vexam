@@ -138,6 +138,65 @@ body {
   background-color: rgba(30, 41, 59, 0.5) !important;
 }
 
+.vexam-dark .bg-slate-100,
+.vexam-dark .bg-gray-100 {
+  background-color: #1e293b !important;
+  color: #e2e8f0 !important;
+}
+
+.vexam-dark .bg-indigo-50\/70,
+.vexam-dark .bg-indigo-50,
+.vexam-dark .bg-blue-50 {
+  background-color: rgba(49, 46, 129, 0.28) !important;
+  border-color: rgba(99, 102, 241, 0.3) !important;
+  color: #c7d2fe !important;
+}
+
+.vexam-dark .bg-emerald-50 {
+  background-color: rgba(6, 78, 59, 0.3) !important;
+  color: #6ee7b7 !important;
+}
+
+.vexam-dark .bg-amber-50 {
+  background-color: rgba(120, 53, 15, 0.3) !important;
+  color: #fcd34d !important;
+}
+
+.vexam-dark .bg-rose-50,
+.vexam-dark .bg-red-50 {
+  background-color: rgba(136, 19, 55, 0.3) !important;
+  color: #fda4af !important;
+}
+
+.vexam-dark .text-slate-500,
+.vexam-dark .text-gray-500,
+.vexam-dark .text-slate-400,
+.vexam-dark .text-gray-400 {
+  color: #94a3b8 !important;
+}
+
+.vexam-dark .text-indigo-900,
+.vexam-dark .text-indigo-700 {
+  color: #a5b4fc !important;
+}
+
+.vexam-dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+.vexam-dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1e293b !important;
+}
+
+.vexam-dark select {
+  background-color: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+.vexam-dark code {
+  background-color: #1e293b !important;
+  color: #e2e8f0 !important;
+  border-color: #334155 !important;
+}
+
 .vexam-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]),
 .vexam-dark textarea {
   background: #1e293b !important;
@@ -488,6 +547,20 @@ body {
 
 .uiverse-search-input::-webkit-search-decoration {
   -webkit-appearance: none;
+}
+
+.uiverse-search-input::placeholder {
+  color: transparent !important;
+}
+
+.uiverse-search-input:focus::placeholder,
+.uiverse-search-input:valid::placeholder {
+  color: #64748b !important;
+}
+
+.vexam-dark .uiverse-search-input:focus::placeholder,
+.vexam-dark .uiverse-search-input:valid::placeholder {
+  color: #94a3b8 !important;
 }
 
 .uiverse-search-label {
