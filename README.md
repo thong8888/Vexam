@@ -206,3 +206,17 @@ Phần mềm thuộc bản quyền của **Nguyễn Huy Thông** (xem chi tiết
 - **Trung tâm Giám sát Hệ thống (`/admin/system`)**: Theo dõi thời gian hoạt động Backend API, độ trễ PostgreSQL, Redis Cache, CPU/RAM server và nhật ký lỗi HTTP 5xx theo thời gian thực.
 - **Giao diện & Trải nghiệm (UI/UX)**: Hỗ trợ chế độ Sáng/Tối toàn trang (`ThemeSwitch`), thanh menu thu gọn/ghim (`SidebarPinToggle`), thẻ hồ sơ (`ProfileCard`), nút Import Excel, ô tìm kiếm kính lúp, checkbox nét vẽ, loader Hamster và lật thẻ 3D cho mini-game phòng chờ.
 - **Nghiệp vụ thi**: Cho phép chọn/điều chuyển phòng thi trực tiếp kèm lý do (tự động đồng bộ phiên thi và thông báo bên Tổ chức thi), tự động đánh số ghế và sửa lỗi đồng hồ đếm ngược chạy sớm khi thí sinh đang ở phòng chờ.
+
+
+## Bảo mật, 2FA (TOTP), Đồng bộ giờ & HTTPS nội bộ
+- **Bắt buộc 2FA (`MFA_REQUIRED_ROLES`)**: Mặc định `super_admin` bắt buộc bật 2FA (TOTP). Khoá mã hoá secret lưu tại biến môi trường `MFA_ENC_KEY` (tự sinh bởi `setup.sh` / `setup.bat`).
+- **Khôi phục khi mất thiết bị 2FA**:
+  ```bash
+  docker exec -it vexam-backend-1 python3 -m app.reset_2fa <username>
+  ```
+- **Đặt lại mật khẩu qua CLI**:
+  ```bash
+  docker exec -it vexam-backend-1 python3 -m app.reset_password <username> <new_password>
+  ```
+- **Đồng bộ thời gian (quan trọng cho TOTP)**: Máy ảo VMware cần bật đồng bộ giờ (`chrony` hoặc `systemd-timesyncd` + VMware Tools time sync) và kiểm tra bằng `timedatectl`.
+- **HTTPS nội bộ (LAN)**: Mặc định Caddy chạy HTTP cổng 80. Khi triển khai thực tế, nên bật `tls internal` trong `caddy/Caddyfile` và cài root CA của Caddy lên máy quản trị để mã hoá mật khẩu và mã OTP trên đường truyền.
