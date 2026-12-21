@@ -34,6 +34,42 @@ async def get_current_admin(
     payload = _extract_payload(credentials)
     if payload.get("type") != "admin":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
+    scope = payload.get("scope")
+    if scope in ("mfa_pending", "mfa_enroll"):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="MFA verification required")
+
+    sub = payload.get("sub")
+    tv = payload.get("tv")
+    if sub is not None and tv is not None:
+        from sqlalchemy import select
+        from app.models import Admin
+        from app.core.redis import get_redis
+        import uuid
+
+        cached_tv = None
+        try:
+            r = await get_redis()
+            raw = await r.get(f"tv_cache:{sub}")
+            if raw is not None:
+                cached_tv = int(raw.decode() if isinstance(raw, bytes) else raw)
+        except Exception:
+            pass
+
+        if cached_tv is None:
+            async with AsyncSessionLocal() as session:
+                res = await session.execute(select(Admin.token_version).where(Admin.id == uuid.UUID(sub)))
+                row = res.scalar_one_or_none()
+                if row is None:
+                    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+                cached_tv = int(row)
+                try:
+                    r = await get_redis()
+                    await r.setex(f"tv_cache:{sub}", 10, str(cached_tv))
+                except Exception:
+                    pass
+
+        if int(tv) != cached_tv:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Phiên đăng nhập đã hết hiệu lực")
     return payload
 
 
