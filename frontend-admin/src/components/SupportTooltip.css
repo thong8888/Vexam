@@ -1,0 +1,150 @@
+/*
+From Uiverse.io by Zain-Muhammad - https://uiverse.io/Zain-Muhammad/proud-ladybug-47
+MIT License, Copyright (c) Zain-Muhammad (Zain Muhammad)
+*/
+
+.vexam-support-wrapper {
+  --clr-btn: rgb(2 22 36);
+  --clr-dropdown: rgb(2 22 36);
+  --clr-nav-hover: rgb(4 33 54);
+  --clr-light: #ffffff;
+  --clr-accent: #00c1d5;
+  width: 100%;
+}
+
+.vexam-support-container,
+.vexam-support-menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vexam-support-wrapper > .vexam-support-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.vexam-support-nav-link {
+  position: relative;
+  width: 100%;
+}
+
+.vexam-support-nav-link > .vexam-support-tab {
+  color: var(--clr-light);
+  background: var(--clr-btn);
+  padding: 0.65rem 0.9rem;
+  letter-spacing: 1px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  column-gap: 10px;
+  justify-content: center;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: 1px solid var(--clr-accent);
+  border-radius: 0.75rem;
+  transition: 0.3s ease-in-out;
+  width: 100%;
+}
+
+.vexam-support-nav-link.is-compact > .vexam-support-tab {
+  padding: 0.6rem;
+}
+
+.vexam-support-nav-link > .vexam-support-tab svg {
+  transition: 0.3s ease-in-out;
+  flex-shrink: 0;
+}
+
+.vexam-support-nav-link > .vexam-support-tab:hover svg {
+  transform: rotate(360deg);
+}
+
+.vexam-support-links {
+  text-decoration: none;
+}
+
+.vexam-support-nav-link svg {
+  fill: #fff;
+}
+
+.vexam-support-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  min-width: 13.5rem;
+  max-width: 16rem;
+  transform: translateY(-10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.35s ease;
+  padding: 0 0 14px 0;
+  z-index: 60;
+}
+
+.vexam-support-tooltip::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: var(--clr-accent);
+  bottom: 0;
+  left: 16px;
+  position: absolute;
+  display: inline-block;
+  clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+  z-index: -1;
+}
+
+.vexam-support-tooltip .vexam-support-menu {
+  padding: 8px 0;
+  background-color: var(--clr-dropdown);
+  border: 1px solid var(--clr-accent);
+  border-radius: 0.75rem;
+  position: relative;
+  box-shadow: 0 12px 30px rgba(2, 22, 36, 0.45);
+}
+
+.vexam-support-link {
+  position: relative;
+}
+
+.vexam-support-link:not(:last-child) {
+  border-bottom: 1px solid rgba(0, 193, 213, 0.15);
+}
+
+.vexam-support-link > a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  column-gap: 10px;
+  background-color: transparent;
+  color: var(--clr-light);
+  padding: 0.5rem 0.9rem;
+  font-size: 0.75rem;
+  transition: 0.25s;
+}
+
+.vexam-support-link > a:hover {
+  background-color: rgba(0, 193, 213, 0.12);
+  color: #67e8f9;
+}
+
+.vexam-support-menu svg {
+  height: 16px;
+  width: 16px;
+  flex-shrink: 0;
+}
+
+.vexam-support-nav-link:hover > .vexam-support-tooltip,
+.vexam-support-nav-link:focus-within > .vexam-support-tooltip {
+  transform: translate(0, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.vexam-support-nav-link:hover > .vexam-support-tab {
+  background-color: var(--clr-nav-hover);
+}

@@ -10,6 +10,7 @@ import { getPortalFromPath, PortalKey } from '../utils/portal'
 import ThemeSwitch from './ThemeSwitch'
 import ProfileCard from './ProfileCard'
 import SidebarPinToggle from './SidebarPinToggle'
+import SupportTooltip from './SupportTooltip'
 import { queryClient } from '../lib/queryClient'
 
 type IconName =
@@ -276,6 +277,7 @@ export default function Layout() {
               <ThemeSwitch darkMode={darkMode} onToggle={toggleDarkMode} label={darkMode ? 'Chế độ tối' : 'Chế độ sáng'} />
             </div>
           )}
+          <SupportTooltip compact={!isExpanded} />
           <button
             type="button"
             onClick={() => setProfileOpen((v) => !v)}
