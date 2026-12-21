@@ -5,6 +5,7 @@ import HamsterLoader from '../components/HamsterLoader'
 import SearchInput from '../components/SearchInput'
 import { listCandidates, createCandidate, deleteCandidate, importCandidatesExcel } from '../api/candidates'
 import { listRooms } from '../api/rooms'
+import client from '../api/client'
 
 export default function CandidatesPage() {
   const [candidates, setCandidates] = useState<any[]>([])
@@ -216,11 +217,26 @@ export default function CandidatesPage() {
                     <td className="px-4 py-3 text-slate-600">{c.target_group || '-'}</td>
                     <td className="px-4 py-3 text-center text-slate-700">{c.attempt_number ?? 1}</td>
                     <td className="px-4 py-3">
-                      {c.room_name ? (
-                        <span className="bg-indigo-50 text-indigo-700 border border-indigo-200/60 px-2.5 py-0.5 rounded-full text-xs font-medium">
-                          {c.room_name}
-                        </span>
-                      ) : <span className="text-slate-400">-</span>}
+                      <select
+                        value={c.room_name || ''}
+                        onChange={async (e) => {
+                          const newRoom = e.target.value
+                          try {
+                            await client.patch(`/admin/candidates/${c.id}`, { room_name: newRoom || null })
+                            setCandidates((prev) =>
+                              prev.map((item) => (item.id === c.id ? { ...item, room_name: newRoom || null } : item))
+                            )
+                          } catch {
+                            await uiAlert('Không thể đổi phòng cho thí sinh')
+                          }
+                        }}
+                        className="border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-medium bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                      >
+                        <option value="">-- Chưa xếp phòng --</option>
+                        {rooms.map((r) => (
+                          <option key={r.id} value={r.name}>{r.name}</option>
+                        ))}
+                      </select>
                     </td>
                     <td className="px-4 py-3 text-right">
                       <button
