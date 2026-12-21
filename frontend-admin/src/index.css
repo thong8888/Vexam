@@ -165,8 +165,10 @@ body {
   color: #e2e8f0 !important;
 }
 
-.vexam-dark .bg-amber-50 {
+.vexam-dark .bg-amber-50,
+.vexam-dark .bg-yellow-50 {
   background-color: rgba(120, 53, 15, 0.3) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
   color: #fcd34d !important;
 }
 

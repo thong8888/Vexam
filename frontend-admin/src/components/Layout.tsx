@@ -265,7 +265,7 @@ export default function Layout() {
                 username={username || 'admin'}
                 role={role || portal.roleLabel}
                 showSystemLink={portal.key === 'admin'}
-                onProfileClick={portal.key === 'admin' ? () => { setProfileOpen(false); navigate(`${portal.basePath}/accounts`) } : undefined}
+                onProfileClick={() => { setProfileOpen(false); navigate(`${portal.basePath}/security`) }}
                 onSystemClick={() => { setProfileOpen(false); navigate(`${portal.basePath}/system`) }}
                 onLogout={() => { setProfileOpen(false); handleLogout() }}
               />
