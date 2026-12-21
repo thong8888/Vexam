@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { uiAlert, uiConfirm } from '../components/UiDialog'
+import { uiAlert, uiConfirm, uiPrompt } from '../components/UiDialog'
 import ExcelImportButton from '../components/ExcelImportButton'
 import HamsterLoader from '../components/HamsterLoader'
 import SearchInput from '../components/SearchInput'
@@ -221,11 +221,29 @@ export default function CandidatesPage() {
                         value={c.room_name || ''}
                         onChange={async (e) => {
                           const newRoom = e.target.value
+                          const oldRoom = c.room_name || 'Chưa xếp phòng'
+                          if (newRoom === (c.room_name || '')) return
+                          const reason = await uiPrompt(
+                            `Chuyển thí sinh ${c.full_name} từ "${oldRoom}" sang "${newRoom || 'Chưa xếp phòng'}".\nNhập lý do chuyển phòng:`,
+                            'Điều chuyển phòng thi'
+                          )
+                          if (reason === null) return
                           try {
                             await client.patch(`/admin/candidates/${c.id}`, { room_name: newRoom || null })
                             setCandidates((prev) =>
                               prev.map((item) => (item.id === c.id ? { ...item, room_name: newRoom || null } : item))
                             )
+                            const logs = JSON.parse(localStorage.getItem('vexam_room_transfer_logs') || '[]')
+                            logs.unshift({
+                              time: new Date().toLocaleString('vi-VN'),
+                              name: c.full_name,
+                              cccd: c.cccd,
+                              from: oldRoom,
+                              to: newRoom || 'Chưa xếp phòng',
+                              reason: reason.trim() || 'Điều chuyển phòng thi',
+                            })
+                            localStorage.setItem('vexam_room_transfer_logs', JSON.stringify(logs.slice(0, 20)))
+                            await uiAlert(`Đã chuyển ${c.full_name} sang ${newRoom || 'Chưa xếp phòng'}`)
                           } catch {
                             await uiAlert('Không thể đổi phòng cho thí sinh')
                           }

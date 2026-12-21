@@ -113,8 +113,21 @@ async def update_candidate(
     candidate = result.scalar_one_or_none()
     if not candidate:
         raise HTTPException(status_code=404, detail="Candidate not found")
-    for field, val in body.model_dump(exclude_none=True).items():
+    updates = body.model_dump(exclude_none=True)
+    for field, val in updates.items():
         setattr(candidate, field, val)
+    if "room_name" in updates:
+        from app.models import ExamSession
+        from app.models.enums import SessionStatus
+        from sqlalchemy import update
+        await db.execute(
+            update(ExamSession)
+            .where(
+                ExamSession.candidate_id == candidate_id,
+                ExamSession.status.notin_([SessionStatus.submitted, SessionStatus.expelled]),
+            )
+            .values(room_name=updates["room_name"])
+        )
     await db.commit()
     await db.refresh(candidate)
     return candidate
